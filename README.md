@@ -5,9 +5,9 @@ Portfolio personal. Vite + React + TypeScript, pensado para desplegar en Vercel.
 ## Correr en local
 
 ```bash
-npm install
-npm run dev      # http://localhost:5173
-npm run build    # chequeo de tipos + build de producción en dist/
+pnpm install
+pnpm dev        # http://localhost:5173
+pnpm build      # chequeo de tipos + build de producción en dist/
 ```
 
 ## Dónde está cada cosa
