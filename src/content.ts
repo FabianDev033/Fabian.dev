@@ -1,0 +1,262 @@
+// Todo el texto del sitio vive acá, en español e inglés.
+// Para agregar fotos: poné la imagen en /public/projects/... y completá `src`.
+// Para agregar links: completá `live` / `code` (si quedan vacíos, el link no se muestra).
+
+export type Lang = 'es' | 'en';
+
+export const EMAIL = 'f.barzola2003@gmail.com';
+export const GITHUB_USER = 'FabianDev033';
+export const LINKS = {
+  whatsapp: 'https://wa.me/5492657211004',
+  linkedin: 'https://www.linkedin.com/in/fabian-barzola/',
+  github: 'https://github.com/FabianDev033',
+  // Poné tu CV en /public/cv.pdf
+  cv: '/cv.pdf',
+};
+
+export type Shot = { label: string; src?: string };
+export type Project = {
+  id: string;
+  name: string;
+  tag: string;
+  desc: string;
+  shots: Shot[];
+  live?: string;
+  liveLabel?: string;
+  code?: string;
+};
+
+const projectLinks = {
+  entreHojas: { live: '', code: '' },
+  miniMars: { live: '', code: '' },
+  pala: { live: '', code: '' },
+  expense: { code: '' },
+  hotel: { code: '' },
+};
+
+export const content = {
+  es: {
+    nav: { work: 'PROYECTOS', now: 'AHORA', contact: 'CONTACTO', switchTo: 'EN', switchLabel: 'Switch to English' },
+    hero: {
+      place: 'ARGENTINA',
+      role: 'Software developer full-stack · frontend con base sólida.',
+    },
+    about: {
+      label: '01 — PERFIL',
+      leadA: 'Software developer full-stack con mentalidad de ingeniería. Me inclino por el ',
+      leadAccent: 'frontend',
+      leadB: ': cómo se ve, cómo se siente y cómo funciona, con un backend sólido detrás.',
+      body: 'No me alcanza con que algo funcione: quiero entender por qué funciona y qué puede fallar. Construyo pensando en quién lo va a usar y en quién lo va a mantener.',
+      areasTitle: 'ÁREAS',
+      areas: [
+        ['Frontend', 'Principal interés', 'accent'],
+        ['Backend', 'Experiencia práctica', 'soft'],
+        ['Arquitectura', 'Interés creciente', 'soft'],
+        ['Testing', 'Fuerte orientación', 'soft'],
+        ['Mobile · PWA', 'Experiencia práctica', 'muted'],
+        ['DevOps', 'En desarrollo', 'muted'],
+      ] as [string, string, 'accent' | 'soft' | 'muted'][],
+      stackTitle: 'STACK',
+      learningTitle: 'APRENDIENDO',
+      eduTitle: 'FORMACIÓN',
+      edu: ['Programador Universitario de Sistemas', 'UNViMe · 2027'],
+    },
+    work: {
+      label: '02 — PROYECTOS',
+      mainTag: 'CASO PRINCIPAL',
+      main: {
+        name: 'Entre Hojas',
+        desc: 'Tienda online y sistema de gestión para un vivero de plantas de interior: compra, pedidos, stock, cancelaciones y notificaciones, de punta a punta.',
+        stack: 'REACT · TYPESCRIPT · PWA · NODE · EXPRESS · MYSQL',
+        challengeTitle: 'EL DESAFÍO',
+        challenge: 'Vender online y ordenar la operación diaria del vivero en un solo lugar, pensando tanto en quien compra como en quien administra el negocio.',
+        builtTitle: 'LO QUE CONSTRUÍ',
+        built: 'Una tienda pública y un panel de administración instalable como PWA, con notificaciones push de pedidos. Detrás, una API que migré de MVC a arquitectura hexagonal, con transacciones y más de 25 suites de tests.',
+        shots: [{ label: 'Catálogo' }, { label: 'Dashboard' }, { label: 'Órdenes' }] as Shot[],
+        ...projectLinks.entreHojas,
+      },
+      seeCase: 'VER CASO',
+      liveLabel: 'Ver en vivo',
+      codeLabel: 'Código',
+      othersTitle: 'OTROS PROYECTOS',
+      others: [
+        {
+          id: 'minimars', name: 'MiniMars', tag: 'NASA SPACE APPS',
+          desc: 'Sistema de supervivencia y soporte de decisiones para un sector de Marte. Hecho en el NASA Space Apps Challenge, sobre mapas en vivo de NASA Mars Trek, con un motor tipado de punta a punta en Next.js y tRPC.',
+          shots: [{ label: 'Mapa' }, { label: 'Panel' }, { label: 'Mobile' }],
+          liveLabel: 'En vivo', ...projectLinks.miniMars,
+        },
+        {
+          id: 'pala', name: 'La Pala del Día', tag: 'PRODUCTO EN VIVO',
+          desc: 'Juego diario de palabras argentino, con dominio propio. Lo diseñé, lo desarrollé, lo publiqué y lo mantengo. React, TypeScript y Tailwind.',
+          shots: [{ label: 'Tablero' }, { label: 'Resultado' }, { label: 'Mobile' }],
+          liveLabel: 'Jugar', ...projectLinks.pala,
+        },
+        {
+          id: 'expense', name: 'ExpenseTracker', tag: 'MOBILE',
+          desc: 'App para registrar gastos, con comprobantes y sincronización en la nube. React Native, Expo y Firebase, desarrollada por sprints.',
+          shots: [{ label: 'Inicio' }, { label: 'Detalle' }, { label: 'Nuevo gasto' }],
+          ...projectLinks.expense,
+        },
+        {
+          id: 'hotel', name: 'HotelManager', tag: 'ESCRITORIO',
+          desc: 'Aplicación de escritorio para la gestión de un hotel. Java y Swing, con una arquitectura en capas: entidades, DAO, servicios, controladores y vistas.',
+          shots: [{ label: 'Ventana principal' }, { label: 'Reservas' }, { label: 'Reportes' }],
+          ...projectLinks.hotel,
+        },
+      ] as Project[],
+    },
+    now: {
+      label: '03 — AHORA',
+      lines: [
+        { a: 'Construyendo nuevas funciones para ', accent: 'Entre Hojas', b: '.' },
+        { a: 'Desarrollando un sistema para un centro de kinesiología.' },
+      ] as { a: string; accent?: string; b?: string }[],
+      commitTitle: 'ÚLTIMO COMMIT',
+      loading: 'cargando último commit',
+      offline: 'sin conexión con GitHub',
+    },
+    contact: {
+      label: '04 — CONTACTO',
+      status: 'DISPONIBLE · FULL-TIME Y FREELANCE · REMOTO',
+      copy: 'COPIAR',
+      copied: 'COPIADO ✓',
+      reply: 'Respondo en menos de 48 h. Argentina · UTC−3.',
+      cv: 'CV (PDF) ↓',
+      formTitle: 'O DEJAME UN MENSAJE',
+      name: 'Nombre',
+      mail: 'Mail',
+      message: 'Contame en qué estás trabajando',
+      send: 'ENVIAR →',
+      sending: 'ENVIANDO…',
+      thanks: 'Gracias, te respondo pronto',
+      error: 'No se pudo enviar. Escribime directo al mail.',
+    },
+    footer: { made: 'HECHO A MANO EN ARGENTINA' },
+    ago: (m: number) => {
+      if (m < 60) return `hace ${m} min`;
+      const h = Math.round(m / 60);
+      if (h < 24) return `hace ${h} h`;
+      const d = Math.round(h / 24);
+      return `hace ${d} ${d === 1 ? 'día' : 'días'}`;
+    },
+  },
+  en: {
+    nav: { work: 'WORK', now: 'NOW', contact: 'CONTACT', switchTo: 'ES', switchLabel: 'Cambiar a español' },
+    hero: {
+      place: 'ARGENTINA',
+      role: 'Full-stack software developer · frontend on solid ground.',
+    },
+    about: {
+      label: '01 — PROFILE',
+      leadA: 'Full-stack software developer with an engineering mindset. I lean towards the ',
+      leadAccent: 'frontend',
+      leadB: ': how it looks, how it feels and how it works, with a solid backend behind it.',
+      body: "It's not enough for something to work: I want to understand why it works and what can break. I build with both the people who use it and the people who maintain it in mind.",
+      areasTitle: 'AREAS',
+      areas: [
+        ['Frontend', 'Main interest', 'accent'],
+        ['Backend', 'Hands-on experience', 'soft'],
+        ['Architecture', 'Growing interest', 'soft'],
+        ['Testing', 'Strong focus', 'soft'],
+        ['Mobile · PWA', 'Hands-on experience', 'muted'],
+        ['DevOps', 'Developing', 'muted'],
+      ] as [string, string, 'accent' | 'soft' | 'muted'][],
+      stackTitle: 'STACK',
+      learningTitle: 'LEARNING',
+      eduTitle: 'EDUCATION',
+      edu: ['University Systems Programmer', 'UNViMe · 2027'],
+    },
+    work: {
+      label: '02 — WORK',
+      mainTag: 'FEATURED CASE',
+      main: {
+        name: 'Entre Hojas',
+        desc: 'Online store and management system for an indoor plant nursery: checkout, orders, stock, cancellations and notifications, end to end.',
+        stack: 'REACT · TYPESCRIPT · PWA · NODE · EXPRESS · MYSQL',
+        challengeTitle: 'THE CHALLENGE',
+        challenge: "Selling online and organising the nursery's daily operations in one place, designed for both the people who buy and the people who run the business.",
+        builtTitle: 'WHAT I BUILT',
+        built: 'A public store and an admin panel installable as a PWA, with push notifications for orders. Behind it, an API I migrated from MVC to hexagonal architecture, with transactions and more than 25 test suites.',
+        shots: [{ label: 'Catalogue' }, { label: 'Dashboard' }, { label: 'Orders' }] as Shot[],
+        ...projectLinks.entreHojas,
+      },
+      seeCase: 'VIEW CASE',
+      liveLabel: 'View live',
+      codeLabel: 'Code',
+      othersTitle: 'OTHER PROJECTS',
+      others: [
+        {
+          id: 'minimars', name: 'MiniMars', tag: 'NASA SPACE APPS',
+          desc: 'Survival and decision-support system for a sector of Mars. Built at the NASA Space Apps Challenge on live NASA Mars Trek maps, with an end-to-end typed engine in Next.js and tRPC.',
+          shots: [{ label: 'Map' }, { label: 'Panel' }, { label: 'Mobile' }],
+          liveLabel: 'Live', ...projectLinks.miniMars,
+        },
+        {
+          id: 'pala', name: 'La Pala del Día', tag: 'LIVE PRODUCT',
+          desc: 'An Argentine daily word game with its own domain. I designed, built, launched and maintain it. React, TypeScript and Tailwind.',
+          shots: [{ label: 'Board' }, { label: 'Result' }, { label: 'Mobile' }],
+          liveLabel: 'Play', ...projectLinks.pala,
+        },
+        {
+          id: 'expense', name: 'ExpenseTracker', tag: 'MOBILE',
+          desc: 'An app to log expenses, with receipts and cloud sync. React Native, Expo and Firebase, built in sprints.',
+          shots: [{ label: 'Home' }, { label: 'Detail' }, { label: 'New expense' }],
+          ...projectLinks.expense,
+        },
+        {
+          id: 'hotel', name: 'HotelManager', tag: 'DESKTOP',
+          desc: 'Desktop application for managing a hotel. Java and Swing, with a layered architecture: entities, DAO, services, controllers and views.',
+          shots: [{ label: 'Main window' }, { label: 'Bookings' }, { label: 'Reports' }],
+          ...projectLinks.hotel,
+        },
+      ] as Project[],
+    },
+    now: {
+      label: '03 — NOW',
+      lines: [
+        { a: 'Building new features for ', accent: 'Entre Hojas', b: '.' },
+        { a: 'Developing a system for a physiotherapy clinic.' },
+      ] as { a: string; accent?: string; b?: string }[],
+      commitTitle: 'LATEST COMMIT',
+      loading: 'loading latest commit',
+      offline: 'no connection to GitHub',
+    },
+    contact: {
+      label: '04 — CONTACT',
+      status: 'AVAILABLE · FULL-TIME & FREELANCE · REMOTE',
+      copy: 'COPY',
+      copied: 'COPIED ✓',
+      reply: 'I reply within 48 h. Argentina · UTC−3.',
+      cv: 'CV (PDF) ↓',
+      formTitle: 'OR LEAVE ME A MESSAGE',
+      name: 'Name',
+      mail: 'Email',
+      message: "Tell me what you're working on",
+      send: 'SEND →',
+      sending: 'SENDING…',
+      thanks: "Thanks, I'll get back to you soon",
+      error: "Couldn't send it. Email me directly instead.",
+    },
+    footer: { made: 'HANDMADE IN ARGENTINA' },
+    ago: (m: number) => {
+      if (m < 60) return `${m} min ago`;
+      const h = Math.round(m / 60);
+      if (h < 24) return `${h} h ago`;
+      const d = Math.round(h / 24);
+      return `${d} ${d === 1 ? 'day' : 'days'} ago`;
+    },
+  },
+};
+
+export const STACK = [
+  'TypeScript · JavaScript · Java',
+  'React · Next.js · Vite · Tailwind CSS',
+  'React Native · Expo · PWA',
+  'Node.js · Express · tRPC',
+  'MySQL · Drizzle · Firebase',
+  'Hexagonal · SOLID · Git · Docker',
+];
+export const LEARNING = ['Spring Boot · CI/CD · PostgreSQL'];
+
+export type Copy = (typeof content)['es'];
