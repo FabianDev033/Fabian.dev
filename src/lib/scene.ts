@@ -1,15 +1,20 @@
 // Escena de fondo: curvas de nivel animadas + luna dotwork con corona de rayos.
 // Un único canvas fijo detrás de toda la página. La luna es casi invisible;
 // un glow violeta bajo el puntero revela su superficie y deja una estela que se apaga.
+//
+// Rendimiento: las curvas de nivel y la corona de rayos cambian despacio, así que se
+// dibujan en canvases offscreen a ~30 fps y se copian en cada frame. La superficie de la
+// luna usa trigonometría precalculada. Si el equipo no llega, baja la resolución sola.
 
 const BG = '#060607';
 const INK = '#EDEBE6';
 const ACCENT = '#A78BFA';
+const TAU = Math.PI * 2;
 
 type Pointer = { x: number; y: number; active: boolean };
 
 export function startScene(cv: HTMLCanvasElement): () => void {
-  const ctx = cv.getContext('2d');
+  const ctx = cv.getContext('2d', { alpha: false });
   if (!ctx) return () => {};
 
   const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -72,84 +77,144 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   }
   hm.set(tmp);
 
-  // Puntos sobre el disco (con jitter), estrellas y rayos de la corona
-  const pts: number[][] = [];
+  // Luz fija: el término de relieve por texel se precalcula una vez
+  const Lx = -0.45, Ly = -0.35, Lz = 0.82;
+  const relief = new Float32Array(MW * MH);
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const i = y * MW + x;
+    const gx = hm[y * MW + (x + 1) % MW] - hm[i], gy = hm[Math.min(MH - 1, y + 1) * MW + x] - hm[i];
+    relief[i] = (gx * Lx + gy * Ly) * 1.6;
+  }
+
+  // Puntos sobre el disco (con jitter). Todo lo que no depende de la rotación se precalcula.
   const ST = 0.0125;
+  const pX: number[] = [], pY: number[] = [], pU: number[] = [], pRow: number[] = [];
+  const pShade: number[] = [], pRim: number[] = [], pThr: number[] = [];
   for (let y = -1; y <= 1; y += ST) for (let x = -1; x <= 1; x += ST) {
     const nx = x + (rnd() - 0.5) * ST * 0.8, ny = y + (rnd() - 0.5) * ST * 0.8, q = nx * nx + ny * ny;
-    if (q < 1) pts.push([nx, ny, Math.sqrt(1 - q), rnd()]);
+    if (q >= 1) continue;
+    const nz = Math.sqrt(1 - q), th = rnd();
+    pX.push(nx); pY.push(ny);
+    pU.push(Math.atan2(nx, nz) / TAU);
+    const v = Math.asin(ny) / Math.PI + 0.5;
+    pRow.push(Math.min(MH - 1, Math.floor(v * MH)) * MW);
+    pShade.push(nx * Lx + ny * Ly + nz * Lz);
+    pRim.push(Math.pow(1 - nz, 5));
+    pThr.push(th * 0.95 + 0.04);
   }
+  const NP = pX.length;
+  const PX = Float32Array.from(pX), PY = Float32Array.from(pY), PU = Float32Array.from(pU);
+  const PROW = Int32Array.from(pRow), PSH = Float32Array.from(pShade), PRIM = Float32Array.from(pRim), PTHR = Float32Array.from(pThr);
+
   const stars: number[][] = [];
   for (let i = 0; i < 140; i++) stars.push([rnd(), rnd(), rnd() * 6.28, rnd() < 0.1 ? 1.6 : 0.9]);
-  const rays: number[][] = [];
-  for (let i = 0; i < 2000; i++) rays.push([rnd() * 6.283, Math.pow(rnd(), 3) * 1.15 + 0.02, rnd() * 6.28, 0.4 + rnd() * 0.6]);
+  const RAYS = 2000;
+  const rA = new Float32Array(RAYS), rL = new Float32Array(RAYS), rP = new Float32Array(RAYS);
+  for (let i = 0; i < RAYS; i++) { rA[i] = rnd() * 6.283; rL[i] = Math.pow(rnd(), 3) * 1.15 + 0.02; rP[i] = rnd() * 6.28; rnd(); }
 
-  // ── Estado de animación ──────────────────────────────────────────────────
+  // Ondas alrededor de la luna: cos(r/46)·exp(-r/420) tabulado por píxel de distancia
+  const RIP_MAX = 4096;
+  const ripple = new Float32Array(RIP_MAX);
+  for (let r = 0; r < RIP_MAX; r++) ripple[r] = 1.1 * Math.cos(r / 46) * Math.exp(-r / 420);
+
+  // ── Capas offscreen ──────────────────────────────────────────────────────
+  const topo = document.createElement('canvas');
+  const tctx = topo.getContext('2d')!;
+  const corona = document.createElement('canvas');
+  const cctx = corona.getContext('2d')!;
+  const MARGIN = 80; // filas extra arriba y abajo para cubrir el desfase de scroll entre redibujos
+
+  // ── Estado ───────────────────────────────────────────────────────────────
   const CELL = 14, GS = 12, LV = 16, NB = 8;
   let RG = new Float32Array(0), RW = 0, RH = 0;
   let F = new Float32Array(0), GW = 0, GH = 0;
-  let bump = 0, smx = 0, smy = 0, rot = 0, raf = 0, dead = false;
+  let colA = new Float32Array(0), colB = new Float32Array(0), colC = new Float32Array(0), colD = new Float32Array(0), colE = new Float32Array(0);
+  let rowA = new Float32Array(0), rowB = new Float32Array(0), rowC = new Float32Array(0), rowD = new Float32Array(0), rowE = new Float32Array(0);
+  let bump = 0, smx = 0, smy = 0, rot = 0, raf = 0, dead = false, frame = 0;
+  let topoSo = 0, topoValid = false, coronaR = 0, coronaValid = false;
+  let dprCap = 1.5, slowFrames = 0, lastT = 0, lastSc = -1, idle = 0;
   const bucketsW: number[][] = [], bucketsV: number[][] = [];
   for (let k = 0; k < NB; k++) { bucketsW.push([]); bucketsV.push([]); }
 
-  // Tabla de marching squares: pares de aristas (0 arriba, 1 der, 2 abajo, 3 izq)
+  // Marching squares: pares de aristas (0 arriba, 1 der, 2 abajo, 3 izq)
   const SEG: Record<number, number[]> = {
     1: [3, 2], 2: [2, 1], 3: [3, 1], 4: [0, 1], 5: [3, 0, 2, 1], 6: [0, 2], 7: [3, 0],
     8: [3, 0], 9: [0, 2], 10: [0, 1, 3, 2], 11: [0, 1], 12: [3, 1], 13: [2, 1], 14: [3, 2],
   };
 
-  const tick = (t: number) => {
-    if (dead) return;
-    raf = requestAnimationFrame(tick);
-    if (document.hidden) return;
+  // Medición opcional: abrir el sitio con ?perf y mirar window.__scene()
+  const q = new URLSearchParams(location.search);
+  const perf = q.has('perf');
+  const acc: Record<string, number> = {}; let frames = 0, lastMark = 0;
+  const mark = (name: string) => {
+    if (!perf) return;
+    const n = performance.now(); acc[name] = (acc[name] || 0) + n - lastMark; lastMark = n;
+  };
+  if (perf) (window as unknown as { __scene: () => Record<string, string> }).__scene = () => {
+    const o: Record<string, string> = { frames: String(frames), dpr: String(dprCap) };
+    for (const k in acc) o[k] = (acc[k] / Math.max(1, frames)).toFixed(2) + 'ms';
+    return o;
+  };
 
-    const T = reduce ? 0 : t;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const W = cv.clientWidth || window.innerWidth, H = cv.clientHeight || window.innerHeight;
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  /** Curvas de nivel en la capa offscreen (incluye MARGIN px arriba y abajo). */
+  const drawTopo = (W: number, H: number, dpr: number, T: number, so: number, CX: number, CY: number, rf: number, wide: boolean) => {
+    const TH = H + MARGIN * 2;
+    if (topo.width !== Math.round(W * dpr) || topo.height !== Math.round(TH * dpr)) {
+      topo.width = Math.round(W * dpr); topo.height = Math.round(TH * dpr);
     }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const nGW = Math.ceil(W / GS) + 1, nGH = Math.ceil(H / GS) + 1;
-    if (nGW !== GW || nGH !== GH) { GW = nGW; GH = nGH; F = new Float32Array(GW * GH); }
-    const nRW = Math.ceil(W / CELL) + 1, nRH = Math.ceil(H / CELL) + 1;
-    if (nRW !== RW || nRH !== RH) { RW = nRW; RH = nRH; RG = new Float32Array(RW * RH); }
-
-    const sc = window.scrollY;
-    const p = Math.min(1, sc / Math.max(1, H * 0.9)), rf = 1 - p;
-    const hov = ptr.active;
-    if (hov) { smx += (ptr.x - smx) * 0.25; smy += (ptr.y - smy) * 0.25; }
-
-    const wide = W > 820;
-    const R = Math.min(W, H) * (wide ? 0.33 : 0.34);
-    const CX = wide ? W * 0.66 : W * 0.5;
-    const CY = (wide ? H * 0.46 : H * 0.34) - p * H * 0.8;
-
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
-
-    // Curvas de nivel (con parallax de scroll, ondas alrededor de la luna y relieve bajo el puntero)
-    bump += ((hov && p < 0.5 ? 1 : 0) - bump) * 0.05;
-    const tt = T / 11000, so = sc * 0.35;
-    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
-      const x = i * GS, y = j * GS, u = x / 300, v = (y + so) / 300;
-      let f = Math.sin(u * 1.3 + tt) * Math.cos(v * 1.1 - tt * 0.7)
-        + 0.5 * Math.sin(u * 2.7 - v * 1.9 + tt * 1.3)
-        + 0.25 * Math.cos(u * 5.1 + v * 4.3 - tt);
-      if (rf > 0.01) {
-        const dx = x - CX, dy = y - CY, rr = Math.sqrt(dx * dx + dy * dy);
-        f += 1.1 * rf * Math.cos(rr / 46) * Math.exp(-rr / 420);
+    const nGW = Math.ceil(W / GS) + 1, nGH = Math.ceil(TH / GS) + 1;
+    if (nGW !== GW || nGH !== GH) {
+      GW = nGW; GH = nGH; F = new Float32Array(GW * GH);
+      colA = new Float32Array(GW); colB = new Float32Array(GW); colC = new Float32Array(GW); colD = new Float32Array(GW); colE = new Float32Array(GW);
+      rowA = new Float32Array(GH); rowB = new Float32Array(GH); rowC = new Float32Array(GH); rowD = new Float32Array(GH); rowE = new Float32Array(GH);
+    }
+    // f = sin(1.3u+tt)·cos(1.1v-.7tt) + .5·sin(2.7u+1.3tt - 1.9v) + .25·cos(5.1u-tt + 4.3v)
+    // Los dos últimos términos se separan en factores por columna y por fila (sin trig por celda).
+    const tt = T / 11000;
+    for (let i = 0; i < GW; i++) {
+      const u = i * GS / 300;
+      colA[i] = Math.sin(u * 1.3 + tt);
+      const a = u * 2.7 + tt * 1.3; colB[i] = Math.sin(a); colC[i] = Math.cos(a);
+      const c = u * 5.1 - tt; colD[i] = Math.cos(c); colE[i] = Math.sin(c);
+    }
+    for (let j = 0; j < GH; j++) {
+      const v = (j * GS - MARGIN + so) / 300;
+      rowA[j] = Math.cos(v * 1.1 - tt * 0.7);
+      const b = v * 1.9; rowB[j] = Math.cos(b); rowC[j] = Math.sin(b);
+      const d = v * 4.3; rowD[j] = Math.cos(d); rowE[j] = Math.sin(d);
+    }
+    const withRipple = rf > 0.01;
+    for (let j = 0; j < GH; j++) {
+      const y = j * GS - MARGIN, dy = y - CY, dy2 = dy * dy, o = j * GW;
+      const ra = rowA[j], rb = rowB[j], rc = rowC[j], rd = rowD[j], re = rowE[j];
+      for (let i = 0; i < GW; i++) {
+        let f = colA[i] * ra + 0.5 * (colB[i] * rb - colC[i] * rc) + 0.25 * (colD[i] * rd - colE[i] * re);
+        if (withRipple) {
+          const dx = i * GS - CX, rr = Math.sqrt(dx * dx + dy2) | 0;
+          if (rr < RIP_MAX) f += rf * ripple[rr];
+        }
+        F[o + i] = f;
       }
-      if (bump > 0.01) { const mx = x - smx, my = y - smy; f += bump * 0.9 * Math.exp(-(mx * mx + my * my) / 12000); }
-      F[j * GW + i] = f;
     }
-    ctx.lineWidth = 1; ctx.strokeStyle = INK;
+    // Relieve bajo el puntero, solo en la zona donde tiene efecto
+    if (bump > 0.01) {
+      const RB = 300;
+      const i0 = Math.max(0, Math.floor((smx - RB) / GS)), i1 = Math.min(GW - 1, Math.ceil((smx + RB) / GS));
+      const j0 = Math.max(0, Math.floor((smy + MARGIN - RB) / GS)), j1 = Math.min(GH - 1, Math.ceil((smy + MARGIN + RB) / GS));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const mx = i * GS - smx, my = j * GS - MARGIN - smy;
+        F[j * GW + i] += bump * 0.9 * Math.exp(-(mx * mx + my * my) / 12000);
+      }
+    }
+
+    tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    tctx.clearRect(0, 0, W, TH);
+    tctx.lineWidth = 1; tctx.strokeStyle = INK;
     const px = [0, 0, 0, 0], py = [0, 0, 0, 0];
     for (let L = 0; L < LV; L++) {
       const lv = -1.7 + L * 0.24;
-      ctx.globalAlpha = (L % 5 === 0 ? 0.22 : 0.1) * (wide ? 1 : 0.7);
-      ctx.beginPath();
+      tctx.globalAlpha = (L % 5 === 0 ? 0.22 : 0.1) * (wide ? 1 : 0.7);
+      tctx.beginPath();
       for (let j = 0; j < GH - 1; j++) for (let i = 0; i < GW - 1; i++) {
         const a = F[j * GW + i] - lv, b = F[j * GW + i + 1] - lv, c = F[(j + 1) * GW + i + 1] - lv, d = F[(j + 1) * GW + i] - lv;
         const k = (a > 0 ? 8 : 0) | (b > 0 ? 4 : 0) | (c > 0 ? 2 : 0) | (d > 0 ? 1 : 0);
@@ -160,19 +225,101 @@ export function startScene(cv: HTMLCanvasElement): () => void {
         px[2] = x + GS * d / (d - c); py[2] = y + GS;
         px[3] = x; py[3] = y + GS * a / (a - d);
         const s = SEG[k];
-        ctx.moveTo(px[s[0]], py[s[0]]); ctx.lineTo(px[s[1]], py[s[1]]);
-        if (s.length > 2) { ctx.moveTo(px[s[2]], py[s[2]]); ctx.lineTo(px[s[3]], py[s[3]]); }
+        tctx.moveTo(px[s[0]], py[s[0]]); tctx.lineTo(px[s[1]], py[s[1]]);
+        if (s.length > 2) { tctx.moveTo(px[s[2]], py[s[2]]); tctx.lineTo(px[s[3]], py[s[3]]); }
       }
-      ctx.stroke();
+      tctx.stroke();
     }
+    topoSo = so; topoValid = true;
+  };
+
+  /** Contraluz violeta + corona de rayos + borde + disco, centrados en una capa offscreen. */
+  const drawCorona = (R: number, dpr: number, T: number) => {
+    const half = Math.ceil(R * 2.3), size = half * 2;
+    if (corona.width !== Math.round(size * dpr)) { corona.width = corona.height = Math.round(size * dpr); }
+    cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cctx.clearRect(0, 0, size, size);
+    const c = half;
+    const gr = cctx.createRadialGradient(c, c, R * 0.9, c, c, R * 2.2);
+    gr.addColorStop(0, 'rgba(167,139,250,0.2)'); gr.addColorStop(1, 'rgba(167,139,250,0)');
+    cctx.globalAlpha = 1; cctx.fillStyle = gr; cctx.fillRect(0, 0, size, size);
+    cctx.strokeStyle = INK; cctx.lineWidth = 1; cctx.beginPath();
+    const rr0 = T / 40000, tp = T / 700;
+    for (let i = 0; i < RAYS; i++) {
+      const a = rA[i] + rr0, l = rL[i] * R * (0.75 + 0.25 * Math.sin(tp + rP[i]));
+      const ca = Math.cos(a), sa = Math.sin(a);
+      cctx.moveTo(c + ca * (R - 2), c + sa * (R - 2)); cctx.lineTo(c + ca * (R + l), c + sa * (R + l));
+    }
+    cctx.globalAlpha = 0.2; cctx.stroke();
+    cctx.globalAlpha = 0.35; cctx.beginPath(); cctx.arc(c, c, R + 0.5, 0, TAU); cctx.stroke();
+    cctx.globalAlpha = 1; cctx.fillStyle = BG; cctx.beginPath(); cctx.arc(c, c, R, 0, TAU); cctx.fill();
+    coronaR = R; coronaValid = true;
+    return half;
+  };
+
+  const tick = (t: number) => {
+    if (dead) return;
+    raf = requestAnimationFrame(tick);
+    if (document.hidden) { lastT = 0; return; }
+    // Con movimiento reducido la escena es estática: deja de dibujar cuando no pasa nada
+    if (reduce) {
+      const sc0 = window.scrollY + window.innerWidth * 1e6 + window.innerHeight * 1e-3;
+      idle = ptr.active || sc0 !== lastSc ? 0 : idle + 1;
+      lastSc = sc0;
+      if (idle > 200) { lastT = 0; return; }
+    }
+    if (perf) { frames++; lastMark = performance.now(); }
+
+    // Si el equipo no sostiene ~40 fps, baja la resolución del canvas (1.5 → 1)
+    if (lastT && dprCap > 1) {
+      slowFrames = t - lastT > 25 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      if (slowFrames > 45) { dprCap = 1; slowFrames = 0; topoValid = coronaValid = false; }
+    }
+    lastT = t;
+    frame++;
+
+    const T = reduce ? 0 : t;
+    const dpr = Math.min(dprCap, window.devicePixelRatio || 1);
+    const W = cv.clientWidth || window.innerWidth, H = cv.clientHeight || window.innerHeight;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      topoValid = coronaValid = false;
+    }
+    const nRW = Math.ceil(W / CELL) + 1, nRH = Math.ceil(H / CELL) + 1;
+    if (nRW !== RW || nRH !== RH) { RW = nRW; RH = nRH; RG = new Float32Array(RW * RH); }
+
+    const sc = window.scrollY;
+    const p = Math.min(1, sc / Math.max(1, H * 0.9)), rf = 1 - p;
+    const hov = ptr.active;
+    if (hov) { smx += (ptr.x - smx) * 0.25; smy += (ptr.y - smy) * 0.25; }
+    bump += ((hov && p < 0.5 ? 1 : 0) - bump) * 0.05;
+
+    const wide = W > 820;
+    const R = Math.min(W, H) * (wide ? 0.33 : 0.34);
+    const CX = wide ? W * 0.66 : W * 0.5;
+    const CY = (wide ? H * 0.46 : H * 0.34) - p * H * 0.8;
+    const so = sc * 0.35;
+    mark('setup');
+
+    // Curvas de nivel: se recalculan cada 2 frames; entre medio se compensa el scroll desplazando la imagen
+    if (!topoValid || frame % 2 === 0 || Math.abs(so - topoSo) > MARGIN * 0.8) drawTopo(W, H, dpr, T, so, CX, CY, rf, wide);
+    mark('topo');
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = BG; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(topo, 0, Math.round((-MARGIN - (so - topoSo)) * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // Degradado: en la parte baja de la página las curvas quedan más tenues detrás del texto
-    const vg = ctx.createLinearGradient(0, 0, W * 0.6, 0);
-    vg.addColorStop(0, `rgba(6,6,7,${0.55 * p})`); vg.addColorStop(1, 'rgba(6,6,7,0)');
-    ctx.globalAlpha = 1; ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    if (p > 0.01) {
+      const vg = ctx.createLinearGradient(0, 0, W * 0.6, 0);
+      vg.addColorStop(0, `rgba(6,6,7,${0.55 * p})`); vg.addColorStop(1, 'rgba(6,6,7,0)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W * 0.6, H);
+    }
+    mark('blit');
 
     if (rf > 0.02) {
-      // Estrellas
       ctx.fillStyle = INK;
       for (const s of stars) {
         ctx.globalAlpha = (0.1 + 0.3 * (0.5 + 0.5 * Math.sin(T / 1400 + s[2]))) * rf;
@@ -191,53 +338,45 @@ export function startScene(cv: HTMLCanvasElement): () => void {
         if (d < 1) RG[r * RW + c] = Math.min(1, RG[r * RW + c] + (1 - d) * (1 - d) * 0.3);
       }
     }
+    mark('stars+trail');
 
     if (rf > 0.02) {
       rot += reduce ? 0 : 0.0015;
 
-      // Contraluz violeta
-      const gr = ctx.createRadialGradient(CX, CY, R * 0.9, CX, CY, R * 2.2);
-      gr.addColorStop(0, 'rgba(167,139,250,0.2)'); gr.addColorStop(1, 'rgba(167,139,250,0)');
-      ctx.globalAlpha = rf; ctx.fillStyle = gr; ctx.fillRect(CX - R * 2.3, CY - R * 2.3, R * 4.6, R * 4.6);
-
-      // Corona de rayos
-      ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.beginPath();
-      const rr0 = T / 40000;
-      for (const r of rays) {
-        const a = r[0] + rr0, l = r[1] * R * (0.75 + 0.25 * Math.sin(T / 700 + r[2]));
-        ctx.moveTo(CX + Math.cos(a) * (R - 2), CY + Math.sin(a) * (R - 2));
-        ctx.lineTo(CX + Math.cos(a) * (R + l), CY + Math.sin(a) * (R + l));
-      }
-      ctx.globalAlpha = 0.2 * rf; ctx.stroke();
-      ctx.globalAlpha = 0.35 * rf; ctx.beginPath(); ctx.arc(CX, CY, R + 0.5, 0, 6.283); ctx.stroke();
-      ctx.globalAlpha = rf; ctx.fillStyle = BG; ctx.beginPath(); ctx.arc(CX, CY, R, 0, 6.283); ctx.fill();
+      // Corona (capa offscreen, se redibuja cada 2 frames)
+      const half = Math.ceil(R * 2.3);
+      if (!coronaValid || coronaR !== R || frame % 2 === 1) drawCorona(R, dpr, T);
+      ctx.globalAlpha = rf;
+      ctx.drawImage(corona, CX - half, CY - half, half * 2, half * 2);
+      mark('corona');
 
       // Superficie dotwork: casi invisible salvo el borde, revelada por la estela
       for (let k = 0; k < NB; k++) { bucketsW[k].length = 0; bucketsV[k].length = 0; }
-      const Lx = -0.45, Ly = -0.35, Lz = 0.82, ds = Math.max(1.2, R / 150);
-      for (let i = 0; i < pts.length; i++) {
-        const q = pts[i], nx = q[0], ny = q[1], nz = q[2];
-        const lon = Math.atan2(nx, nz) + rot, lat = Math.asin(ny);
-        const u = ((lon / 6.283) % 1 + 1) % 1, v = lat / Math.PI + 0.5;
-        const xi = Math.floor(u * MW) % MW, yi = Math.min(MH - 1, Math.floor(v * MH)), idx = yi * MW + xi;
-        const gx = hm[yi * MW + (xi + 1) % MW] - hm[idx], gy = hm[Math.min(MH - 1, yi + 1) * MW + xi] - hm[idx];
-        const b = Math.min(1, Math.max(0, nx * Lx + ny * Ly + nz * Lz + (gx * Lx + gy * Ly) * 1.6) * al[idx] * 1.15);
-        if (!(b > q[3] * 0.95 + 0.04)) continue;
-        const x = CX + nx * R, y = CY + ny * R;
-        const cc = Math.floor(x / CELL), cr = Math.floor(y / CELL);
-        const rv = cc >= 0 && cr >= 0 && cc < RW && cr < RH ? RG[cr * RW + cc] : 0;
-        const rim = Math.pow(1 - nz, 5);
-        let a = (0.035 + rim * 0.12 + 0.02 * Math.sin(T / 2400)) * b + rv * b * 1.1;
+      const ds = Math.max(1.2, R / 150), rotU = rot / TAU, pulse = 0.02 * Math.sin(T / 2400);
+      for (let i = 0; i < NP; i++) {
+        let u = PU[i] + rotU; u -= Math.floor(u);
+        const idx = PROW[i] + ((u * MW) | 0) % MW;
+        const b0 = (PSH[i] + relief[idx]) * al[idx] * 1.15;
+        const b = b0 < 0 ? 0 : b0 > 1 ? 1 : b0;
+        if (!(b > PTHR[i])) continue;
+        const x = CX + PX[i] * R, y = CY + PY[i] * R;
+        const cc = (x / CELL) | 0, cr = (y / CELL) | 0;
+        const rv = x >= 0 && y >= 0 && cc < RW && cr < RH ? RG[cr * RW + cc] : 0;
+        let a = (0.035 + PRIM[i] * 0.12 + pulse) * b + rv * b * 1.1;
         a *= rf; if (a < 0.02) continue;
-        const kb = Math.min(NB - 1, Math.floor(Math.min(1, a) * NB));
-        (rv > 0.18 && rv < 0.75 ? bucketsV : bucketsW)[kb].push(x, y);
+        const kb = Math.min(NB - 1, (Math.min(1, a) * NB) | 0);
+        (rv > 0.18 && rv < 0.75 ? bucketsV : bucketsW)[kb].push(x - ds / 2, y - ds / 2);
       }
+      mark('dots-calc');
       for (let k = 0; k < NB; k++) {
         ctx.globalAlpha = (k + 0.5) / NB;
-        if (bucketsW[k].length) { ctx.fillStyle = INK; const B = bucketsW[k]; for (let i = 0; i < B.length; i += 2) ctx.fillRect(B[i] - ds / 2, B[i + 1] - ds / 2, ds, ds); }
-        if (bucketsV[k].length) { ctx.fillStyle = ACCENT; const B = bucketsV[k]; for (let i = 0; i < B.length; i += 2) ctx.fillRect(B[i] - ds / 2, B[i + 1] - ds / 2, ds, ds); }
+        let B = bucketsW[k];
+        if (B.length) { ctx.fillStyle = INK; ctx.beginPath(); for (let i = 0; i < B.length; i += 2) ctx.rect(B[i], B[i + 1], ds, ds); ctx.fill(); }
+        B = bucketsV[k];
+        if (B.length) { ctx.fillStyle = ACCENT; ctx.beginPath(); for (let i = 0; i < B.length; i += 2) ctx.rect(B[i], B[i + 1], ds, ds); ctx.fill(); }
       }
     }
+    mark('dots-draw');
 
     // Glow violeta bajo el puntero
     if (hov && p < 0.6) {
@@ -247,6 +386,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(smx - 130, smy - 130, 260, 260);
       ctx.globalCompositeOperation = 'source-over';
     }
+    mark('glow');
   };
   raf = requestAnimationFrame(tick);
 
