@@ -329,7 +329,8 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   const tick = (t: number) => {
     if (dead) return;
     raf = requestAnimationFrame(tick);
-    if (document.hidden) { lastT = 0; return; }
+    // Pausa con la pestaña oculta o con la página de un proyecto abierta encima
+    if (document.hidden || document.documentElement.classList.contains('case-open')) { lastT = 0; return; }
     // Con movimiento reducido la escena es estática: deja de dibujar cuando no pasa nada
     if (reduce) {
       const sc0 = window.scrollY + window.innerWidth * 1e6 + window.innerHeight * 1e-3;
@@ -463,11 +464,21 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       // Corona (capa offscreen, se redibuja cada 2 frames)
       const half = Math.ceil(R * 2.3);
       if (!coronaValid || coronaR !== R || frame % 2 === 1) drawCorona(R, dpr, T);
-      ctx.globalAlpha = rf * (1 - 0.75 * m);
-      ctx.drawImage(corona, CX - half, CY - half, half * 2, half * 2);
+      // Durante el agujero negro la corona y el contraluz de la luna se apagan del todo
+      const fadeM = eio(clamp01(m * 1.4));
+      if (fadeM < 1) {
+        ctx.globalAlpha = rf * (1 - fadeM);
+        ctx.drawImage(corona, CX - half, CY - half, half * 2, half * 2);
+      }
       if (m > 0) {
         const e = eio(clamp01(m * 1.2 - 0.15));
-        ctx.globalAlpha = rf * e; ctx.fillStyle = '#000';
+        // Halo violeta chico alrededor del agujero (reemplaza al contraluz de la luna)
+        ctx.globalCompositeOperation = 'lighter';
+        const hg = ctx.createRadialGradient(CX, CY, R * 0.28, CX, CY, R * 1.1);
+        hg.addColorStop(0, 'rgba(167,139,250,0.22)'); hg.addColorStop(1, 'rgba(167,139,250,0)');
+        ctx.globalAlpha = rf * e; ctx.fillStyle = hg; ctx.fillRect(CX - R * 1.1, CY - R * 1.1, R * 2.2, R * 2.2);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#000';
         ctx.beginPath(); ctx.arc(CX, CY, R * 0.3 * e, 0, TAU); ctx.fill();
       }
       mark('corona');
@@ -489,8 +500,9 @@ export function startScene(cv: HTMLCanvasElement): () => void {
           // Creciente: el terminador usa el relieve para quedar irregular, como trazo de pincel
           const l0 = (PLIT[i] + relief[idx] * 0.6) / 0.22;
           const lit = l0 <= 0 ? 0 : l0 >= 1 ? 1 : l0 * l0 * (3 - 2 * l0);
-          a = (0.025 + 0.38 * lit + PRIM[i] * 0.12 * (0.3 + 0.7 * lit) + pulse) * b + rv * b * 1.1;
-          violet = rv > 0.18 && rv < 0.75;
+          // La estela del puntero revela los puntos en violeta (el centro ya no queda blanco fuerte)
+          a = (0.025 + 0.38 * lit + PRIM[i] * 0.12 * (0.3 + 0.7 * lit) + pulse) * b + rv * b * 0.85;
+          violet = rv > 0.18;
           // Ripples (asteroides y toques): empujan los puntos hacia afuera y los encienden un poco
           for (let r = 0; r < rips.length; r++) {
             const q = rips[r], age = t - q.t, dx = x - q.x, dy = y - q.y, d = Math.hypot(dx, dy) || 1, f = d - age * q.v;
@@ -504,7 +516,8 @@ export function startScene(cv: HTMLCanvasElement): () => void {
             // Disco de acreción inclinado + anillo de fotones alrededor del centro negro
             const lens = PJ[i] < 0.18, r0 = PR0[i];
             const rd = lens ? 0.31 + r0 * 0.05 : 0.36 + r0 * 0.95, ad = PA0[i] * 2 + swirl * (1.25 / rd), sn = Math.sin(ad);
-            if (!lens && sn < 0 && Math.abs(Math.cos(ad) * rd) < 0.3 && e > 0.6) continue;
+            // La parte de atrás del disco queda tapada solo donde cae dentro del centro negro
+            if (!lens && sn < 0 && e > 0.6) { const qx = Math.cos(ad) * rd, qy = sn * rd * 0.3; if (qx * qx + qy * qy < 0.3 * 0.3 * e * e) continue; }
             if (!lens && PJ[i] > 0.7) { a *= 1 - e; } // menos puntos en el disco para que respire
             else {
               const hot = clamp01(1.25 - (rd - 0.31) * 1.1) * (0.75 + 0.25 * Math.cos(ad));
