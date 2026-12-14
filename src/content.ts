@@ -81,7 +81,7 @@ export const content = {
       eduTitle: 'FORMACIÓN',
       edu: ['Programador Universitario de Sistemas', 'UNViMe · 2027'],
       langTitle: 'IDIOMAS',
-      langs: ['Español · nativo', 'Inglés · C2'],
+      langs: ['Español · nativo', 'Inglés · nativo'],
     },
     work: {
       label: '02 — PROYECTOS',
@@ -234,7 +234,7 @@ export const content = {
       eduTitle: 'EDUCATION',
       edu: ['University Systems Programmer', 'UNViMe · 2027'],
       langTitle: 'LANGUAGES',
-      langs: ['Spanish · native', 'English · C2'],
+      langs: ['Spanish · native', 'English · native'],
     },
     work: {
       label: '02 — WORK',
