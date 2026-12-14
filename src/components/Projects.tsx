@@ -84,6 +84,9 @@ export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: strin
             {w.seeCase} →
           </a>
         </div>
+        <div className="case-links">
+          <Links live={m.live} liveLabel={w.liveLabel} code={m.code} codeLabel={w.codeLabel} />
+        </div>
       </article>
 
       <h3 className="mono muted others-title">{w.othersTitle}</h3>
