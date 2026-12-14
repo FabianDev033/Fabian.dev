@@ -30,7 +30,7 @@ export type Project = {
 const projectLinks = {
   entreHojas: { live: '', code: '' },
   miniMars: { live: '', code: '' },
-  pala: { live: '', code: '' },
+  boludez: { live: 'https://laboludezdeldia.com', code: '' },
   expense: { code: '' },
   hotel: { code: '' },
 };
@@ -95,13 +95,13 @@ export const content = {
           liveLabel: 'En vivo', ...projectLinks.miniMars,
         },
         {
-          id: 'pala', name: 'La Pala del Día', tag: 'PRODUCTO EN VIVO',
-          desc: 'Juego diario de palabras argentino, con dominio propio. Lo diseñé, lo desarrollé, lo publiqué y lo mantengo. React, TypeScript y Tailwind.',
+          id: 'boludez', name: 'La Boludez del Día', tag: 'PRODUCTO EN VIVO',
+          desc: 'Juego diario de palabras argentino, en producción en laboludezdeldia.com, con jugadores que vuelven cada día. Arrancó como un proyecto chico: lo diseñé, lo desarrollé, lo publiqué y lo mantengo. React, TypeScript y Tailwind.',
           shots: [
-            { label: 'Partida · escritorio y celular', src: '/projects/pala-partida.webp' },
-            { label: 'Estadísticas del jugador', src: '/projects/pala-estadisticas.webp' },
+            { label: 'Partida · escritorio y celular', src: '/projects/boludez-partida.webp' },
+            { label: 'Estadísticas del jugador', src: '/projects/boludez-estadisticas.webp' },
           ],
-          liveLabel: 'Jugar', ...projectLinks.pala,
+          liveLabel: 'Jugar', ...projectLinks.boludez,
         },
         {
           id: 'expense', name: 'ExpenseTracker', tag: 'FACULTAD · MOBILE',
@@ -215,13 +215,13 @@ export const content = {
           liveLabel: 'Live', ...projectLinks.miniMars,
         },
         {
-          id: 'pala', name: 'La Pala del Día', tag: 'LIVE PRODUCT',
-          desc: 'An Argentine daily word game with its own domain. I designed, built, launched and maintain it. React, TypeScript and Tailwind.',
+          id: 'boludez', name: 'La Boludez del Día', tag: 'LIVE PRODUCT',
+          desc: 'An Argentine daily word game, in production at laboludezdeldia.com, with players who come back every day. It started as a small side project: I designed, built, launched and maintain it. React, TypeScript and Tailwind.',
           shots: [
-            { label: 'Game · desktop and mobile', src: '/projects/pala-partida.webp' },
-            { label: 'Player stats', src: '/projects/pala-estadisticas.webp' },
+            { label: 'Game · desktop and mobile', src: '/projects/boludez-partida.webp' },
+            { label: 'Player stats', src: '/projects/boludez-estadisticas.webp' },
           ],
-          liveLabel: 'Play', ...projectLinks.pala,
+          liveLabel: 'Play', ...projectLinks.boludez,
         },
         {
           id: 'expense', name: 'ExpenseTracker', tag: 'UNIVERSITY · MOBILE',
