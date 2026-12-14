@@ -424,12 +424,13 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     mark('blit');
 
     {
-      // Estrellas en toda la página: en el hero se ven más, abajo quedan muy sutiles
-      const sf = 0.4 + 0.6 * rf;
+      // Estrellas en toda la página (mismas del hero, siguen con parallax al scrollear).
+      // Mínimo de 1.2 px: más chicas se pierden en pantallas con escalado.
       ctx.fillStyle = INK;
       for (const s of stars) {
-        ctx.globalAlpha = (0.1 + 0.3 * (0.5 + 0.5 * Math.sin(T / 1400 + s[2]))) * sf;
-        ctx.fillRect(s[0] * W, ((s[1] * H - so * 0.5) % H + H) % H, s[3], s[3]);
+        ctx.globalAlpha = 0.16 + 0.36 * (0.5 + 0.5 * Math.sin(T / 1400 + s[2]));
+        const z = Math.max(1.2, s[3]);
+        ctx.fillRect(s[0] * W, ((s[1] * H - so * 0.5) % H + H) % H, z, z);
       }
     }
 
