@@ -17,6 +17,7 @@ export const LINKS = {
 export type Shot = { label: string; src?: string };
 export type Project = {
   id: string;
+  note?: string;
   name: string;
   tag: string;
   desc: string;
@@ -74,7 +75,11 @@ export const content = {
         challenge: 'Vender online y ordenar la operación diaria del vivero en un solo lugar, pensando tanto en quien compra como en quien administra el negocio.',
         builtTitle: 'LO QUE CONSTRUÍ',
         built: 'Una tienda pública y un panel de administración instalable como PWA, con notificaciones push de pedidos. Detrás, una API que migré de MVC a arquitectura hexagonal, con transacciones y más de 25 suites de tests.',
-        shots: [{ label: 'Catálogo' }, { label: 'Dashboard' }, { label: 'Órdenes' }] as Shot[],
+        shots: [
+          { label: 'Tienda · escritorio y celular', src: '/projects/entre-hojas-tienda.webp' },
+          { label: 'Panel de administración', src: '/projects/entre-hojas-dashboard.webp' },
+          { label: 'Gestión de órdenes', src: '/projects/entre-hojas-ordenes.webp' },
+        ] as Shot[],
         ...projectLinks.entreHojas,
       },
       seeCase: 'VER CASO',
@@ -85,7 +90,8 @@ export const content = {
         {
           id: 'minimars', name: 'MiniMars', tag: 'NASA SPACE APPS',
           desc: 'Sistema de supervivencia y soporte de decisiones para un sector de Marte. Hecho en el NASA Space Apps Challenge, sobre mapas en vivo de NASA Mars Trek, con un motor tipado de punta a punta en Next.js y tRPC.',
-          shots: [{ label: 'Mapa' }, { label: 'Panel' }, { label: 'Mobile' }],
+          shots: [],
+          note: 'Vista previa todavía no disponible: lo estamos rediseñando.',
           liveLabel: 'En vivo', ...projectLinks.miniMars,
         },
         {
@@ -182,7 +188,11 @@ export const content = {
         challenge: "Selling online and organising the nursery's daily operations in one place, designed for both the people who buy and the people who run the business.",
         builtTitle: 'WHAT I BUILT',
         built: 'A public store and an admin panel installable as a PWA, with push notifications for orders. Behind it, an API I migrated from MVC to hexagonal architecture, with transactions and more than 25 test suites.',
-        shots: [{ label: 'Catalogue' }, { label: 'Dashboard' }, { label: 'Orders' }] as Shot[],
+        shots: [
+          { label: 'Store · desktop and mobile', src: '/projects/entre-hojas-tienda.webp' },
+          { label: 'Admin dashboard', src: '/projects/entre-hojas-dashboard.webp' },
+          { label: 'Order management', src: '/projects/entre-hojas-ordenes.webp' },
+        ] as Shot[],
         ...projectLinks.entreHojas,
       },
       seeCase: 'VIEW CASE',
@@ -193,7 +203,8 @@ export const content = {
         {
           id: 'minimars', name: 'MiniMars', tag: 'NASA SPACE APPS',
           desc: 'Survival and decision-support system for a sector of Mars. Built at the NASA Space Apps Challenge on live NASA Mars Trek maps, with an end-to-end typed engine in Next.js and tRPC.',
-          shots: [{ label: 'Map' }, { label: 'Panel' }, { label: 'Mobile' }],
+          shots: [],
+          note: "Preview not available yet: we're redesigning it.",
           liveLabel: 'Live', ...projectLinks.miniMars,
         },
         {

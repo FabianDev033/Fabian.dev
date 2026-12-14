@@ -17,7 +17,10 @@ function Background() {
     if (!el) return;
     let alive = true;
     const minDelay = new Promise((r) => setTimeout(r, Math.max(0, 500 - performance.now())));
-    const twoFrames = new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const twoFrames = Promise.race([
+      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+      new Promise((r) => setTimeout(r, 1500)), // por si la pestaña está en segundo plano
+    ]);
     const fonts = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]);
     Promise.all([minDelay, twoFrames, fonts]).then(() => {
       if (!alive) return;

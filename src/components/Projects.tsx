@@ -10,12 +10,16 @@ function Collapse({ id, open, children }: { id: string; open: boolean; children:
   );
 }
 
-function Shots({ shots }: { shots: Shot[] }) {
+function Shots({ shots, featured = false }: { shots: Shot[]; featured?: boolean }) {
+  if (!shots.length) return null;
   return (
-    <div className="shots">
+    <div className={`shots ${featured ? 'featured' : ''}`}>
       {shots.map((s) =>
         s.src ? (
-          <img key={s.label} className="shot" src={s.src} alt={s.label} loading="lazy" />
+          <a key={s.label} className="shot-link" href={s.src} target="_blank" rel="noopener">
+            <img className="shot" src={s.src} alt={s.label} loading="lazy" decoding="async" width={1600} height={1200} />
+            <span className="shot-caption mono">{s.label}</span>
+          </a>
         ) : (
           <div key={s.label} className="shot placeholder mono" aria-hidden="true">{s.label}</div>
         ),
@@ -54,7 +58,7 @@ export function Projects({ t, open, toggle }: { t: Copy; open: string | null; to
               <div><h4 className="mono">{m.challengeTitle}</h4><p>{m.challenge}</p></div>
               <div><h4 className="mono">{m.builtTitle}</h4><p>{m.built}</p></div>
             </div>
-            <Shots shots={m.shots} />
+            <Shots shots={m.shots} featured />
             <Links live={m.live} liveLabel={w.liveLabel} code={m.code} codeLabel={w.codeLabel} />
           </div>
         </Collapse>
@@ -73,6 +77,7 @@ export function Projects({ t, open, toggle }: { t: Copy; open: string | null; to
               <Collapse id={`p-${p.id}`} open={isOpen}>
                 <div className="row-detail">
                   <p>{p.desc}</p>
+                  {p.note && <p className="mono muted project-note"><span className="accent" aria-hidden="true">○</span>&nbsp; {p.note}</p>}
                   <Shots shots={p.shots} />
                   <Links live={p.live} liveLabel={p.liveLabel ?? w.liveLabel} code={p.code} codeLabel={w.codeLabel} />
                 </div>
