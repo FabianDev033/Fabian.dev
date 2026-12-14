@@ -39,7 +39,7 @@ export const content = {
     nav: { work: 'PROYECTOS', now: 'AHORA', contact: 'CONTACTO', switchTo: 'EN', switchLabel: 'Switch to English' },
     hero: {
       place: 'ARGENTINA',
-      role: 'Software developer full-stack · frontend con base sólida.',
+      role: 'Jr Full Stack Developer',
     },
     about: {
       label: '01 — PERFIL',
@@ -145,7 +145,7 @@ export const content = {
     nav: { work: 'WORK', now: 'NOW', contact: 'CONTACT', switchTo: 'ES', switchLabel: 'Cambiar a español' },
     hero: {
       place: 'ARGENTINA',
-      role: 'Full-stack software developer · frontend on solid ground.',
+      role: 'Jr Full Stack Developer',
     },
     about: {
       label: '01 — PROFILE',

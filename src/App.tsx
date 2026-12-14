@@ -11,6 +11,21 @@ import { Contact } from './components/Contact';
 function Background() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => (ref.current ? startScene(ref.current) : undefined), []);
+  useEffect(() => {
+    // Saca el loader cuando están las fuentes y la escena ya dibujó (mínimo ~0.5 s para que no parpadee)
+    const el = document.getElementById('loader');
+    if (!el) return;
+    let alive = true;
+    const minDelay = new Promise((r) => setTimeout(r, Math.max(0, 500 - performance.now())));
+    const twoFrames = new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const fonts = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]);
+    Promise.all([minDelay, twoFrames, fonts]).then(() => {
+      if (!alive) return;
+      el.classList.add('done');
+      setTimeout(() => el.remove(), 700);
+    });
+    return () => { alive = false; };
+  }, []);
   return <canvas ref={ref} className="scene" aria-hidden="true" />;
 }
 
