@@ -289,3 +289,4 @@ html.case-lock, html.case-lock body { overflow: hidden; }
   .bento > *, .bento .b-shot { grid-column: auto !important; grid-row: auto !important; }
   .steps .row2, .steps .duo { grid-template-columns: minmax(0, 1fr); }
 }
+.case-links { margin-top: 20px; }

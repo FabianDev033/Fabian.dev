@@ -45,7 +45,7 @@ const FULL: Record<string, string[]> = {
 
 const GH = 'https://github.com/FabianDev033/';
 const projectLinks = {
-  entreHojas: { live: '', code: GH + 'Entre-Hojas' },
+  entreHojas: { live: 'https://entre-hojas-ashen.vercel.app/', code: GH + 'Entre-Hojas' }, // temporal hasta tener dominio propio
   miniMars: { live: '', code: GH + 'miniMars-SpaceApp' },
   boludez: { live: 'https://laboludezdeldia.com', code: GH + 'La-pala-del-dia' },
   expense: { code: GH + 'ExpenseTracker' },
