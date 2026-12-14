@@ -430,11 +430,11 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       // Estrellas en toda la página (mismas del hero, siguen con parallax al scrollear).
       // Mínimo de 1.2 px: más chicas se pierden en pantallas con escalado.
       ctx.fillStyle = INK;
-      const nStars = Math.min(stars.length, Math.round((W * H) / 6500));
+      const nStars = Math.min(stars.length, Math.round((W * H) / 9500));
       for (let si = 0; si < nStars; si++) {
         const s = stars[si];
-        ctx.globalAlpha = 0.22 + 0.4 * (0.5 + 0.5 * Math.sin(T / 1400 + s[2]));
-        const z = Math.max(1.3, s[3]);
+        ctx.globalAlpha = 0.16 + 0.3 * (0.5 + 0.5 * Math.sin(T / 1400 + s[2]));
+        const z = Math.max(1.2, s[3] * 0.9);
         ctx.fillRect(s[0] * W, ((s[1] * H - so * 0.5) % H + H) % H, z, z);
       }
     }
