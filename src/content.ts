@@ -13,7 +13,8 @@ export const LINKS = {
   cv: '/cv.pdf',
 };
 
-export type Shot = { label: string; src?: string };
+/** src: miniatura compuesta. full: capturas originales que se abren en el visor. */
+export type Shot = { label: string; src?: string; full?: string[] };
 export type Project = {
   id: string;
   note?: string;
@@ -24,6 +25,19 @@ export type Project = {
   live?: string;
   liveLabel?: string;
   code?: string;
+};
+
+// Capturas originales (sin recuadro) que muestra el visor, por miniatura.
+const FULL: Record<string, string[]> = {
+  'entre-hojas-tienda': ['/projects/full/entre-hojas-tienda-1.webp', '/projects/full/entre-hojas-tienda-2.webp'],
+  'entre-hojas-dashboard': ['/projects/full/entre-hojas-dashboard-1.webp', '/projects/full/entre-hojas-dashboard-2.webp'],
+  'entre-hojas-ordenes': ['/projects/full/entre-hojas-ordenes-1.webp', '/projects/full/entre-hojas-ordenes-2.webp'],
+  'boludez-partida': ['/projects/full/boludez-partida-1.webp', '/projects/full/boludez-partida-2.webp'],
+  'boludez-estadisticas': ['/projects/full/boludez-estadisticas-1.webp'],
+  'hotel-login': ['/projects/full/hotel-login-1.webp'],
+  'hotel-dashboard': ['/projects/full/hotel-dashboard-1.webp'],
+  'hotel-reservas': ['/projects/full/hotel-reservas-1.webp'],
+  'expense-inicio-gastos': ['/projects/full/expense-inicio-gastos-1.webp', '/projects/full/expense-inicio-gastos-2.webp'],
 };
 
 const GH = 'https://github.com/FabianDev033/';
@@ -76,15 +90,16 @@ export const content = {
         builtTitle: 'LO QUE CONSTRUÍ',
         built: 'Una tienda pública y un panel de administración instalable como PWA, con notificaciones push de pedidos. Detrás, una API que migré de MVC a arquitectura hexagonal, con transacciones y más de 25 suites de tests.',
         shots: [
-          { label: 'Tienda · escritorio y celular', src: '/projects/entre-hojas-tienda.webp' },
-          { label: 'Panel de administración', src: '/projects/entre-hojas-dashboard.webp' },
-          { label: 'Gestión de órdenes', src: '/projects/entre-hojas-ordenes.webp' },
+          { label: 'Tienda · escritorio y celular', src: '/projects/entre-hojas-tienda.webp', full: FULL['entre-hojas-tienda'] },
+          { label: 'Panel de administración', src: '/projects/entre-hojas-dashboard.webp', full: FULL['entre-hojas-dashboard'] },
+          { label: 'Gestión de órdenes', src: '/projects/entre-hojas-ordenes.webp', full: FULL['entre-hojas-ordenes'] },
         ] as Shot[],
         ...projectLinks.entreHojas,
       },
       seeCase: 'VER CASO',
       liveLabel: 'Ver en vivo',
       codeLabel: 'Código',
+      viewer: { close: 'Cerrar', prev: 'Anterior', next: 'Siguiente', open: 'Ver en grande' },
       othersTitle: 'OTROS PROYECTOS',
       others: [
         {
@@ -98,24 +113,24 @@ export const content = {
           id: 'boludez', name: 'La Boludez del Día', tag: 'PRODUCTO EN VIVO',
           desc: 'Juego diario de palabras argentino, en producción en laboludezdeldia.com, con jugadores que vuelven cada día. Arrancó como un proyecto chico: lo diseñé, lo desarrollé, lo publiqué y lo mantengo. React, TypeScript y Tailwind.',
           shots: [
-            { label: 'Partida · escritorio y celular', src: '/projects/boludez-partida.webp' },
-            { label: 'Estadísticas del jugador', src: '/projects/boludez-estadisticas.webp' },
+            { label: 'Partida · escritorio y celular', src: '/projects/boludez-partida.webp', full: FULL['boludez-partida'] },
+            { label: 'Estadísticas del jugador', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
           ],
           liveLabel: 'Jugar', ...projectLinks.boludez,
         },
         {
           id: 'expense', name: 'ExpenseTracker', tag: 'FACULTAD · MOBILE',
           desc: 'App para registrar gastos, con comprobantes y sincronización en la nube. React Native, Expo y Firebase, desarrollada por sprints.',
-          shots: [{ label: 'Inicio y listado de gastos', src: '/projects/expense-inicio-gastos.webp' }],
+          shots: [{ label: 'Inicio y listado de gastos', src: '/projects/expense-inicio-gastos.webp', full: FULL['expense-inicio-gastos'] }],
           ...projectLinks.expense,
         },
         {
           id: 'hotel', name: 'HotelManager', tag: 'FACULTAD · ESCRITORIO',
           desc: 'Aplicación de escritorio para la gestión de un hotel. Java y Swing, con una arquitectura en capas: entidades, DAO, servicios, controladores y vistas.',
           shots: [
-            { label: 'Ingreso', src: '/projects/hotel-login.webp' },
-            { label: 'Dashboard', src: '/projects/hotel-dashboard.webp' },
-            { label: 'Reservas', src: '/projects/hotel-reservas.webp' },
+            { label: 'Ingreso', src: '/projects/hotel-login.webp', full: FULL['hotel-login'] },
+            { label: 'Dashboard', src: '/projects/hotel-dashboard.webp', full: FULL['hotel-dashboard'] },
+            { label: 'Reservas', src: '/projects/hotel-reservas.webp', full: FULL['hotel-reservas'] },
           ],
           ...projectLinks.hotel,
         },
@@ -196,15 +211,16 @@ export const content = {
         builtTitle: 'WHAT I BUILT',
         built: 'A public store and an admin panel installable as a PWA, with push notifications for orders. Behind it, an API I migrated from MVC to hexagonal architecture, with transactions and more than 25 test suites.',
         shots: [
-          { label: 'Store · desktop and mobile', src: '/projects/entre-hojas-tienda.webp' },
-          { label: 'Admin dashboard', src: '/projects/entre-hojas-dashboard.webp' },
-          { label: 'Order management', src: '/projects/entre-hojas-ordenes.webp' },
+          { label: 'Store · desktop and mobile', src: '/projects/entre-hojas-tienda.webp', full: FULL['entre-hojas-tienda'] },
+          { label: 'Admin dashboard', src: '/projects/entre-hojas-dashboard.webp', full: FULL['entre-hojas-dashboard'] },
+          { label: 'Order management', src: '/projects/entre-hojas-ordenes.webp', full: FULL['entre-hojas-ordenes'] },
         ] as Shot[],
         ...projectLinks.entreHojas,
       },
       seeCase: 'VIEW CASE',
       liveLabel: 'View live',
       codeLabel: 'Code',
+      viewer: { close: 'Close', prev: 'Previous', next: 'Next', open: 'View larger' },
       othersTitle: 'OTHER PROJECTS',
       others: [
         {
@@ -218,24 +234,24 @@ export const content = {
           id: 'boludez', name: 'La Boludez del Día', tag: 'LIVE PRODUCT',
           desc: 'An Argentine daily word game, in production at laboludezdeldia.com, with players who come back every day. It started as a small side project: I designed, built, launched and maintain it. React, TypeScript and Tailwind.',
           shots: [
-            { label: 'Game · desktop and mobile', src: '/projects/boludez-partida.webp' },
-            { label: 'Player stats', src: '/projects/boludez-estadisticas.webp' },
+            { label: 'Game · desktop and mobile', src: '/projects/boludez-partida.webp', full: FULL['boludez-partida'] },
+            { label: 'Player stats', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
           ],
           liveLabel: 'Play', ...projectLinks.boludez,
         },
         {
           id: 'expense', name: 'ExpenseTracker', tag: 'UNIVERSITY · MOBILE',
           desc: 'An app to log expenses, with receipts and cloud sync. React Native, Expo and Firebase, built in sprints.',
-          shots: [{ label: 'Home and expense list', src: '/projects/expense-inicio-gastos.webp' }],
+          shots: [{ label: 'Home and expense list', src: '/projects/expense-inicio-gastos.webp', full: FULL['expense-inicio-gastos'] }],
           ...projectLinks.expense,
         },
         {
           id: 'hotel', name: 'HotelManager', tag: 'UNIVERSITY · DESKTOP',
           desc: 'Desktop application for managing a hotel. Java and Swing, with a layered architecture: entities, DAO, services, controllers and views.',
           shots: [
-            { label: 'Sign in', src: '/projects/hotel-login.webp' },
-            { label: 'Dashboard', src: '/projects/hotel-dashboard.webp' },
-            { label: 'Bookings', src: '/projects/hotel-reservas.webp' },
+            { label: 'Sign in', src: '/projects/hotel-login.webp', full: FULL['hotel-login'] },
+            { label: 'Dashboard', src: '/projects/hotel-dashboard.webp', full: FULL['hotel-dashboard'] },
+            { label: 'Bookings', src: '/projects/hotel-reservas.webp', full: FULL['hotel-reservas'] },
           ],
           ...projectLinks.hotel,
         },
