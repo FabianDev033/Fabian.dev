@@ -49,6 +49,7 @@ function Hero({ t }: { t: Copy }) {
       <p className="mono muted hero-meta">{clock} · {t.hero.place}</p>
       <h1>Fabian<br />Barzola</h1>
       <p className="hero-role">{t.hero.role}</p>
+      <p className="mono hero-status"><span className="ok" aria-hidden="true">●</span>&nbsp; {t.about.status}</p>
     </section>
   );
 }

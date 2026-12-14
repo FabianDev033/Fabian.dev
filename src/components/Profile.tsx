@@ -6,8 +6,14 @@ export function Profile({ t }: { t: Copy }) {
   return (
     <Section id="about" label={a.label} className="first">
       <p className="lead">{a.lead}</p>
-      {a.body.map((p) => <p key={p} className="body">{p}</p>)}
-      <p className="mono soft profile-status"><span className="accent" aria-hidden="true">●</span>&nbsp; {a.status}</p>
+      <div className="philosophy">
+        {a.philosophy.map((f) => (
+          <div key={f.title}>
+            <h3 className="mono muted">{f.title}</h3>
+            <ul>{f.items.map((x) => <li key={x}>{x}</li>)}</ul>
+          </div>
+        ))}
+      </div>
       <div className="facts mono">
         <div className="fact">
           <h3>{a.areasTitle}</h3>
