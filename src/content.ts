@@ -43,10 +43,12 @@ export const content = {
     },
     about: {
       label: '01 — PERFIL',
-      leadA: 'Software developer full-stack con mentalidad de ingeniería. Me inclino por el ',
-      leadAccent: 'frontend',
-      leadB: ': cómo se ve, cómo se siente y cómo funciona, con un backend sólido detrás.',
-      body: 'No me alcanza con que algo funcione: quiero entender por qué funciona y qué puede fallar. Construyo pensando en quién lo va a usar y en quién lo va a mantener.',
+      lead: 'Soy Fabian, full stack jr. Construyo software útil, simple de usar y pensado para crecer.',
+      body: [
+        'En el frontend me importa que se vea bien y que se entienda sin explicaciones. En el backend, que esté bien estructurado, testeado y listo para escalar. Lo que más disfruto es la lógica difícil, pelearme con algo hasta que funciona.',
+        'Me gusta planificar antes de escribir código, trabajar en equipo y no complicar lo que no hace falta. Cada proyecto intento que sea mejor que el anterior, y siempre con algo nuevo que aprender.',
+      ],
+      status: 'Buscando mi primer rol en empresa · abierto a freelance',
       areasTitle: 'ÁREAS',
       areas: [
         ['Frontend', 'Principal interés', 'accent'],
@@ -149,10 +151,12 @@ export const content = {
     },
     about: {
       label: '01 — PROFILE',
-      leadA: 'Full-stack software developer with an engineering mindset. I lean towards the ',
-      leadAccent: 'frontend',
-      leadB: ': how it looks, how it feels and how it works, with a solid backend behind it.',
-      body: "It's not enough for something to work: I want to understand why it works and what can break. I build with both the people who use it and the people who maintain it in mind.",
+      lead: "I'm Fabian, a junior full stack developer. I build software that's useful, simple to use and made to grow.",
+      body: [
+        "On the frontend, I care about it looking good and making sense without explanations. On the backend, about it being well structured, tested and ready to scale. What I enjoy most is the hard logic, wrestling with something until it works.",
+        "I like to plan before writing code, work as a team and not overcomplicate what doesn't need it. I try to make every project better than the last, always with something new to learn.",
+      ],
+      status: 'Looking for my first in-house role · open to freelance',
       areasTitle: 'AREAS',
       areas: [
         ['Frontend', 'Main interest', 'accent'],

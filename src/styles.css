@@ -81,7 +81,8 @@ h1, h2, h3, h4 { margin: 0; font-weight: inherit; }
 
 /* Perfil */
 .lead { font-size: clamp(26px, 2.6vw, 36px); line-height: 1.3; letter-spacing: -0.03em; }
-.body { margin-top: 28px; max-width: 600px; font-size: 18px; line-height: 1.65; color: var(--soft); }
+.body { margin-top: 24px; max-width: 600px; font-size: 18px; line-height: 1.65; color: var(--soft); }
+.profile-status { margin-top: 32px; }
 .facts { display: flex; flex-wrap: wrap; gap: 48px 64px; margin-top: 72px; }
 .fact { flex: 1 1 260px; }
 .fact.narrow { flex-basis: 200px; }
