@@ -286,6 +286,6 @@ export const STACK = [
   'MySQL · Drizzle · Firebase',
   'Hexagonal · SOLID · Git · Docker',
 ];
-export const LEARNING = ['Spring Boot · CI/CD · PostgreSQL'];
+export const LEARNING = ['Spring Boot · JPA · Flyway', 'PostgreSQL · CI/CD'];
 
 export type Copy = (typeof content)['es'];
