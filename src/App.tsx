@@ -49,7 +49,14 @@ function Hero({ t }: { t: Copy }) {
       <p className="mono muted hero-meta">{clock} · {t.hero.place}</p>
       <h1>Fabian<br />Barzola</h1>
       <p className="hero-role">{t.hero.role}</p>
-      <p className="mono hero-status"><span className="ok" aria-hidden="true">●</span>&nbsp; {t.about.status}</p>
+      <p className="mono hero-status">
+        <span className="ok" aria-hidden="true">●</span>
+        <span className="hs-text">
+          {t.about.status.split(' · ').map((part, i) => (
+            <span key={part} className="hs-part">{i > 0 && <span className="hs-sep" aria-hidden="true"> · </span>}{part}</span>
+          ))}
+        </span>
+      </p>
     </section>
   );
 }
