@@ -93,7 +93,6 @@ export default function App() {
             <Contact t={t} />
             <footer className="footer mono">
               <span>© {new Date().getFullYear()} FABIAN BARZOLA</span>
-              <span>{t.footer.made}</span>
             </footer>
           </div>
         </main>

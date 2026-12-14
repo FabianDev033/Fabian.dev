@@ -106,14 +106,14 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
     const stars = Array.from({ length: 140 }, () => [rnd(), rnd(), rnd() * 6.28, rnd() < 0.1 ? 1.6 : 1.2]);
     const still = reduceMotion();
     let raf = 0, last = 0;
-    // Estrella fugaz mínima, rara (cada 1 a 2,5 min), igual que en el resto del sitio
+    // Estrella fugaz mínima, rara (cada ~30 s), igual que en el resto del sitio
     let shoot: { x: number; y: number; dx: number; dy: number; t0: number; len: number } | null = null;
-    let nextShoot = performance.now() + 30000 + Math.random() * 40000;
+    let nextShoot = performance.now() + 10000 + Math.random() * 15000;
     const draw = (now: number) => {
       if (!still) raf = requestAnimationFrame(draw);
       if (now - last < (shoot ? 16 : 66)) return; // ~15 fps alcanza para el titileo
       if (!still && !shoot && now > nextShoot) {
-        nextShoot = now + 60000 + Math.random() * 90000;
+        nextShoot = now + 22000 + Math.random() * 16000;
         const ang = 0.35 + Math.random() * 0.35, dir = Math.random() < 0.5 ? 1 : -1;
         shoot = { x: cv.clientWidth * (0.15 + Math.random() * 0.7), y: cv.clientHeight * (0.05 + Math.random() * 0.5), dx: Math.cos(ang) * dir, dy: Math.sin(ang), t0: now, len: 60 + Math.random() * 50 };
       }

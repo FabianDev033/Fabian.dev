@@ -397,9 +397,9 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       }
     }
     // Estrella fugaz: muy de vez en cuando, en cualquier parte de la página
-    if (!nextShoot) nextShoot = t + 30000 + Math.random() * 40000;
+    if (!nextShoot) nextShoot = t + 10000 + Math.random() * 15000;
     if (t > nextShoot) {
-      nextShoot = t + 60000 + Math.random() * 90000; // rara: cada 1 a 2,5 min
+      nextShoot = t + 22000 + Math.random() * 16000; // cada ~30 s (22 a 38 s)
       if (!reduce && !shoot) {
         const ang = 0.35 + Math.random() * 0.35, dir = Math.random() < 0.5 ? 1 : -1;
         shoot = { x: W * (0.15 + Math.random() * 0.7), y: H * (0.05 + Math.random() * 0.45), dx: Math.cos(ang) * dir, dy: Math.sin(ang), t0: t, len: 60 + Math.random() * 50 };

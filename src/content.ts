@@ -196,7 +196,6 @@ export const content = {
         'Hablar con el cliente en su idioma: pedidos y ventas, no endpoints.',
       ],
     },
-    footer: { made: 'HECHO A MANO EN ARGENTINA' },
     ago: (m: number) => {
       if (m < 60) return `hace ${m} min`;
       const h = Math.round(m / 60);
@@ -348,7 +347,6 @@ export const content = {
         'Talking to the client in their terms: orders and sales, not endpoints.',
       ],
     },
-    footer: { made: 'HANDMADE IN ARGENTINA' },
     ago: (m: number) => {
       if (m < 60) return `${m} min ago`;
       const h = Math.round(m / 60);
