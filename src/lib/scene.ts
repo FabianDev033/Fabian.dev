@@ -152,6 +152,9 @@ export function startScene(cv: HTMLCanvasElement): () => void {
 
   const stars: number[][] = [];
   for (let i = 0; i < 140; i++) stars.push([rnd(), rnd(), rnd() * 6.28, rnd() < 0.1 ? 1.6 : 0.9]);
+  // Estrellas extra con su propio generador (no cambian la luna): la cantidad final depende del tamaño de pantalla
+  { let s3 = 977; const r3 = () => { s3 = (s3 * 16807) % 2147483647; return s3 / 2147483647; };
+    for (let i = 0; i < 260; i++) stars.push([r3(), r3(), r3() * 6.28, r3() < 0.12 ? 1.7 : 1.3]); }
   const RAYS = 2000;
   const rA = new Float32Array(RAYS), rL = new Float32Array(RAYS), rP = new Float32Array(RAYS);
   for (let i = 0; i < RAYS; i++) { rA[i] = rnd() * 6.283; rL[i] = Math.pow(rnd(), 3) * 1.15 + 0.02; rP[i] = rnd() * 6.28; rnd(); }
@@ -427,9 +430,11 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       // Estrellas en toda la página (mismas del hero, siguen con parallax al scrollear).
       // Mínimo de 1.2 px: más chicas se pierden en pantallas con escalado.
       ctx.fillStyle = INK;
-      for (const s of stars) {
-        ctx.globalAlpha = 0.16 + 0.36 * (0.5 + 0.5 * Math.sin(T / 1400 + s[2]));
-        const z = Math.max(1.2, s[3]);
+      const nStars = Math.min(stars.length, Math.round((W * H) / 6500));
+      for (let si = 0; si < nStars; si++) {
+        const s = stars[si];
+        ctx.globalAlpha = 0.22 + 0.4 * (0.5 + 0.5 * Math.sin(T / 1400 + s[2]));
+        const z = Math.max(1.3, s[3]);
         ctx.fillRect(s[0] * W, ((s[1] * H - so * 0.5) % H + H) % H, z, z);
       }
     }
