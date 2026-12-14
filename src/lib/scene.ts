@@ -77,19 +77,24 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   }
   hm.set(tmp);
 
-  // Luz fija: el término de relieve por texel se precalcula una vez
-  const Lx = -0.45, Ly = -0.35, Lz = 0.82;
+  // Luz de textura (casi frontal): define qué puntos existen y su tono, en toda la cara,
+  // para que el glow del puntero revele también el lado oscuro.
+  const Lx = 0.12, Ly = 0.08, Lz = 0.99;
+  // Luz de la creciente: viene de atrás y desde abajo a la derecha, como el logo.
+  // CZ controla el grosor: más negativo = creciente más fina.
+  const CZ = -0.3, CXY = Math.sqrt(1 - CZ * CZ), CANG = Math.atan2(0.57, 0.82);
+  const Cx = CXY * Math.cos(CANG), Cy = CXY * Math.sin(CANG);
   const relief = new Float32Array(MW * MH);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const i = y * MW + x;
     const gx = hm[y * MW + (x + 1) % MW] - hm[i], gy = hm[Math.min(MH - 1, y + 1) * MW + x] - hm[i];
-    relief[i] = (gx * Lx + gy * Ly) * 1.6;
+    relief[i] = (gx * 0.6 + gy * 0.45) * 1.6; // relieve de cráteres, sombreado desde abajo a la derecha
   }
 
   // Puntos sobre el disco (con jitter). Todo lo que no depende de la rotación se precalcula.
   const ST = 0.0125;
   const pX: number[] = [], pY: number[] = [], pU: number[] = [], pRow: number[] = [];
-  const pShade: number[] = [], pRim: number[] = [], pThr: number[] = [];
+  const pShade: number[] = [], pRim: number[] = [], pThr: number[] = [], pLit: number[] = [];
   for (let y = -1; y <= 1; y += ST) for (let x = -1; x <= 1; x += ST) {
     const nx = x + (rnd() - 0.5) * ST * 0.8, ny = y + (rnd() - 0.5) * ST * 0.8, q = nx * nx + ny * ny;
     if (q >= 1) continue;
@@ -101,10 +106,11 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     pShade.push(nx * Lx + ny * Ly + nz * Lz);
     pRim.push(Math.pow(1 - nz, 5));
     pThr.push(th * 0.95 + 0.04);
+    pLit.push(nx * Cx + ny * Cy + nz * CZ);
   }
   const NP = pX.length;
   const PX = Float32Array.from(pX), PY = Float32Array.from(pY), PU = Float32Array.from(pU);
-  const PROW = Int32Array.from(pRow), PSH = Float32Array.from(pShade), PRIM = Float32Array.from(pRim), PTHR = Float32Array.from(pThr);
+  const PROW = Int32Array.from(pRow), PSH = Float32Array.from(pShade), PRIM = Float32Array.from(pRim), PTHR = Float32Array.from(pThr), PLIT = Float32Array.from(pLit);
 
   const stars: number[][] = [];
   for (let i = 0; i < 140; i++) stars.push([rnd(), rnd(), rnd() * 6.28, rnd() < 0.1 ? 1.6 : 0.9]);
@@ -251,10 +257,35 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       cctx.moveTo(c + ca * (R - 2), c + sa * (R - 2)); cctx.lineTo(c + ca * (R + l), c + sa * (R + l));
     }
     cctx.globalAlpha = 0.2; cctx.stroke();
-    cctx.globalAlpha = 0.35; cctx.beginPath(); cctx.arc(c, c, R + 0.5, 0, TAU); cctx.stroke();
+    cctx.globalAlpha = 0.16; cctx.beginPath(); cctx.arc(c, c, R + 0.5, 0, TAU); cctx.stroke();
     cctx.globalAlpha = 1; cctx.fillStyle = BG; cctx.beginPath(); cctx.arc(c, c, R, 0, TAU); cctx.fill();
     coronaR = R; coronaValid = true;
     return half;
+  };
+
+  /** Brillo de borde del lado iluminado (estático: solo cambia con el tamaño). */
+  const rim = document.createElement('canvas');
+  const rctx = rim.getContext('2d')!;
+  let rimKey = '';
+  const drawRim = (R: number, dpr: number) => {
+    const key = R.toFixed(1) + '@' + dpr;
+    if (key === rimKey) return;
+    rimKey = key;
+    const half = Math.ceil(R * 1.4), size = half * 2;
+    rim.width = rim.height = Math.round(size * dpr);
+    rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rctx.clearRect(0, 0, size, size);
+    rctx.lineCap = 'round';
+    rctx.strokeStyle = 'rgba(236,232,255,1)';
+    rctx.shadowColor = 'rgba(200,185,255,1)';
+    // Arcos superpuestos cada vez más cortos: el centro del lado iluminado brilla más y las puntas se afinan
+    for (let k = 0; k < 7; k++) {
+      const span = 1.75 * (1 - k / 8);
+      rctx.globalAlpha = 0.14 + k * 0.03;
+      rctx.lineWidth = 1.2 + k * 0.45;
+      rctx.shadowBlur = Math.max(8, R * 0.09) * (1 - k / 10);
+      rctx.beginPath(); rctx.arc(half, half, R - 0.5, CANG - span, CANG + span); rctx.stroke();
+    }
   };
 
   const tick = (t: number) => {
@@ -362,7 +393,10 @@ export function startScene(cv: HTMLCanvasElement): () => void {
         const x = CX + PX[i] * R, y = CY + PY[i] * R;
         const cc = (x / CELL) | 0, cr = (y / CELL) | 0;
         const rv = x >= 0 && y >= 0 && cc < RW && cr < RH ? RG[cr * RW + cc] : 0;
-        let a = (0.035 + PRIM[i] * 0.12 + pulse) * b + rv * b * 1.1;
+        // Creciente: el terminador usa el relieve para quedar irregular, como trazo de pincel
+        const l0 = (PLIT[i] + relief[idx] * 0.8) / 0.28;
+        const lit = l0 <= 0 ? 0 : l0 >= 1 ? 1 : l0 * l0 * (3 - 2 * l0);
+        let a = (0.025 + 0.6 * lit + PRIM[i] * 0.12 * (0.3 + 0.7 * lit) + pulse) * b + rv * b * 1.1;
         a *= rf; if (a < 0.02) continue;
         const kb = Math.min(NB - 1, (Math.min(1, a) * NB) | 0);
         (rv > 0.18 && rv < 0.75 ? bucketsV : bucketsW)[kb].push(x - ds / 2, y - ds / 2);
@@ -375,6 +409,14 @@ export function startScene(cv: HTMLCanvasElement): () => void {
         B = bucketsV[k];
         if (B.length) { ctx.fillStyle = ACCENT; ctx.beginPath(); for (let i = 0; i < B.length; i += 2) ctx.rect(B[i], B[i + 1], ds, ds); ctx.fill(); }
       }
+
+      // Brillo de borde del lado iluminado
+      drawRim(R, dpr);
+      const rh = rim.width / dpr / 2;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = rf * (0.85 + 0.15 * Math.sin(T / 2400));
+      ctx.drawImage(rim, CX - rh, CY - rh, rh * 2, rh * 2);
+      ctx.globalCompositeOperation = 'source-over';
     }
     mark('dots-draw');
 
