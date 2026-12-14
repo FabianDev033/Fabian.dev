@@ -10,7 +10,7 @@ export function Profile({ t }: { t: Copy }) {
         {a.philosophy.map((f) => (
           <div key={f.title}>
             <h3 className="mono muted">{f.title}</h3>
-            <ul>{f.items.map((x) => <li key={x}>{x}</li>)}</ul>
+            <p>{f.text}</p>
           </div>
         ))}
       </div>

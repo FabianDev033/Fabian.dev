@@ -63,8 +63,8 @@ export const content = {
       label: '01 — PERFIL',
       lead: 'Soy Fabian, desarrollador full stack. Construyo software útil, simple de usar y pensado para crecer.',
       philosophy: [
-        { title: 'FILOSOFÍA FRONTEND', items: ['Que se entienda sin explicaciones.', 'Cuidar el detalle: cómo se ve y cómo responde.', 'Rápido y accesible, también en el celular.'] },
-        { title: 'FILOSOFÍA BACKEND', items: ['Capas claras, con el dominio en el centro.', 'Tests primero, para cambiar sin miedo.', 'Simple hoy, listo para escalar mañana.'] },
+        { title: 'FRONTEND', text: 'Interfaces que se entienden solas, cuidadas en el detalle y rápidas en cualquier pantalla.' },
+        { title: 'BACKEND', text: 'Código ordenado y testeado: simple hoy, listo para crecer mañana.' },
       ],
       status: 'Buscando mi primer rol en empresa · abierto a freelance',
       areasTitle: 'ÁREAS',
@@ -216,8 +216,8 @@ export const content = {
       label: '01 — PROFILE',
       lead: "I'm Fabian, a full stack developer. I build software that's useful, simple to use and made to grow.",
       philosophy: [
-        { title: 'FRONTEND PHILOSOPHY', items: ['It should make sense without explanations.', 'Care for the details: how it looks and how it responds.', 'Fast and accessible, on mobile too.'] },
-        { title: 'BACKEND PHILOSOPHY', items: ['Clear layers, with the domain at the core.', 'Tests first, so change is safe.', 'Simple today, ready to scale tomorrow.'] },
+        { title: 'FRONTEND', text: 'Interfaces that explain themselves, careful in the details and fast on any screen.' },
+        { title: 'BACKEND', text: 'Clean, tested code: simple today, ready to grow tomorrow.' },
       ],
       status: 'Looking for my first in-house role · open to freelance',
       areasTitle: 'AREAS',
@@ -365,11 +365,9 @@ export const STACK = [
   'TypeScript · JavaScript · Java',
   'React · Next.js · Vite · Tailwind CSS',
   'React Native · Expo · PWA',
-  'Node.js · Express · tRPC',
-  'MySQL · Drizzle',
-  'Hexagonal · SOLID · Git · Docker',
-  'Vercel · Railway · Firebase',
-  'Cloudflare R2 · Cloudinary',
+  'Node.js · Express',
+  'MySQL · Firebase',
+  'Git · Docker · Vercel',
 ];
 export const LEARNING = ['Spring Boot · JPA · Flyway', 'PostgreSQL · CI/CD'];
 
