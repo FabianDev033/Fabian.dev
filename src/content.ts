@@ -16,6 +16,7 @@ export const LINKS = {
 /** src: miniatura compuesta. full: capturas originales que se abren en el visor. */
 type Tone = 'accent' | 'accent-dim' | 'soft' | 'muted';
 
+export type CaseStep = { tag: string; title: string; text: string; shots?: number[]; rings?: string[]; stat?: [string, string] };
 export type Shot = { label: string; src?: string; full?: string[] };
 export type Project = {
   id: string;
@@ -164,6 +165,38 @@ export const content = {
       thanks: 'Gracias, te respondo pronto',
       error: 'No se pudo enviar. Escribime directo al mail.',
     },
+    caseStudy: {
+      back: '← PROYECTOS',
+      crumb: 'proyectos / entre-hojas',
+      kick: 'MISIÓN 01 · CLIENTE FREELANCE',
+      lead: 'Tienda online y panel de administración para un vivero de plantas de interior de San Luis y Villa Mercedes.',
+      goalTitle: 'OBJETIVO',
+      goal: 'Vender online y gestionar los pedidos sin planillas.',
+      roleTitle: 'ROL',
+      role: 'Full stack, de punta a punta.',
+      stateTitle: 'ESTADO',
+      state: 'En producción',
+      stackTitle: 'STACK',
+      stack: ['React', 'TypeScript', 'PWA', 'Node', 'Express', 'MySQL', 'Web push', 'Hexagonal'],
+      logTitle: 'REGISTRO',
+      steps: [
+        { tag: 'Problema', title: 'Vender sin depender de planillas', text: 'El vivero necesitaba una tienda propia y una forma simple de seguir cada pedido.' },
+        { tag: 'Decisión', title: 'TypeScript de punta a punta', text: 'React en el front y Express en la API, con los mismos tipos de los dos lados.' },
+        { tag: 'Entrega', title: 'La tienda', text: 'Catálogo por categorías, ofertas y carrito, pensado primero para el celular.', shots: [0] },
+        { tag: 'Decisión', title: 'Panel admin como PWA', text: 'Se instala en el celular y avisa con una notificación push cada vez que entra un pedido.', shots: [1, 2] },
+        { tag: 'Refactor', title: 'De MVC a hexagonal', text: 'Capas separadas, con unit of work para las transacciones.', rings: ['HTTP', 'Infraestructura', 'Aplicación', 'Dominio'] },
+        { tag: 'Calidad', title: 'Casos de uso con tests', text: 'Se prueban sin tocar la base de datos.', stat: ['+25', 'suites de tests'] },
+      ] as CaseStep[],
+      learnedTitle: 'LO APRENDIDO',
+      learned: 'Entre Hojas fue mi primer proyecto con un cliente real en producción: el código tenía que seguir andando mientras lo mejoraba.',
+      learnedList: [
+        'Migrar de MVC a hexagonal de a partes, con la tienda funcionando.',
+        'Escribir primero los tests de los casos de uso para refactorizar sin miedo.',
+        'Pensar el panel para el celular del dueño, no para una pantalla de escritorio.',
+        'Hablar con el cliente en su idioma: pedidos y ventas, no endpoints.',
+      ],
+      phases: ['Luna nueva', 'Creciente', 'Gibosa', 'Luna llena'],
+    },
     footer: { made: 'HECHO A MANO EN ARGENTINA' },
     ago: (m: number) => {
       if (m < 60) return `hace ${m} min`;
@@ -284,6 +317,38 @@ export const content = {
       sending: 'SENDING…',
       thanks: "Thanks, I'll get back to you soon",
       error: "Couldn't send it. Email me directly instead.",
+    },
+    caseStudy: {
+      back: '← WORK',
+      crumb: 'work / entre-hojas',
+      kick: 'MISSION 01 · FREELANCE CLIENT',
+      lead: 'Online store and admin panel for an indoor plant nursery in San Luis and Villa Mercedes, Argentina.',
+      goalTitle: 'GOAL',
+      goal: 'Sell online and manage orders without spreadsheets.',
+      roleTitle: 'ROLE',
+      role: 'Full stack, end to end.',
+      stateTitle: 'STATUS',
+      state: 'In production',
+      stackTitle: 'STACK',
+      stack: ['React', 'TypeScript', 'PWA', 'Node', 'Express', 'MySQL', 'Web push', 'Hexagonal'],
+      logTitle: 'LOG',
+      steps: [
+        { tag: 'Problem', title: 'Selling without spreadsheets', text: 'The nursery needed its own store and a simple way to track every order.' },
+        { tag: 'Decision', title: 'TypeScript end to end', text: 'React on the front and Express on the API, sharing the same types on both sides.' },
+        { tag: 'Delivery', title: 'The store', text: 'Catalog by category, deals and cart, designed mobile first.', shots: [0] },
+        { tag: 'Decision', title: 'Admin panel as a PWA', text: 'Installs on the phone and sends a push notification every time an order comes in.', shots: [1, 2] },
+        { tag: 'Refactor', title: 'From MVC to hexagonal', text: 'Separate layers, with a unit of work for transactions.', rings: ['HTTP', 'Infrastructure', 'Application', 'Domain'] },
+        { tag: 'Quality', title: 'Use cases under test', text: 'Tested without touching the database.', stat: ['25+', 'test suites'] },
+      ] as CaseStep[],
+      learnedTitle: 'WHAT I LEARNED',
+      learned: 'Entre Hojas was my first project with a real client in production: the code had to keep working while I improved it.',
+      learnedList: [
+        'Migrating from MVC to hexagonal piece by piece, with the store live.',
+        'Writing use case tests first so I could refactor without fear.',
+        "Designing the panel for the owner's phone, not for a desktop screen.",
+        'Talking to the client in their terms: orders and sales, not endpoints.',
+      ],
+      phases: ['New moon', 'Waxing', 'Gibbous', 'Full moon'],
     },
     footer: { made: 'HANDMADE IN ARGENTINA' },
     ago: (m: number) => {

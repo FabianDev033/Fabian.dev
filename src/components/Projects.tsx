@@ -62,8 +62,8 @@ function Links({ live, liveLabel, code, codeLabel }: { live?: string; liveLabel:
   );
 }
 
-export function Projects({ t, open, toggle }: { t: Copy; open: string | null; toggle: (id: string) => void }) {
-  const w = t.work, m = w.main, mainOpen = open === 'main';
+export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: string | null; toggle: (id: string) => void; onOpenCase: () => void }) {
+  const w = t.work, m = w.main;
   return (
     <Section id="work" label={w.label}>
       <article className="case">
@@ -72,20 +72,18 @@ export function Projects({ t, open, toggle }: { t: Copy; open: string | null; to
         <p className="case-desc">{m.desc}</p>
         <div className="case-meta mono">
           <span className="muted">{m.stack}</span>
-          <button type="button" className="btn-outline" aria-expanded={mainOpen} aria-controls="case-main" onClick={() => toggle('main')}>
-            {w.seeCase} {mainOpen ? '−' : '+'}
-          </button>
+          <a
+            className="btn-outline case-open-btn"
+            href="/proyectos/entre-hojas"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+              e.preventDefault();
+              onOpenCase();
+            }}
+          >
+            {w.seeCase} →
+          </a>
         </div>
-        <Collapse id="case-main" open={mainOpen}>
-          <div className="case-detail">
-            <div className="cols">
-              <div><h4 className="mono">{m.challengeTitle}</h4><p>{m.challenge}</p></div>
-              <div><h4 className="mono">{m.builtTitle}</h4><p>{m.built}</p></div>
-            </div>
-            <Shots shots={m.shots} featured labels={w.viewer} />
-            <Links live={m.live} liveLabel={w.liveLabel} code={m.code} codeLabel={w.codeLabel} />
-          </div>
-        </Collapse>
       </article>
 
       <h3 className="mono muted others-title">{w.othersTitle}</h3>
