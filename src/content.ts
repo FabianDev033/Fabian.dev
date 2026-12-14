@@ -66,7 +66,7 @@ export const content = {
     },
     work: {
       label: '02 — PROYECTOS',
-      mainTag: 'CASO PRINCIPAL',
+      mainTag: 'CASO PRINCIPAL · CLIENTE FREELANCE',
       main: {
         name: 'Entre Hojas',
         desc: 'Tienda online y sistema de gestión para un vivero de plantas de interior: compra, pedidos, stock, cancelaciones y notificaciones, de punta a punta.',
@@ -97,19 +97,26 @@ export const content = {
         {
           id: 'pala', name: 'La Pala del Día', tag: 'PRODUCTO EN VIVO',
           desc: 'Juego diario de palabras argentino, con dominio propio. Lo diseñé, lo desarrollé, lo publiqué y lo mantengo. React, TypeScript y Tailwind.',
-          shots: [{ label: 'Tablero' }, { label: 'Resultado' }, { label: 'Mobile' }],
+          shots: [
+            { label: 'Partida · escritorio y celular', src: '/projects/pala-partida.webp' },
+            { label: 'Estadísticas del jugador', src: '/projects/pala-estadisticas.webp' },
+          ],
           liveLabel: 'Jugar', ...projectLinks.pala,
         },
         {
-          id: 'expense', name: 'ExpenseTracker', tag: 'MOBILE',
+          id: 'expense', name: 'ExpenseTracker', tag: 'FACULTAD · MOBILE',
           desc: 'App para registrar gastos, con comprobantes y sincronización en la nube. React Native, Expo y Firebase, desarrollada por sprints.',
-          shots: [{ label: 'Inicio' }, { label: 'Detalle' }, { label: 'Nuevo gasto' }],
+          shots: [{ label: 'Inicio y listado de gastos', src: '/projects/expense-inicio-gastos.webp' }],
           ...projectLinks.expense,
         },
         {
-          id: 'hotel', name: 'HotelManager', tag: 'ESCRITORIO',
+          id: 'hotel', name: 'HotelManager', tag: 'FACULTAD · ESCRITORIO',
           desc: 'Aplicación de escritorio para la gestión de un hotel. Java y Swing, con una arquitectura en capas: entidades, DAO, servicios, controladores y vistas.',
-          shots: [{ label: 'Ventana principal' }, { label: 'Reservas' }, { label: 'Reportes' }],
+          shots: [
+            { label: 'Ingreso', src: '/projects/hotel-login.webp' },
+            { label: 'Dashboard', src: '/projects/hotel-dashboard.webp' },
+            { label: 'Reservas', src: '/projects/hotel-reservas.webp' },
+          ],
           ...projectLinks.hotel,
         },
       ] as Project[],
@@ -179,7 +186,7 @@ export const content = {
     },
     work: {
       label: '02 — WORK',
-      mainTag: 'FEATURED CASE',
+      mainTag: 'FEATURED CASE · FREELANCE CLIENT',
       main: {
         name: 'Entre Hojas',
         desc: 'Online store and management system for an indoor plant nursery: checkout, orders, stock, cancellations and notifications, end to end.',
@@ -210,19 +217,26 @@ export const content = {
         {
           id: 'pala', name: 'La Pala del Día', tag: 'LIVE PRODUCT',
           desc: 'An Argentine daily word game with its own domain. I designed, built, launched and maintain it. React, TypeScript and Tailwind.',
-          shots: [{ label: 'Board' }, { label: 'Result' }, { label: 'Mobile' }],
+          shots: [
+            { label: 'Game · desktop and mobile', src: '/projects/pala-partida.webp' },
+            { label: 'Player stats', src: '/projects/pala-estadisticas.webp' },
+          ],
           liveLabel: 'Play', ...projectLinks.pala,
         },
         {
-          id: 'expense', name: 'ExpenseTracker', tag: 'MOBILE',
+          id: 'expense', name: 'ExpenseTracker', tag: 'UNIVERSITY · MOBILE',
           desc: 'An app to log expenses, with receipts and cloud sync. React Native, Expo and Firebase, built in sprints.',
-          shots: [{ label: 'Home' }, { label: 'Detail' }, { label: 'New expense' }],
+          shots: [{ label: 'Home and expense list', src: '/projects/expense-inicio-gastos.webp' }],
           ...projectLinks.expense,
         },
         {
-          id: 'hotel', name: 'HotelManager', tag: 'DESKTOP',
+          id: 'hotel', name: 'HotelManager', tag: 'UNIVERSITY · DESKTOP',
           desc: 'Desktop application for managing a hotel. Java and Swing, with a layered architecture: entities, DAO, services, controllers and views.',
-          shots: [{ label: 'Main window' }, { label: 'Bookings' }, { label: 'Reports' }],
+          shots: [
+            { label: 'Sign in', src: '/projects/hotel-login.webp' },
+            { label: 'Dashboard', src: '/projects/hotel-dashboard.webp' },
+            { label: 'Bookings', src: '/projects/hotel-reservas.webp' },
+          ],
           ...projectLinks.hotel,
         },
       ] as Project[],
