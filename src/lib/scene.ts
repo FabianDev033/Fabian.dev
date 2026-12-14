@@ -82,7 +82,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   const Lx = 0.12, Ly = 0.08, Lz = 0.99;
   // Luz de la creciente: viene de atrás y desde abajo a la derecha, como el logo.
   // CZ controla el grosor: más negativo = creciente más fina.
-  const CZ = -0.3, CXY = Math.sqrt(1 - CZ * CZ), CANG = Math.atan2(0.57, 0.82);
+  const CZ = -0.55, CXY = Math.sqrt(1 - CZ * CZ), CANG = 0.12; // luz casi horizontal: las puntas llegan arriba y abajo
   const Cx = CXY * Math.cos(CANG), Cy = CXY * Math.sin(CANG);
   const relief = new Float32Array(MW * MH);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
@@ -280,8 +280,8 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     rctx.shadowColor = 'rgba(200,185,255,1)';
     // Arcos superpuestos cada vez más cortos: el centro del lado iluminado brilla más y las puntas se afinan
     for (let k = 0; k < 7; k++) {
-      const span = 1.75 * (1 - k / 8);
-      rctx.globalAlpha = 0.14 + k * 0.03;
+      const span = 1.62 * (1 - k / 10);
+      rctx.globalAlpha = 0.09 + k * 0.02;
       rctx.lineWidth = 1.2 + k * 0.45;
       rctx.shadowBlur = Math.max(8, R * 0.09) * (1 - k / 10);
       rctx.beginPath(); rctx.arc(half, half, R - 0.5, CANG - span, CANG + span); rctx.stroke();
@@ -394,9 +394,9 @@ export function startScene(cv: HTMLCanvasElement): () => void {
         const cc = (x / CELL) | 0, cr = (y / CELL) | 0;
         const rv = x >= 0 && y >= 0 && cc < RW && cr < RH ? RG[cr * RW + cc] : 0;
         // Creciente: el terminador usa el relieve para quedar irregular, como trazo de pincel
-        const l0 = (PLIT[i] + relief[idx] * 0.8) / 0.28;
+        const l0 = (PLIT[i] + relief[idx] * 0.6) / 0.22;
         const lit = l0 <= 0 ? 0 : l0 >= 1 ? 1 : l0 * l0 * (3 - 2 * l0);
-        let a = (0.025 + 0.6 * lit + PRIM[i] * 0.12 * (0.3 + 0.7 * lit) + pulse) * b + rv * b * 1.1;
+        let a = (0.025 + 0.38 * lit + PRIM[i] * 0.12 * (0.3 + 0.7 * lit) + pulse) * b + rv * b * 1.1;
         a *= rf; if (a < 0.02) continue;
         const kb = Math.min(NB - 1, (Math.min(1, a) * NB) | 0);
         (rv > 0.18 && rv < 0.75 ? bucketsV : bucketsW)[kb].push(x - ds / 2, y - ds / 2);
