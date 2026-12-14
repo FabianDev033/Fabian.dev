@@ -170,7 +170,7 @@ export const content = {
     caseStudy: {
       back: '← PROYECTOS',
       crumb: 'proyectos / entre-hojas',
-      kick: 'MISIÓN 01 · CLIENTE FREELANCE',
+      kick: 'CLIENTE FREELANCE',
       lead: 'Tienda online y panel de administración para un vivero de plantas de interior de San Luis y Villa Mercedes.',
       goalTitle: 'OBJETIVO',
       goal: 'Vender online y gestionar los pedidos sin planillas.',
@@ -323,7 +323,7 @@ export const content = {
     caseStudy: {
       back: '← WORK',
       crumb: 'work / entre-hojas',
-      kick: 'MISSION 01 · FREELANCE CLIENT',
+      kick: 'FREELANCE CLIENT',
       lead: 'Online store and admin panel for an indoor plant nursery in San Luis and Villa Mercedes, Argentina.',
       goalTitle: 'GOAL',
       goal: 'Sell online and manage orders without spreadsheets.',

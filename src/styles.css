@@ -292,7 +292,12 @@ html.case-lock, html.case-lock body { overflow: hidden; }
 .case-links { margin-top: 20px; }
 
 /* Disponibilidad en el hero */
-.hero-status { display: inline-flex; align-items: center; align-self: flex-start; width: fit-content; max-width: 100%; margin-top: 18px; color: var(--ink); }
+.hero-status { display: flex; align-items: baseline; gap: 10px; align-self: flex-start; width: fit-content; max-width: 100%; margin-top: 18px; color: var(--ink); line-height: 1.6; }
+.hero-status .ok { flex: none; }
+@media (max-width: 720px) {
+  .hs-part { display: block; }
+  .hs-sep { display: none; }
+}
 .hero-status .ok { color: var(--ok); text-shadow: 0 0 8px rgba(126,224,161,.6); }
 
 /* Perfil: filosofía frontend / backend */
