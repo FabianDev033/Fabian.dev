@@ -7,6 +7,10 @@ import { Profile } from './components/Profile';
 import { Projects } from './components/Projects';
 import { Now } from './components/Now';
 import { Contact } from './components/Contact';
+import { CaseStudy } from './components/CaseStudy';
+
+const CASE_PATH = '/proyectos/entre-hojas';
+const isCasePath = () => location.pathname.replace(/\/$/, '') === CASE_PATH;
 
 function Background() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -55,26 +59,45 @@ export default function App() {
   const [open, setOpen] = useState<string | null>(null);
   const toggle = (id: string) => setOpen((o) => (o === id ? null : id));
 
+  // Página del proyecto: ruta propia (/proyectos/entre-hojas) que se abre encima del sitio
+  const [caseOpen, setCaseOpen] = useState(isCasePath);
+  const fromList = useRef(false);
+  useEffect(() => {
+    const onPop = () => setCaseOpen(isCasePath());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  const openCase = () => {
+    fromList.current = true;
+    history.pushState({ case: true }, '', CASE_PATH);
+    setCaseOpen(true);
+  };
+  const closeCase = () => {
+    if ((history.state as { case?: boolean } | null)?.case) history.back();
+    else { history.replaceState(null, '', '/#work'); setCaseOpen(false); }
+  };
+  const origin = () => (fromList.current ? document.querySelector<HTMLElement>('#work .case-title') : null);
+
   return (
     <>
       <Background />
-      <div className="page">
+      <div className="page" inert={caseOpen}>
         <a className="skip" href="#about">{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
         <Header t={t} onToggleLang={() => setLang(lang === 'es' ? 'en' : 'es')} />
         <main>
           <Hero t={t} />
           <div className="wrap">
             <Profile t={t} />
-            <Projects t={t} open={open} toggle={toggle} />
+            <Projects t={t} open={open} toggle={toggle} onOpenCase={openCase} />
             <Now t={t} />
             <Contact t={t} />
             <footer className="footer mono">
               <span>© {new Date().getFullYear()} FABIAN BARZOLA</span>
-              <span>{t.footer.made}</span>
             </footer>
           </div>
         </main>
       </div>
+      <CaseStudy t={t} open={caseOpen} onClose={closeCase} origin={origin} />
     </>
   );
 }

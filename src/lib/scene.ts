@@ -45,6 +45,34 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   window.addEventListener('touchmove', onTouch, { passive: true });
   window.addEventListener('touchend', onTouchEnd, { passive: true });
 
+  // ── Efectos: asteroides, ripples, estrella fugaz y el agujero negro ─────
+  type Ripple = { x: number; y: number; t: number; v: number; w: number; a: number };
+  type Flash = { x: number; y: number; t: number; s: number };
+  let rips: Ripple[] = [], flashes: Flash[] = [];
+  let ast: { sx: number; sy: number; ix: number; iy: number; t0: number } | null = null;
+  let nextAst = 0, shoot: { x: number; y: number; dx: number; dy: number; t0: number; len: number } | null = null, nextShoot = 0;
+  let taps: number[] = [], bhT0 = -1, bhM = 0, swirl = 0;
+  let moonX = -1e4, moonY = -1e4, moonR = 0, heroOn = true;
+  const BH_IN = 1400, BH_HOLD = 3000, BH_OUT = 1300;
+  const eio = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
+  const INTERACTIVE = 'a,button,input,textarea,select,label,summary,[role="button"]';
+  const onMoon = (e: MouseEvent) =>
+    heroOn && moonR > 0 && Math.hypot(e.clientX - moonX, e.clientY - moonY) < moonR * 1.02 &&
+    !(e.target instanceof Element && e.target.closest(INTERACTIVE));
+  const onClick = (e: MouseEvent) => {
+    if (!onMoon(e) || bhT0 >= 0) return;
+    const now = performance.now();
+    if (!reduce) rips.push({ x: e.clientX, y: e.clientY, t: now, v: 0.14, w: moonR * 0.045, a: moonR * 0.018 });
+    flashes.push({ x: e.clientX, y: e.clientY, t: now, s: 0.6 });
+    taps = taps.filter((t) => now - t < 2600); taps.push(now);
+    if (taps.length >= 5) { taps = []; bhT0 = now; ast = null; }
+  };
+  // Evita que los toques seguidos sobre la luna seleccionen texto
+  const onDown = (e: MouseEvent) => { if (e.detail > 1 && onMoon(e)) e.preventDefault(); };
+  window.addEventListener('click', onClick);
+  window.addEventListener('mousedown', onDown);
+
   // ── Luna: mapa de altura y albedo con cráteres ───────────────────────────
   let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -112,8 +140,21 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   const PX = Float32Array.from(pX), PY = Float32Array.from(pY), PU = Float32Array.from(pU);
   const PROW = Int32Array.from(pRow), PSH = Float32Array.from(pShade), PRIM = Float32Array.from(pRim), PTHR = Float32Array.from(pThr), PLIT = Float32Array.from(pLit);
 
+  // Datos de cada punto para el agujero negro (con su propio generador, así la luna no cambia)
+  let seed2 = 131;
+  const rnd2 = () => { seed2 = (seed2 * 16807) % 2147483647; return seed2 / 2147483647; };
+  const PD = new Float32Array(NP), PJ = new Float32Array(NP), PR0 = new Float32Array(NP), PA0 = new Float32Array(NP);
+  for (let i = 0; i < NP; i++) {
+    PD[i] = rnd2(); PJ[i] = rnd2();
+    PR0[i] = Math.hypot(PX[i], PY[i]);
+    PA0[i] = Math.atan2(PY[i], PX[i] + Math.sqrt(Math.max(0, 1 - PR0[i] * PR0[i])) * 0.3);
+  }
+
   const stars: number[][] = [];
   for (let i = 0; i < 140; i++) stars.push([rnd(), rnd(), rnd() * 6.28, rnd() < 0.1 ? 1.6 : 0.9]);
+  // Estrellas extra con su propio generador (no cambian la luna): la cantidad final depende del tamaño de pantalla
+  { let s3 = 977; const r3 = () => { s3 = (s3 * 16807) % 2147483647; return s3 / 2147483647; };
+    for (let i = 0; i < 260; i++) stars.push([r3(), r3(), r3() * 6.28, r3() < 0.12 ? 1.7 : 1.3]); }
   const RAYS = 2000;
   const rA = new Float32Array(RAYS), rL = new Float32Array(RAYS), rP = new Float32Array(RAYS);
   for (let i = 0; i < RAYS; i++) { rA[i] = rnd() * 6.283; rL[i] = Math.pow(rnd(), 3) * 1.15 + 0.02; rP[i] = rnd() * 6.28; rnd(); }
@@ -291,11 +332,12 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   const tick = (t: number) => {
     if (dead) return;
     raf = requestAnimationFrame(tick);
-    if (document.hidden) { lastT = 0; return; }
+    // Pausa con la pestaña oculta o con la página de un proyecto abierta encima
+    if (document.hidden || document.documentElement.classList.contains('case-open')) { lastT = 0; return; }
     // Con movimiento reducido la escena es estática: deja de dibujar cuando no pasa nada
     if (reduce) {
       const sc0 = window.scrollY + window.innerWidth * 1e6 + window.innerHeight * 1e-3;
-      idle = ptr.active || sc0 !== lastSc ? 0 : idle + 1;
+      idle = ptr.active || sc0 !== lastSc || bhT0 >= 0 || flashes.length ? 0 : idle + 1;
       lastSc = sc0;
       if (idle > 200) { lastT = 0; return; }
     }
@@ -330,6 +372,40 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     const CX = wide ? W * 0.66 : W * 0.5;
     const CY = (wide ? H * 0.46 : H * 0.34) - p * H * 0.8;
     const so = sc * 0.35;
+    moonX = CX; moonY = CY; moonR = R; heroOn = p < 0.3;
+
+    // Agujero negro: m va de 0 a 1 (colapso), se mantiene 3 s y vuelve
+    if (bhT0 >= 0) {
+      const e = t - bhT0;
+      if (reduce) bhM = e < BH_HOLD + 300 ? 1 : 0;
+      else bhM = e < BH_IN ? e / BH_IN : e < BH_IN + BH_HOLD ? 1 : 1 - (e - BH_IN - BH_HOLD) / BH_OUT;
+      if (e > (reduce ? BH_HOLD + 300 : BH_IN + BH_HOLD + BH_OUT)) { bhT0 = -1; bhM = 0; swirl = 0; }
+    }
+    const m = clamp01(bhM);
+    if (!reduce) swirl += 0.035 * m;
+
+    // Asteroides: cada 9 a 16 s, solo con el hero a la vista
+    if (!nextAst) nextAst = t + 1600;
+    if (t > nextAst) {
+      nextAst = t + 9000 + Math.random() * 7000;
+      if (!reduce && !ast && m === 0 && heroOn) {
+        const a = -Math.PI * (0.15 + Math.random() * 0.7), d = R * (1.9 + Math.random() * 0.7);
+        const sx = Math.min(W - 20, Math.max(20, CX + Math.cos(a) * d * (Math.random() < 0.5 ? -1 : 1)));
+        const sy = Math.min(H - 20, Math.max(20, CY + Math.sin(a) * d));
+        const ia = Math.random() * TAU, ir = Math.sqrt(Math.random()) * R * 0.7;
+        ast = { sx, sy, ix: CX + Math.cos(ia) * ir, iy: CY + Math.sin(ia) * ir, t0: t };
+      }
+    }
+    // Estrella fugaz: muy de vez en cuando, en cualquier parte de la página
+    if (!nextShoot) nextShoot = t + 10000 + Math.random() * 15000;
+    if (t > nextShoot) {
+      nextShoot = t + 22000 + Math.random() * 16000; // cada ~30 s (22 a 38 s)
+      if (!reduce && !shoot) {
+        const ang = 0.35 + Math.random() * 0.35, dir = Math.random() < 0.5 ? 1 : -1;
+        shoot = { x: W * (0.15 + Math.random() * 0.7), y: H * (0.05 + Math.random() * 0.45), dx: Math.cos(ang) * dir, dy: Math.sin(ang), t0: t, len: 60 + Math.random() * 50 };
+      }
+    }
+    rips = rips.filter((q) => t - q.t < 1000);
     mark('setup');
 
     // Curvas de nivel: se recalculan cada 2 frames; entre medio se compensa el scroll desplazando la imagen
@@ -350,11 +426,16 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     }
     mark('blit');
 
-    if (rf > 0.02) {
+    {
+      // Estrellas en toda la página (mismas del hero, siguen con parallax al scrollear).
+      // Mínimo de 1.2 px: más chicas se pierden en pantallas con escalado.
       ctx.fillStyle = INK;
-      for (const s of stars) {
-        ctx.globalAlpha = (0.1 + 0.3 * (0.5 + 0.5 * Math.sin(T / 1400 + s[2]))) * rf;
-        ctx.fillRect(s[0] * W, ((s[1] * H - so * 0.5) % H + H) % H, s[3], s[3]);
+      const nStars = Math.min(stars.length, Math.round((W * H) / 9500));
+      for (let si = 0; si < nStars; si++) {
+        const s = stars[si];
+        ctx.globalAlpha = 0.16 + 0.3 * (0.5 + 0.5 * Math.sin(T / 1400 + s[2]));
+        const z = Math.max(1.2, s[3] * 0.9);
+        ctx.fillRect(s[0] * W, ((s[1] * H - so * 0.5) % H + H) % H, z, z);
       }
     }
 
@@ -369,16 +450,43 @@ export function startScene(cv: HTMLCanvasElement): () => void {
         if (d < 1) RG[r * RW + c] = Math.min(1, RG[r * RW + c] + (1 - d) * (1 - d) * 0.3);
       }
     }
+    if (shoot) {
+      const u = (t - shoot.t0) / 900;
+      if (u >= 1) shoot = null;
+      else {
+        const k = Math.sin(u * Math.PI), hx = shoot.x + shoot.dx * u * shoot.len * 2.2, hy = shoot.y + shoot.dy * u * shoot.len * 2.2;
+        const g = ctx.createLinearGradient(hx - shoot.dx * shoot.len, hy - shoot.dy * shoot.len, hx, hy);
+        g.addColorStop(0, 'rgba(237,235,230,0)'); g.addColorStop(1, 'rgba(237,235,230,1)');
+        ctx.globalAlpha = 0.35 * k; ctx.strokeStyle = g; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(hx - shoot.dx * shoot.len, hy - shoot.dy * shoot.len); ctx.lineTo(hx, hy); ctx.stroke();
+      }
+    }
     mark('stars+trail');
 
     if (rf > 0.02) {
-      rot += reduce ? 0 : 0.0015;
+      // Gira cada vez más rápido a medida que colapsa
+      rot += reduce ? 0 : 0.0015 + m * 0.07;
 
       // Corona (capa offscreen, se redibuja cada 2 frames)
       const half = Math.ceil(R * 2.3);
       if (!coronaValid || coronaR !== R || frame % 2 === 1) drawCorona(R, dpr, T);
-      ctx.globalAlpha = rf;
-      ctx.drawImage(corona, CX - half, CY - half, half * 2, half * 2);
+      // Durante el agujero negro la corona y el contraluz de la luna se apagan del todo
+      const fadeM = eio(clamp01(m * 1.4));
+      if (fadeM < 1) {
+        ctx.globalAlpha = rf * (1 - fadeM);
+        ctx.drawImage(corona, CX - half, CY - half, half * 2, half * 2);
+      }
+      if (m > 0) {
+        const e = eio(clamp01(m * 1.2 - 0.15));
+        // Halo violeta chico alrededor del agujero (reemplaza al contraluz de la luna)
+        ctx.globalCompositeOperation = 'lighter';
+        const hg = ctx.createRadialGradient(CX, CY, R * 0.28, CX, CY, R * 1.1);
+        hg.addColorStop(0, 'rgba(167,139,250,0.22)'); hg.addColorStop(1, 'rgba(167,139,250,0)');
+        ctx.globalAlpha = rf * e; ctx.fillStyle = hg; ctx.fillRect(CX - R * 1.1, CY - R * 1.1, R * 2.2, R * 2.2);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#000';
+        ctx.beginPath(); ctx.arc(CX, CY, R * 0.3 * e, 0, TAU); ctx.fill();
+      }
       mark('corona');
 
       // Superficie dotwork: casi invisible salvo el borde, revelada por la estela
@@ -389,17 +497,46 @@ export function startScene(cv: HTMLCanvasElement): () => void {
         const idx = PROW[i] + ((u * MW) | 0) % MW;
         const b0 = (PSH[i] + relief[idx]) * al[idx] * 1.15;
         const b = b0 < 0 ? 0 : b0 > 1 ? 1 : b0;
-        if (!(b > PTHR[i])) continue;
-        const x = CX + PX[i] * R, y = CY + PY[i] * R;
-        const cc = (x / CELL) | 0, cr = (y / CELL) | 0;
-        const rv = x >= 0 && y >= 0 && cc < RW && cr < RH ? RG[cr * RW + cc] : 0;
-        // Creciente: el terminador usa el relieve para quedar irregular, como trazo de pincel
-        const l0 = (PLIT[i] + relief[idx] * 0.6) / 0.22;
-        const lit = l0 <= 0 ? 0 : l0 >= 1 ? 1 : l0 * l0 * (3 - 2 * l0);
-        let a = (0.025 + 0.38 * lit + PRIM[i] * 0.12 * (0.3 + 0.7 * lit) + pulse) * b + rv * b * 1.1;
+        const on = b > PTHR[i];
+        if (!on && m === 0) continue;
+        let x = CX + PX[i] * R, y = CY + PY[i] * R, a = 0, violet = false;
+        if (on) {
+          const cc = (x / CELL) | 0, cr = (y / CELL) | 0;
+          const rv = x >= 0 && y >= 0 && cc < RW && cr < RH ? RG[cr * RW + cc] : 0;
+          // Creciente: el terminador usa el relieve para quedar irregular, como trazo de pincel
+          const l0 = (PLIT[i] + relief[idx] * 0.6) / 0.22;
+          const lit = l0 <= 0 ? 0 : l0 >= 1 ? 1 : l0 * l0 * (3 - 2 * l0);
+          // La estela del puntero revela los puntos en violeta (el centro ya no queda blanco fuerte)
+          a = (0.025 + 0.38 * lit + PRIM[i] * 0.12 * (0.3 + 0.7 * lit) + pulse) * b + rv * b * 0.85;
+          violet = rv > 0.18;
+          // Ripples (asteroides y toques): empujan los puntos hacia afuera y los encienden un poco
+          for (let r = 0; r < rips.length; r++) {
+            const q = rips[r], age = t - q.t, dx = x - q.x, dy = y - q.y, d = Math.hypot(dx, dy) || 1, f = d - age * q.v;
+            const w = Math.exp(-(f * f) / (2 * q.w * q.w)) * (1 - age / 1000);
+            if (w > 0.01) { x += (dx / d) * q.a * w; y += (dy / d) * q.a * w; a += w * 0.35 * b; }
+          }
+        }
+        if (m > 0) {
+          const e = eio(clamp01(m * 1.35 - PD[i] * 0.35));
+          if (e > 0) {
+            // Disco de acreción inclinado + anillo de fotones alrededor del centro negro
+            const lens = PJ[i] < 0.18, r0 = PR0[i];
+            const rd = lens ? 0.31 + r0 * 0.05 : 0.36 + r0 * 0.95, ad = PA0[i] * 2 + swirl * (1.25 / rd), sn = Math.sin(ad);
+            // La parte de atrás del disco queda tapada solo donde cae dentro del centro negro
+            if (!lens && sn < 0 && e > 0.6) { const qx = Math.cos(ad) * rd, qy = sn * rd * 0.3; if (qx * qx + qy * qy < 0.3 * 0.3 * e * e) continue; }
+            if (!lens && PJ[i] > 0.7) { a *= 1 - e; } // menos puntos en el disco para que respire
+            else {
+              const hot = clamp01(1.25 - (rd - 0.31) * 1.1) * (0.75 + 0.25 * Math.cos(ad));
+              a += ((lens ? hot * 0.8 : hot * 0.7) - a) * e;
+              if (e > 0.5) violet = lens || rd < 0.6;
+            }
+            x += (CX + Math.cos(ad) * rd * R - x) * e;
+            y += (CY + sn * rd * R * (lens ? 0.96 : 0.3) - y) * e;
+          }
+        }
         a *= rf; if (a < 0.02) continue;
         const kb = Math.min(NB - 1, (Math.min(1, a) * NB) | 0);
-        (rv > 0.18 && rv < 0.75 ? bucketsV : bucketsW)[kb].push(x - ds / 2, y - ds / 2);
+        (violet ? bucketsV : bucketsW)[kb].push(x - ds / 2, y - ds / 2);
       }
       mark('dots-calc');
       for (let k = 0; k < NB; k++) {
@@ -414,11 +551,42 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       drawRim(R, dpr);
       const rh = rim.width / dpr / 2;
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = rf * (0.85 + 0.15 * Math.sin(T / 2400));
+      ctx.globalAlpha = rf * (0.85 + 0.15 * Math.sin(T / 2400)) * (1 - m);
       ctx.drawImage(rim, CX - rh, CY - rh, rh * 2, rh * 2);
       ctx.globalCompositeOperation = 'source-over';
     }
     mark('dots-draw');
+
+    // Asteroide: destello mínimo en el fondo, acelera y pega en la luna
+    if (ast) {
+      const e = t - ast.t0;
+      if (!heroOn || m > 0) ast = null;
+      else if (e < 380) {
+        const k = Math.sin((e / 380) * Math.PI), z = 6 * k;
+        ctx.globalAlpha = k; ctx.strokeStyle = 'rgb(230,224,255)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(ast.sx - z, ast.sy); ctx.lineTo(ast.sx + z, ast.sy); ctx.moveTo(ast.sx, ast.sy - z); ctx.lineTo(ast.sx, ast.sy + z); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.fillRect(ast.sx - 1, ast.sy - 1, 2, 2);
+      } else {
+        const u = Math.min(1, (e - 380) / 720), k = u * u * u, sp = 3 * u * u;
+        const X = ast.sx + (ast.ix - ast.sx) * k, Y = ast.sy + (ast.iy - ast.sy) * k;
+        const dx = ast.ix - ast.sx, dy = ast.iy - ast.sy, l = Math.hypot(dx, dy) || 1, len = 4 + sp * Math.min(70, l * 0.25);
+        const g = ctx.createLinearGradient(X - (dx / l) * len, Y - (dy / l) * len, X, Y);
+        g.addColorStop(0, 'rgba(167,139,250,0)'); g.addColorStop(1, 'rgba(240,236,255,0.95)');
+        ctx.globalAlpha = rf; ctx.strokeStyle = g; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(X - (dx / l) * len, Y - (dy / l) * len); ctx.lineTo(X, Y); ctx.stroke();
+        if (u >= 1) {
+          rips.push({ x: ast.ix, y: ast.iy, t, v: 0.16, w: R * 0.05, a: R * 0.022 });
+          flashes.push({ x: ast.ix, y: ast.iy, t, s: 1 });
+          ast = null;
+        }
+      }
+    }
+    flashes = flashes.filter((f) => t - f.t < 260);
+    for (const f of flashes) {
+      const k = 1 - (t - f.t) / 260;
+      ctx.globalAlpha = k * 0.7 * f.s; ctx.fillStyle = 'rgb(230,222,255)';
+      ctx.beginPath(); ctx.arc(f.x, f.y, 2 + 4 * (1 - k), 0, TAU); ctx.fill();
+    }
 
     // Glow violeta bajo el puntero
     if (hov && p < 0.6) {
@@ -442,5 +610,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     window.removeEventListener('touchstart', onTouch);
     window.removeEventListener('touchmove', onTouch);
     window.removeEventListener('touchend', onTouchEnd);
+    window.removeEventListener('click', onClick);
+    window.removeEventListener('mousedown', onDown);
   };
 }
