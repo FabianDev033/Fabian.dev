@@ -14,6 +14,8 @@ export const LINKS = {
 };
 
 /** src: miniatura compuesta. full: capturas originales que se abren en el visor. */
+type Tone = 'accent' | 'accent-dim' | 'soft' | 'muted';
+
 export type Shot = { label: string; src?: string; full?: string[] };
 export type Project = {
   id: string;
@@ -32,8 +34,8 @@ const FULL: Record<string, string[]> = {
   'entre-hojas-tienda': ['/projects/full/entre-hojas-tienda-1.webp', '/projects/full/entre-hojas-tienda-2.webp'],
   'entre-hojas-dashboard': ['/projects/full/entre-hojas-dashboard-1.webp', '/projects/full/entre-hojas-dashboard-2.webp'],
   'entre-hojas-ordenes': ['/projects/full/entre-hojas-ordenes-1.webp', '/projects/full/entre-hojas-ordenes-2.webp'],
-  'boludez-partida': ['/projects/full/boludez-partida-1.webp', '/projects/full/boludez-partida-2.webp'],
-  'boludez-estadisticas': ['/projects/full/boludez-estadisticas-1.webp'],
+  'boludez-estadisticas': ['/projects/full/boludez-estadisticas-1.webp', '/projects/full/boludez-estadisticas-2.webp'],
+  'boludez-tablero': ['/projects/full/boludez-tablero-1.webp'],
   'hotel-login': ['/projects/full/hotel-login-1.webp'],
   'hotel-dashboard': ['/projects/full/hotel-dashboard-1.webp'],
   'hotel-reservas': ['/projects/full/hotel-reservas-1.webp'],
@@ -66,13 +68,13 @@ export const content = {
       status: 'Buscando mi primer rol en empresa · abierto a freelance',
       areasTitle: 'ÁREAS',
       areas: [
-        ['Frontend', 'Principal interés', 'accent'],
-        ['Backend', 'Experiencia práctica', 'soft'],
+        ['Frontend', 'Área principal', 'accent'],
+        ['Backend', 'Segunda área fuerte', 'accent-dim'],
+        ['Infraestructura', 'Deploy en producción', 'soft'],
         ['Arquitectura', 'Interés creciente', 'soft'],
         ['Testing', 'Fuerte orientación', 'soft'],
         ['Mobile · PWA', 'Experiencia práctica', 'muted'],
-        ['DevOps', 'En desarrollo', 'muted'],
-      ] as [string, string, 'accent' | 'soft' | 'muted'][],
+      ] as [string, string, Tone][],
       stackTitle: 'STACK',
       learningTitle: 'APRENDIENDO',
       eduTitle: 'FORMACIÓN',
@@ -113,8 +115,8 @@ export const content = {
           id: 'boludez', name: 'La Boludez del Día', tag: 'PRODUCTO EN VIVO',
           desc: 'Juego diario de palabras argentino, en producción en laboludezdeldia.com, con jugadores que vuelven cada día. Arrancó como un proyecto chico: lo diseñé, lo desarrollé, lo publiqué y lo mantengo. React, TypeScript y Tailwind, publicado en Vercel.',
           shots: [
-            { label: 'Partida · escritorio y celular', src: '/projects/boludez-partida.webp', full: FULL['boludez-partida'] },
-            { label: 'Estadísticas del jugador', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
+            { label: 'Estadísticas · escritorio y celular', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
+            { label: 'Tablero', src: '/projects/boludez-tablero.webp', full: FULL['boludez-tablero'] },
           ],
           liveLabel: 'Jugar', ...projectLinks.boludez,
         },
@@ -187,13 +189,13 @@ export const content = {
       status: 'Looking for my first in-house role · open to freelance',
       areasTitle: 'AREAS',
       areas: [
-        ['Frontend', 'Main interest', 'accent'],
-        ['Backend', 'Hands-on experience', 'soft'],
+        ['Frontend', 'Main area', 'accent'],
+        ['Backend', 'Second strong area', 'accent-dim'],
+        ['Infrastructure', 'Production deploys', 'soft'],
         ['Architecture', 'Growing interest', 'soft'],
         ['Testing', 'Strong focus', 'soft'],
         ['Mobile · PWA', 'Hands-on experience', 'muted'],
-        ['DevOps', 'Developing', 'muted'],
-      ] as [string, string, 'accent' | 'soft' | 'muted'][],
+      ] as [string, string, Tone][],
       stackTitle: 'STACK',
       learningTitle: 'LEARNING',
       eduTitle: 'EDUCATION',
@@ -234,8 +236,8 @@ export const content = {
           id: 'boludez', name: 'La Boludez del Día', tag: 'LIVE PRODUCT',
           desc: 'An Argentine daily word game, in production at laboludezdeldia.com, with players who come back every day. It started as a small side project: I designed, built, launched and maintain it. React, TypeScript and Tailwind, deployed on Vercel.',
           shots: [
-            { label: 'Game · desktop and mobile', src: '/projects/boludez-partida.webp', full: FULL['boludez-partida'] },
-            { label: 'Player stats', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
+            { label: 'Stats · desktop and mobile', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
+            { label: 'Board', src: '/projects/boludez-tablero.webp', full: FULL['boludez-tablero'] },
           ],
           liveLabel: 'Play', ...projectLinks.boludez,
         },
@@ -299,9 +301,10 @@ export const STACK = [
   'React · Next.js · Vite · Tailwind CSS',
   'React Native · Expo · PWA',
   'Node.js · Express · tRPC',
-  'MySQL · Drizzle · Firebase',
+  'MySQL · Drizzle',
   'Hexagonal · SOLID · Git · Docker',
-  'Vercel · Railway · Cloudflare R2 · Cloudinary',
+  'Vercel · Railway · Firebase',
+  'Cloudflare R2 · Cloudinary',
 ];
 export const LEARNING = ['Spring Boot · JPA · Flyway', 'PostgreSQL · CI/CD'];
 

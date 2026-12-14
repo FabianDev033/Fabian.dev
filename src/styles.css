@@ -8,6 +8,7 @@
   --line-strong: #55524C;
   --input: #3A3A3F;
   --accent: #A78BFA;
+  --accent-dim: #8E83B8;
   --ok: #7EE0A1;
   --pad: 48px;
   --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -91,9 +92,10 @@ h1, h2, h3, h4 { margin: 0; font-weight: inherit; }
 .areas { margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
 .areas div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 .areas dd { margin: 0; }
-.areas dd.accent { color: var(--accent); }
-.areas dd.soft { color: var(--soft); }
-.areas dd.muted { color: var(--muted); }
+.areas .accent dt, .areas .accent dd { color: var(--accent); }
+.areas .accent-dim dt, .areas .accent-dim dd { color: var(--accent-dim); }
+.areas .soft dd { color: var(--soft); }
+.areas .muted dd { color: var(--muted); }
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
 .edu { font-size: 13px; line-height: 1.6; }
 

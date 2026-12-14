@@ -13,7 +13,7 @@ export function Profile({ t }: { t: Copy }) {
           <h3>{a.areasTitle}</h3>
           <dl className="areas">
             {a.areas.map(([k, v, tone]) => (
-              <div key={k}><dt>{k}</dt><dd className={tone}>{v}</dd></div>
+              <div key={k} className={tone}><dt>{k}</dt><dd>{v}</dd></div>
             ))}
           </dl>
         </div>
