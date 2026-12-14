@@ -195,7 +195,6 @@ export const content = {
         'Pensar el panel para el celular del dueño, no para una pantalla de escritorio.',
         'Hablar con el cliente en su idioma: pedidos y ventas, no endpoints.',
       ],
-      phases: ['Luna nueva', 'Creciente', 'Gibosa', 'Luna llena'],
     },
     footer: { made: 'HECHO A MANO EN ARGENTINA' },
     ago: (m: number) => {
@@ -348,7 +347,6 @@ export const content = {
         "Designing the panel for the owner's phone, not for a desktop screen.",
         'Talking to the client in their terms: orders and sales, not endpoints.',
       ],
-      phases: ['New moon', 'Waxing', 'Gibbous', 'Full moon'],
     },
     footer: { made: 'HANDMADE IN ARGENTINA' },
     ago: (m: number) => {

@@ -14,12 +14,12 @@ type Props = { t: Copy; open: boolean; onClose: () => void; origin: () => HTMLEl
 
 export function CaseStudy({ t, open, onClose, origin }: Props) {
   const [mounted, setMounted] = useState(open);
-  const [phase, setPhase] = useState(0);
   const [shot, setShot] = useState<number | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const moon = useRef<HTMLCanvasElement>(null);
+  const sky = useRef<HTMLCanvasElement>(null);
   const prog = useRef(0);
   const busy = useRef(false);
   const c = t.caseStudy, m = t.work.main;
@@ -95,6 +95,35 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted]);
 
+  // Estrellitas de fondo, como en el hero: fijas detrás del contenido, con un titileo lento
+  useEffect(() => {
+    const cv = sky.current;
+    if (!mounted || !cv) return;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    let seed = 5;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const stars = Array.from({ length: 140 }, () => [rnd(), rnd(), rnd() * 6.28, rnd() < 0.1 ? 1.6 : 1.2]);
+    const still = reduceMotion();
+    let raf = 0, last = 0;
+    const draw = (now: number) => {
+      if (!still) raf = requestAnimationFrame(draw);
+      if (now - last < 66) return; // ~15 fps alcanza para el titileo
+      last = now;
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#EDEBE6';
+      for (const s of stars) {
+        ctx.globalAlpha = 0.16 + 0.36 * (0.5 + 0.5 * Math.sin((still ? 0 : now) / 1400 + s[2]));
+        ctx.fillRect(s[0] * W, s[1] * H, s[3], s[3]);
+      }
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [mounted]);
+
   // Salida
   useEffect(() => {
     if (open || !mounted) return;
@@ -125,8 +154,6 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
     const el = root.current!;
     const max = el.scrollHeight - el.clientHeight, p = max > 0 ? el.scrollTop / max : 0;
     prog.current = p;
-    const k = p < 0.06 ? 0 : p > 0.94 ? 3 : p < 0.5 ? 1 : 2;
-    if (k !== phase) setPhase(k);
   };
 
   const Img = ({ i }: { i: number }) => (
@@ -137,10 +164,10 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
 
   return (
     <div className="cs" ref={root} role="dialog" aria-modal="true" aria-labelledby="cs-title" onScroll={onScroll}>
+      <canvas className="cs-sky" ref={sky} aria-hidden="true" />
       <div className="cs-bar">
         <button type="button" className="btn-outline" onClick={() => !busy.current && onClose()}>{c.back}</button>
         <span className="mono muted cs-crumb">{c.crumb}</span>
-        <span className="mono accent cs-phase" aria-live="polite">{c.phases[phase]}</span>
         <span className="cs-slot"><canvas ref={moon} width={132} height={132} aria-hidden="true" /></span>
       </div>
 
