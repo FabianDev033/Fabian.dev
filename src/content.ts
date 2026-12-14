@@ -39,7 +39,7 @@ export const content = {
     nav: { work: 'PROYECTOS', now: 'AHORA', contact: 'CONTACTO', switchTo: 'EN', switchLabel: 'Switch to English' },
     hero: {
       place: 'ARGENTINA',
-      role: 'Jr Full Stack Developer',
+      role: 'Desarrollador Full Stack Jr',
     },
     about: {
       label: '01 — PERFIL',
