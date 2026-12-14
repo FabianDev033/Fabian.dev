@@ -106,9 +106,17 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
     const stars = Array.from({ length: 140 }, () => [rnd(), rnd(), rnd() * 6.28, rnd() < 0.1 ? 1.6 : 1.2]);
     const still = reduceMotion();
     let raf = 0, last = 0;
+    // Estrella fugaz mínima, rara (cada 1 a 2,5 min), igual que en el resto del sitio
+    let shoot: { x: number; y: number; dx: number; dy: number; t0: number; len: number } | null = null;
+    let nextShoot = performance.now() + 30000 + Math.random() * 40000;
     const draw = (now: number) => {
       if (!still) raf = requestAnimationFrame(draw);
-      if (now - last < 66) return; // ~15 fps alcanza para el titileo
+      if (now - last < (shoot ? 16 : 66)) return; // ~15 fps alcanza para el titileo
+      if (!still && !shoot && now > nextShoot) {
+        nextShoot = now + 60000 + Math.random() * 90000;
+        const ang = 0.35 + Math.random() * 0.35, dir = Math.random() < 0.5 ? 1 : -1;
+        shoot = { x: cv.clientWidth * (0.15 + Math.random() * 0.7), y: cv.clientHeight * (0.05 + Math.random() * 0.5), dx: Math.cos(ang) * dir, dy: Math.sin(ang), t0: now, len: 60 + Math.random() * 50 };
+      }
       last = now;
       const dpr = Math.min(1.5, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
@@ -118,6 +126,17 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
       for (const s of stars) {
         ctx.globalAlpha = 0.16 + 0.36 * (0.5 + 0.5 * Math.sin((still ? 0 : now) / 1400 + s[2]));
         ctx.fillRect(s[0] * W, s[1] * H, s[3], s[3]);
+      }
+      if (shoot) {
+        const u = (now - shoot.t0) / 900;
+        if (u >= 1) shoot = null;
+        else {
+          const k = Math.sin(u * Math.PI), hx = shoot.x + shoot.dx * u * shoot.len * 2.2, hy = shoot.y + shoot.dy * u * shoot.len * 2.2;
+          const tx = hx - shoot.dx * shoot.len, ty = hy - shoot.dy * shoot.len, g = ctx.createLinearGradient(tx, ty, hx, hy);
+          g.addColorStop(0, 'rgba(237,235,230,0)'); g.addColorStop(1, 'rgba(237,235,230,1)');
+          ctx.globalAlpha = 0.35 * k; ctx.strokeStyle = g; ctx.lineWidth = 0.8;
+          ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+        }
       }
     };
     raf = requestAnimationFrame(draw);

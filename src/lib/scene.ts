@@ -394,12 +394,12 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       }
     }
     // Estrella fugaz: muy de vez en cuando, en cualquier parte de la página
-    if (!nextShoot) nextShoot = t + 20000 + Math.random() * 20000;
+    if (!nextShoot) nextShoot = t + 30000 + Math.random() * 40000;
     if (t > nextShoot) {
-      nextShoot = t + 35000 + Math.random() * 40000;
+      nextShoot = t + 60000 + Math.random() * 90000; // rara: cada 1 a 2,5 min
       if (!reduce && !shoot) {
         const ang = 0.35 + Math.random() * 0.35, dir = Math.random() < 0.5 ? 1 : -1;
-        shoot = { x: W * (0.15 + Math.random() * 0.7), y: H * (0.05 + Math.random() * 0.45), dx: Math.cos(ang) * dir, dy: Math.sin(ang), t0: t, len: 110 + Math.random() * 90 };
+        shoot = { x: W * (0.15 + Math.random() * 0.7), y: H * (0.05 + Math.random() * 0.45), dx: Math.cos(ang) * dir, dy: Math.sin(ang), t0: t, len: 60 + Math.random() * 50 };
       }
     }
     rips = rips.filter((q) => t - q.t < 1000);
@@ -452,7 +452,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
         const k = Math.sin(u * Math.PI), hx = shoot.x + shoot.dx * u * shoot.len * 2.2, hy = shoot.y + shoot.dy * u * shoot.len * 2.2;
         const g = ctx.createLinearGradient(hx - shoot.dx * shoot.len, hy - shoot.dy * shoot.len, hx, hy);
         g.addColorStop(0, 'rgba(237,235,230,0)'); g.addColorStop(1, 'rgba(237,235,230,1)');
-        ctx.globalAlpha = 0.45 * k; ctx.strokeStyle = g; ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.35 * k; ctx.strokeStyle = g; ctx.lineWidth = 0.8;
         ctx.beginPath(); ctx.moveTo(hx - shoot.dx * shoot.len, hy - shoot.dy * shoot.len); ctx.lineTo(hx, hy); ctx.stroke();
       }
     }
