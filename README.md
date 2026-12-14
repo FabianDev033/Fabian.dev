@@ -22,9 +22,9 @@ pnpm build      # chequeo de tipos + build de producción en dist/
 
 ## Pendientes de contenido
 
-- **CV:** poner el PDF en `public/cv.pdf`.
-- **Fotos de proyectos:** guardarlas en `public/projects/...` y completar `src` en `src/content.ts`. Sin `src` se muestra un recuadro con la etiqueta.
-- **Links en vivo / código:** completar `projectLinks` en `src/content.ts`. Los vacíos no se muestran.
+- **CV:** está en `public/cv.pdf`; para actualizarlo, reemplazá ese archivo.
+- **Fotos de proyectos:** están en `public/projects/` (4:3, webp) y se referencian con `src` en `src/content.ts`.
+- **Links en vivo / código:** en `projectLinks` de `src/content.ts`. Los vacíos no se muestran.
 - **Formulario:** crear un form en [Formspree](https://formspree.io) y definir `VITE_FORMSPREE_ID` (ver `.env.example`). Sin eso, el botón abre el cliente de mail con el mensaje armado.
 
 ## Deploy en Vercel

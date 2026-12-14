@@ -10,7 +10,6 @@ export const LINKS = {
   whatsapp: 'https://wa.me/5492657211004',
   linkedin: 'https://www.linkedin.com/in/fabian-barzola/',
   github: 'https://github.com/FabianDev033',
-  // Poné tu CV en /public/cv.pdf
   cv: '/cv.pdf',
 };
 
@@ -27,12 +26,13 @@ export type Project = {
   code?: string;
 };
 
+const GH = 'https://github.com/FabianDev033/';
 const projectLinks = {
-  entreHojas: { live: '', code: '' },
-  miniMars: { live: '', code: '' },
-  boludez: { live: 'https://laboludezdeldia.com', code: '' },
-  expense: { code: '' },
-  hotel: { code: '' },
+  entreHojas: { live: '', code: GH + 'Entre-Hojas' },
+  miniMars: { live: '', code: GH + 'miniMars-SpaceApp' },
+  boludez: { live: 'https://laboludezdeldia.com', code: GH + 'La-pala-del-dia' },
+  expense: { code: GH + 'ExpenseTracker' },
+  hotel: { code: GH + 'HotelManager' },
 };
 
 export const content = {

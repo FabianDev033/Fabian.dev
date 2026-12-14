@@ -52,7 +52,7 @@ export function Contact({ t }: { t: Copy }) {
         <a href={LINKS.whatsapp} target="_blank" rel="noopener">WhatsApp ↗</a>
         <a href={LINKS.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
         <a href={LINKS.github} target="_blank" rel="noopener">GitHub ↗</a>
-        <a href={LINKS.cv} download>{c.cv}</a>
+        <a href={LINKS.cv} download="Fabian-Barzola-CV.pdf">{c.cv}</a>
       </div>
 
       <div className="form-wrap">
