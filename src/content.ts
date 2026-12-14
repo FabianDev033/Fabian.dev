@@ -62,15 +62,15 @@ export const content = {
     about: {
       label: '01 — PERFIL',
       lead: 'Soy Fabian, desarrollador full stack. Construyo software útil, simple de usar y pensado para crecer.',
-      body: [
-        'En el frontend me importa que se vea bien y que se entienda sin explicaciones. En el backend, que esté bien estructurado, testeado y listo para escalar. Lo que más disfruto es la lógica difícil, pelearme con algo hasta que funciona.',
-        'Me gusta planificar antes de escribir código, trabajar en equipo y no complicar lo que no hace falta. Cada proyecto intento que sea mejor que el anterior, y siempre con algo nuevo que aprender.',
+      philosophy: [
+        { title: 'FRONTEND', text: 'Interfaces que se entienden solas, cuidadas en el detalle y rápidas en cualquier pantalla.' },
+        { title: 'BACKEND', text: 'Código ordenado y testeado: simple hoy, listo para crecer mañana.' },
       ],
       status: 'Buscando mi primer rol en empresa · abierto a freelance',
       areasTitle: 'ÁREAS',
       areas: [
-        ['Frontend', 'Área principal', 'accent'],
-        ['Backend', 'Segunda área fuerte', 'accent-dim'],
+        ['Frontend', 'Área fuerte', 'accent'],
+        ['Backend', 'Área fuerte', 'accent'],
         ['Infraestructura', 'Deploy en producción', 'soft'],
         ['Arquitectura', 'Interés creciente', 'soft'],
         ['Testing', 'Fuerte orientación', 'soft'],
@@ -215,15 +215,15 @@ export const content = {
     about: {
       label: '01 — PROFILE',
       lead: "I'm Fabian, a full stack developer. I build software that's useful, simple to use and made to grow.",
-      body: [
-        "On the frontend, I care about it looking good and making sense without explanations. On the backend, about it being well structured, tested and ready to scale. What I enjoy most is the hard logic, wrestling with something until it works.",
-        "I like to plan before writing code, work as a team and not overcomplicate what doesn't need it. I try to make every project better than the last, always with something new to learn.",
+      philosophy: [
+        { title: 'FRONTEND', text: 'Interfaces that explain themselves, careful in the details and fast on any screen.' },
+        { title: 'BACKEND', text: 'Clean, tested code: simple today, ready to grow tomorrow.' },
       ],
       status: 'Looking for my first in-house role · open to freelance',
       areasTitle: 'AREAS',
       areas: [
-        ['Frontend', 'Main area', 'accent'],
-        ['Backend', 'Second strong area', 'accent-dim'],
+        ['Frontend', 'Strong area', 'accent'],
+        ['Backend', 'Strong area', 'accent'],
         ['Infrastructure', 'Production deploys', 'soft'],
         ['Architecture', 'Growing interest', 'soft'],
         ['Testing', 'Strong focus', 'soft'],
@@ -365,11 +365,9 @@ export const STACK = [
   'TypeScript · JavaScript · Java',
   'React · Next.js · Vite · Tailwind CSS',
   'React Native · Expo · PWA',
-  'Node.js · Express · tRPC',
-  'MySQL · Drizzle',
-  'Hexagonal · SOLID · Git · Docker',
-  'Vercel · Railway · Firebase',
-  'Cloudflare R2 · Cloudinary',
+  'Node.js · Express',
+  'MySQL · Firebase',
+  'Git · Docker · Vercel',
 ];
 export const LEARNING = ['Spring Boot · JPA · Flyway', 'PostgreSQL · CI/CD'];
 
