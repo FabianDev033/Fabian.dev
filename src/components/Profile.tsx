@@ -26,6 +26,8 @@ export function Profile({ t }: { t: Copy }) {
         <div className="fact narrow">
           <h3>{a.eduTitle}</h3>
           <p className="soft edu">{a.edu[0]}<br />{a.edu[1]}</p>
+          <h3 className="spaced">{a.langTitle}</h3>
+          <p className="soft edu">{a.langs[0]}<br />{a.langs[1]}</p>
         </div>
       </div>
     </Section>

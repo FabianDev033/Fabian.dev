@@ -57,11 +57,11 @@ export const content = {
     nav: { work: 'PROYECTOS', now: 'AHORA', contact: 'CONTACTO', switchTo: 'EN', switchLabel: 'Switch to English' },
     hero: {
       place: 'ARGENTINA',
-      role: 'Desarrollador Full Stack Jr',
+      role: 'Desarrollador Full Stack',
     },
     about: {
       label: '01 — PERFIL',
-      lead: 'Soy Fabian, full stack jr. Construyo software útil, simple de usar y pensado para crecer.',
+      lead: 'Soy Fabian, desarrollador full stack. Construyo software útil, simple de usar y pensado para crecer.',
       body: [
         'En el frontend me importa que se vea bien y que se entienda sin explicaciones. En el backend, que esté bien estructurado, testeado y listo para escalar. Lo que más disfruto es la lógica difícil, pelearme con algo hasta que funciona.',
         'Me gusta planificar antes de escribir código, trabajar en equipo y no complicar lo que no hace falta. Cada proyecto intento que sea mejor que el anterior, y siempre con algo nuevo que aprender.',
@@ -80,6 +80,8 @@ export const content = {
       learningTitle: 'APRENDIENDO',
       eduTitle: 'FORMACIÓN',
       edu: ['Programador Universitario de Sistemas', 'UNViMe · 2027'],
+      langTitle: 'IDIOMAS',
+      langs: ['Español · nativo', 'Inglés · C2'],
     },
     work: {
       label: '02 — PROYECTOS',
@@ -208,11 +210,11 @@ export const content = {
     nav: { work: 'WORK', now: 'NOW', contact: 'CONTACT', switchTo: 'ES', switchLabel: 'Cambiar a español' },
     hero: {
       place: 'ARGENTINA',
-      role: 'Jr Full Stack Developer',
+      role: 'Full Stack Developer',
     },
     about: {
       label: '01 — PROFILE',
-      lead: "I'm Fabian, a junior full stack developer. I build software that's useful, simple to use and made to grow.",
+      lead: "I'm Fabian, a full stack developer. I build software that's useful, simple to use and made to grow.",
       body: [
         "On the frontend, I care about it looking good and making sense without explanations. On the backend, about it being well structured, tested and ready to scale. What I enjoy most is the hard logic, wrestling with something until it works.",
         "I like to plan before writing code, work as a team and not overcomplicate what doesn't need it. I try to make every project better than the last, always with something new to learn.",
@@ -231,6 +233,8 @@ export const content = {
       learningTitle: 'LEARNING',
       eduTitle: 'EDUCATION',
       edu: ['University Systems Programmer', 'UNViMe · 2027'],
+      langTitle: 'LANGUAGES',
+      langs: ['Spanish · native', 'English · C2'],
     },
     work: {
       label: '02 — WORK',
