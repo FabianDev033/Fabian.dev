@@ -88,7 +88,7 @@ export const content = {
         challengeTitle: 'EL DESAFÍO',
         challenge: 'Vender online y ordenar la operación diaria del vivero en un solo lugar, pensando tanto en quien compra como en quien administra el negocio.',
         builtTitle: 'LO QUE CONSTRUÍ',
-        built: 'Una tienda pública y un panel de administración instalable como PWA, con notificaciones push de pedidos. Detrás, una API que migré de MVC a arquitectura hexagonal, con transacciones y más de 25 suites de tests.',
+        built: 'Una tienda pública y un panel de administración instalable como PWA, con notificaciones push de pedidos. Detrás, una API que migré de MVC a arquitectura hexagonal, con transacciones y más de 25 suites de tests. En producción: la tienda en Vercel, la API en Railway y las imágenes en Cloudflare R2.',
         shots: [
           { label: 'Tienda · escritorio y celular', src: '/projects/entre-hojas-tienda.webp', full: FULL['entre-hojas-tienda'] },
           { label: 'Panel de administración', src: '/projects/entre-hojas-dashboard.webp', full: FULL['entre-hojas-dashboard'] },
@@ -111,7 +111,7 @@ export const content = {
         },
         {
           id: 'boludez', name: 'La Boludez del Día', tag: 'PRODUCTO EN VIVO',
-          desc: 'Juego diario de palabras argentino, en producción en laboludezdeldia.com, con jugadores que vuelven cada día. Arrancó como un proyecto chico: lo diseñé, lo desarrollé, lo publiqué y lo mantengo. React, TypeScript y Tailwind.',
+          desc: 'Juego diario de palabras argentino, en producción en laboludezdeldia.com, con jugadores que vuelven cada día. Arrancó como un proyecto chico: lo diseñé, lo desarrollé, lo publiqué y lo mantengo. React, TypeScript y Tailwind, publicado en Vercel.',
           shots: [
             { label: 'Partida · escritorio y celular', src: '/projects/boludez-partida.webp', full: FULL['boludez-partida'] },
             { label: 'Estadísticas del jugador', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
@@ -120,7 +120,7 @@ export const content = {
         },
         {
           id: 'expense', name: 'ExpenseTracker', tag: 'FACULTAD · MOBILE',
-          desc: 'App para registrar gastos, con comprobantes y sincronización en la nube. React Native, Expo y Firebase, desarrollada por sprints.',
+          desc: 'App para registrar gastos, con comprobantes y sincronización en la nube. React Native, Expo y Firebase, con los comprobantes en Cloudinary. Desarrollada por sprints.',
           shots: [{ label: 'Inicio y listado de gastos', src: '/projects/expense-inicio-gastos.webp', full: FULL['expense-inicio-gastos'] }],
           ...projectLinks.expense,
         },
@@ -209,7 +209,7 @@ export const content = {
         challengeTitle: 'THE CHALLENGE',
         challenge: "Selling online and organising the nursery's daily operations in one place, designed for both the people who buy and the people who run the business.",
         builtTitle: 'WHAT I BUILT',
-        built: 'A public store and an admin panel installable as a PWA, with push notifications for orders. Behind it, an API I migrated from MVC to hexagonal architecture, with transactions and more than 25 test suites.',
+        built: 'A public store and an admin panel installable as a PWA, with push notifications for orders. Behind it, an API I migrated from MVC to hexagonal architecture, with transactions and more than 25 test suites. In production: the store on Vercel, the API on Railway and images on Cloudflare R2.',
         shots: [
           { label: 'Store · desktop and mobile', src: '/projects/entre-hojas-tienda.webp', full: FULL['entre-hojas-tienda'] },
           { label: 'Admin dashboard', src: '/projects/entre-hojas-dashboard.webp', full: FULL['entre-hojas-dashboard'] },
@@ -232,7 +232,7 @@ export const content = {
         },
         {
           id: 'boludez', name: 'La Boludez del Día', tag: 'LIVE PRODUCT',
-          desc: 'An Argentine daily word game, in production at laboludezdeldia.com, with players who come back every day. It started as a small side project: I designed, built, launched and maintain it. React, TypeScript and Tailwind.',
+          desc: 'An Argentine daily word game, in production at laboludezdeldia.com, with players who come back every day. It started as a small side project: I designed, built, launched and maintain it. React, TypeScript and Tailwind, deployed on Vercel.',
           shots: [
             { label: 'Game · desktop and mobile', src: '/projects/boludez-partida.webp', full: FULL['boludez-partida'] },
             { label: 'Player stats', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
@@ -241,7 +241,7 @@ export const content = {
         },
         {
           id: 'expense', name: 'ExpenseTracker', tag: 'UNIVERSITY · MOBILE',
-          desc: 'An app to log expenses, with receipts and cloud sync. React Native, Expo and Firebase, built in sprints.',
+          desc: 'An app to log expenses, with receipts and cloud sync. React Native, Expo and Firebase, with receipts stored on Cloudinary. Built in sprints.',
           shots: [{ label: 'Home and expense list', src: '/projects/expense-inicio-gastos.webp', full: FULL['expense-inicio-gastos'] }],
           ...projectLinks.expense,
         },
@@ -301,6 +301,7 @@ export const STACK = [
   'Node.js · Express · tRPC',
   'MySQL · Drizzle · Firebase',
   'Hexagonal · SOLID · Git · Docker',
+  'Vercel · Railway · Cloudflare R2 · Cloudinary',
 ];
 export const LEARNING = ['Spring Boot · JPA · Flyway', 'PostgreSQL · CI/CD'];
 
