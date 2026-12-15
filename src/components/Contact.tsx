@@ -2,7 +2,9 @@ import { useRef, useState, type FormEvent } from 'react';
 import { EMAIL, LINKS, type Copy } from '../content';
 import { Section } from './Section';
 
-const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_ID as string | undefined;
+// El ID de Formspree es público (viaja en el bundle igual), así que va por defecto en el código.
+// VITE_FORMSPREE_ID lo puede pisar si algún día cambia el form.
+const FORMSPREE_ID = (import.meta.env.VITE_FORMSPREE_ID as string | undefined) || 'mnpvvzwr';
 
 export function Contact({ t }: { t: Copy }) {
   const c = t.contact;
