@@ -239,6 +239,15 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
           })}
         </ol>
 
+        <h2 className="mono muted cs-h">{c.quoteTitle}</h2>
+        <figure className="quote">
+          <blockquote>{c.quote.map((q) => <p key={q}>“{q}”</p>)}</blockquote>
+          <figcaption className="mono">
+            <span>{c.quoteBy}</span> · <span className="muted">{c.quoteRole}</span>
+            {c.quoteNote && <span className="muted"> · {c.quoteNote}</span>}
+          </figcaption>
+        </figure>
+
         <h2 className="mono muted cs-h">{c.learnedTitle}</h2>
         <div className="learn">
           <p>{c.learned}</p>
