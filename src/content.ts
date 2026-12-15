@@ -67,7 +67,7 @@ export const content = {
         { title: 'FRONTEND', text: 'Interfaces que se entienden solas, cuidadas en el detalle y rápidas en cualquier pantalla.' },
         { title: 'BACKEND', text: 'Código ordenado y testeado: simple hoy, listo para crecer mañana.' },
       ],
-      status: 'Buscando mi primer rol en empresa · abierto a freelance',
+      status: 'Disponible para trabajar · full-time o freelance',
       areasTitle: 'ÁREAS',
       areas: [
         ['Frontend', 'Tienda y panel PWA de Entre Hojas', 'accent'],
@@ -229,7 +229,7 @@ export const content = {
         { title: 'FRONTEND', text: 'Interfaces that explain themselves, careful in the details and fast on any screen.' },
         { title: 'BACKEND', text: 'Clean, tested code: simple today, ready to grow tomorrow.' },
       ],
-      status: 'Looking for my first in-house role · open to freelance',
+      status: 'Available for work · full-time or freelance',
       areasTitle: 'AREAS',
       areas: [
         ['Frontend', 'Entre Hojas store and PWA admin panel', 'accent'],
