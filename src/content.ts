@@ -109,13 +109,6 @@ export const content = {
       othersTitle: 'OTROS PROYECTOS',
       others: [
         {
-          id: 'minimars', name: 'MiniMars', tag: 'NASA SPACE APPS',
-          desc: 'Sistema de supervivencia y soporte de decisiones para un sector de Marte. Hecho en el NASA Space Apps Challenge, sobre mapas en vivo de NASA Mars Trek, con un motor tipado de punta a punta en Next.js y tRPC.',
-          shots: [],
-          note: 'Vista previa todavía no disponible: lo estamos rediseñando.',
-          liveLabel: 'En vivo', ...projectLinks.miniMars,
-        },
-        {
           id: 'boludez', name: 'La Boludez del Día', tag: 'PRODUCTO EN VIVO',
           desc: 'Juego diario de palabras argentino. Lo diseñé, lo desarrollé y lo publiqué, y sigue en línea en laboludezdeldia.com. React, TypeScript y Tailwind, en Vercel.',
           shots: [
@@ -123,6 +116,12 @@ export const content = {
             { label: 'Tablero', src: '/projects/boludez-tablero.webp', full: FULL['boludez-tablero'] },
           ],
           liveLabel: 'Jugar', ...projectLinks.boludez,
+        },
+        {
+          id: 'minimars', name: 'MiniMars', tag: 'NASA SPACE APPS',
+          desc: 'Proyecto del NASA Space Apps Challenge: soporte de decisiones para un sector de Marte, sobre mapas de NASA Mars Trek. Next.js y tRPC.',
+          shots: [],
+          liveLabel: 'En vivo', ...projectLinks.miniMars,
         },
         {
           id: 'expense', name: 'ExpenseTracker', tag: 'FACULTAD · MOBILE',
@@ -264,13 +263,6 @@ export const content = {
       othersTitle: 'OTHER PROJECTS',
       others: [
         {
-          id: 'minimars', name: 'MiniMars', tag: 'NASA SPACE APPS',
-          desc: 'Survival and decision-support system for a sector of Mars. Built at the NASA Space Apps Challenge on live NASA Mars Trek maps, with an end-to-end typed engine in Next.js and tRPC.',
-          shots: [],
-          note: "Preview not available yet: we're redesigning it.",
-          liveLabel: 'Live', ...projectLinks.miniMars,
-        },
-        {
           id: 'boludez', name: 'La Boludez del Día', tag: 'LIVE PRODUCT',
           desc: "An Argentine daily word game. I designed, built and launched it, and it's still live at laboludezdeldia.com. React, TypeScript and Tailwind, on Vercel.",
           shots: [
@@ -278,6 +270,12 @@ export const content = {
             { label: 'Board', src: '/projects/boludez-tablero.webp', full: FULL['boludez-tablero'] },
           ],
           liveLabel: 'Play', ...projectLinks.boludez,
+        },
+        {
+          id: 'minimars', name: 'MiniMars', tag: 'NASA SPACE APPS',
+          desc: 'NASA Space Apps Challenge project: decision support for a sector of Mars, on NASA Mars Trek maps. Next.js and tRPC.',
+          shots: [],
+          liveLabel: 'Live', ...projectLinks.miniMars,
         },
         {
           id: 'expense', name: 'ExpenseTracker', tag: 'UNIVERSITY · MOBILE',
