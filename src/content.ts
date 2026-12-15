@@ -14,9 +14,8 @@ export const LINKS = {
 };
 
 /** src: miniatura compuesta. full: capturas originales que se abren en el visor. */
-type Tone = 'accent' | 'accent-dim' | 'soft' | 'muted';
 
-export type CaseStep = { tag: string; title: string; text: string; shots?: number[]; rings?: string[]; stat?: [string, string] };
+export type CaseStep = { tag: string; title: string; text: string; shots?: number[]; rings?: string[]; stat?: [string, string]; wide?: boolean };
 export type Shot = { label: string; src?: string; full?: string[] };
 export type Project = {
   id: string;
@@ -58,24 +57,16 @@ export const content = {
     hero: {
       place: 'ARGENTINA',
       role: 'Desarrollador Full Stack',
+      tagline: 'Desarrollo y mantengo la tienda y el sistema de pedidos de un vivero.',
     },
     about: {
       label: '01 — PERFIL',
-      lead: 'Soy Fabian, desarrollador full stack. Construyo software útil, simple de usar y pensado para crecer.',
+      lead: 'Soy Fabian, desarrollador full stack. Trabajo de punta a punta: interfaz, API, base de datos y deploy.',
       philosophy: [
         { title: 'FRONTEND', text: 'Interfaces que se entienden solas, cuidadas en el detalle y rápidas en cualquier pantalla.' },
         { title: 'BACKEND', text: 'Código ordenado y testeado: simple hoy, listo para crecer mañana.' },
       ],
       status: 'Buscando mi primer rol en empresa · abierto a freelance',
-      areasTitle: 'ÁREAS',
-      areas: [
-        ['Frontend', 'Área fuerte', 'accent'],
-        ['Backend', 'Área fuerte', 'accent'],
-        ['Infraestructura', 'Deploy en producción', 'soft'],
-        ['Arquitectura', 'Interés creciente', 'soft'],
-        ['Testing', 'Fuerte orientación', 'soft'],
-        ['Mobile · PWA', 'Experiencia práctica', 'muted'],
-      ] as [string, string, Tone][],
       stackTitle: 'STACK',
       learningTitle: 'APRENDIENDO',
       eduTitle: 'FORMACIÓN',
@@ -93,7 +84,7 @@ export const content = {
         challengeTitle: 'EL DESAFÍO',
         challenge: 'Vender online y ordenar la operación diaria del vivero en un solo lugar, pensando tanto en quien compra como en quien administra el negocio.',
         builtTitle: 'LO QUE CONSTRUÍ',
-        built: 'Una tienda pública y un panel de administración instalable como PWA, con notificaciones push de pedidos. Detrás, una API que migré de MVC a arquitectura hexagonal, con transacciones y más de 25 suites de tests. En producción: la tienda en Vercel, la API en Railway y las imágenes en Cloudflare R2.',
+        built: 'Una tienda pública y un panel de administración instalable como PWA, con notificaciones push de pedidos. Detrás, una API que migré de MVC a arquitectura hexagonal, con transacciones y más de 25 suites de tests. En producción: la tienda en Vercel, la API en Railway y las imágenes en Cloudflare R2. Hoy el dueño lo usa todos los días para gestionar unos 30 pedidos por semana.',
         shots: [
           { label: 'Tienda · escritorio y celular', src: '/projects/entre-hojas-tienda.webp', full: FULL['entre-hojas-tienda'] },
           { label: 'Panel de administración', src: '/projects/entre-hojas-dashboard.webp', full: FULL['entre-hojas-dashboard'] },
@@ -116,7 +107,7 @@ export const content = {
         },
         {
           id: 'boludez', name: 'La Boludez del Día', tag: 'PRODUCTO EN VIVO',
-          desc: 'Juego diario de palabras argentino, en producción en laboludezdeldia.com, con jugadores que vuelven cada día. Arrancó como un proyecto chico: lo diseñé, lo desarrollé, lo publiqué y lo mantengo. React, TypeScript y Tailwind, publicado en Vercel.',
+          desc: 'Juego diario de palabras argentino. Lo diseñé, lo desarrollé y lo publiqué, y sigue en línea en laboludezdeldia.com. React, TypeScript y Tailwind, en Vercel.',
           shots: [
             { label: 'Estadísticas · escritorio y celular', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
             { label: 'Tablero', src: '/projects/boludez-tablero.webp', full: FULL['boludez-tablero'] },
@@ -186,8 +177,9 @@ export const content = {
         { tag: 'Decisión', title: 'TypeScript de punta a punta', text: 'React en el front y Express en la API, con los mismos tipos de los dos lados.' },
         { tag: 'Entrega', title: 'La tienda', text: 'Catálogo por categorías, ofertas y carrito, pensado primero para el celular.', shots: [0] },
         { tag: 'Decisión', title: 'Panel admin como PWA', text: 'Se instala en el celular y avisa con una notificación push cada vez que entra un pedido.', shots: [1, 2] },
-        { tag: 'Refactor', title: 'De MVC a hexagonal', text: 'Capas separadas, con unit of work para las transacciones.', rings: ['HTTP', 'Infraestructura', 'Aplicación', 'Dominio'] },
+        { tag: 'Refactor', title: 'De MVC a hexagonal', text: 'Capas separadas, con unit of work para las transacciones. Dos semanas entre planificación y ejecución, con la tienda funcionando.', rings: ['HTTP', 'Infraestructura', 'Aplicación', 'Dominio'] },
         { tag: 'Calidad', title: 'Casos de uso con tests', text: 'Se prueban sin tocar la base de datos.', stat: ['+25', 'suites de tests'] },
+        { tag: 'Resultado', title: 'Pedidos sin planillas', text: 'El dueño usa el panel todos los días para gestionar los pedidos del vivero.', stat: ['~30', 'pedidos por semana'], wide: true },
       ] as CaseStep[],
       learnedTitle: 'LO APRENDIDO',
       learned: 'Entre Hojas fue mi primer proyecto con un cliente real en producción: el código tenía que seguir andando mientras lo mejoraba.',
@@ -211,24 +203,16 @@ export const content = {
     hero: {
       place: 'ARGENTINA',
       role: 'Full Stack Developer',
+      tagline: 'I build and maintain the online store and order system for a plant nursery.',
     },
     about: {
       label: '01 — PROFILE',
-      lead: "I'm Fabian, a full stack developer. I build software that's useful, simple to use and made to grow.",
+      lead: "I'm Fabian, a full stack developer. I work end to end: interface, API, database and deploy.",
       philosophy: [
         { title: 'FRONTEND', text: 'Interfaces that explain themselves, careful in the details and fast on any screen.' },
         { title: 'BACKEND', text: 'Clean, tested code: simple today, ready to grow tomorrow.' },
       ],
       status: 'Looking for my first in-house role · open to freelance',
-      areasTitle: 'AREAS',
-      areas: [
-        ['Frontend', 'Strong area', 'accent'],
-        ['Backend', 'Strong area', 'accent'],
-        ['Infrastructure', 'Production deploys', 'soft'],
-        ['Architecture', 'Growing interest', 'soft'],
-        ['Testing', 'Strong focus', 'soft'],
-        ['Mobile · PWA', 'Hands-on experience', 'muted'],
-      ] as [string, string, Tone][],
       stackTitle: 'STACK',
       learningTitle: 'LEARNING',
       eduTitle: 'EDUCATION',
@@ -246,7 +230,7 @@ export const content = {
         challengeTitle: 'THE CHALLENGE',
         challenge: "Selling online and organising the nursery's daily operations in one place, designed for both the people who buy and the people who run the business.",
         builtTitle: 'WHAT I BUILT',
-        built: 'A public store and an admin panel installable as a PWA, with push notifications for orders. Behind it, an API I migrated from MVC to hexagonal architecture, with transactions and more than 25 test suites. In production: the store on Vercel, the API on Railway and images on Cloudflare R2.',
+        built: 'A public store and an admin panel installable as a PWA, with push notifications for orders. Behind it, an API I migrated from MVC to hexagonal architecture, with transactions and more than 25 test suites. In production: the store on Vercel, the API on Railway and images on Cloudflare R2. Today the owner uses it every day to handle around 30 orders a week.',
         shots: [
           { label: 'Store · desktop and mobile', src: '/projects/entre-hojas-tienda.webp', full: FULL['entre-hojas-tienda'] },
           { label: 'Admin dashboard', src: '/projects/entre-hojas-dashboard.webp', full: FULL['entre-hojas-dashboard'] },
@@ -269,7 +253,7 @@ export const content = {
         },
         {
           id: 'boludez', name: 'La Boludez del Día', tag: 'LIVE PRODUCT',
-          desc: 'An Argentine daily word game, in production at laboludezdeldia.com, with players who come back every day. It started as a small side project: I designed, built, launched and maintain it. React, TypeScript and Tailwind, deployed on Vercel.',
+          desc: "An Argentine daily word game. I designed, built and launched it, and it's still live at laboludezdeldia.com. React, TypeScript and Tailwind, on Vercel.",
           shots: [
             { label: 'Stats · desktop and mobile', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
             { label: 'Board', src: '/projects/boludez-tablero.webp', full: FULL['boludez-tablero'] },
@@ -339,8 +323,9 @@ export const content = {
         { tag: 'Decision', title: 'TypeScript end to end', text: 'React on the front and Express on the API, sharing the same types on both sides.' },
         { tag: 'Delivery', title: 'The store', text: 'Catalog by category, deals and cart, designed mobile first.', shots: [0] },
         { tag: 'Decision', title: 'Admin panel as a PWA', text: 'Installs on the phone and sends a push notification every time an order comes in.', shots: [1, 2] },
-        { tag: 'Refactor', title: 'From MVC to hexagonal', text: 'Separate layers, with a unit of work for transactions.', rings: ['HTTP', 'Infrastructure', 'Application', 'Domain'] },
+        { tag: 'Refactor', title: 'From MVC to hexagonal', text: 'Separate layers, with a unit of work for transactions. Two weeks of planning and execution, with the store live.', rings: ['HTTP', 'Infrastructure', 'Application', 'Domain'] },
         { tag: 'Quality', title: 'Use cases under test', text: 'Tested without touching the database.', stat: ['25+', 'test suites'] },
+        { tag: 'Result', title: 'Orders without spreadsheets', text: "The owner uses the panel every day to manage the nursery's orders.", stat: ['~30', 'orders a week'], wide: true },
       ] as CaseStep[],
       learnedTitle: 'WHAT I LEARNED',
       learned: 'Entre Hojas was my first project with a real client in production: the code had to keep working while I improved it.',

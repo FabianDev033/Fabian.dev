@@ -16,14 +16,6 @@ export function Profile({ t }: { t: Copy }) {
       </div>
       <div className="facts mono">
         <div className="fact">
-          <h3>{a.areasTitle}</h3>
-          <dl className="areas">
-            {a.areas.map(([k, v, tone]) => (
-              <div key={k} className={tone}><dt>{k}</dt><dd>{v}</dd></div>
-            ))}
-          </dl>
-        </div>
-        <div className="fact">
           <h3>{a.stackTitle}</h3>
           <ul className="list soft">{STACK.map((s) => <li key={s}>{s}</li>)}</ul>
           <h3 className="spaced">{a.learningTitle}</h3>
