@@ -90,6 +90,13 @@ h1, h2, h3, h4 { margin: 0; font-weight: inherit; }
 .fact.narrow { flex-basis: 200px; }
 .fact h3 { margin-bottom: 14px; color: var(--muted); font-size: 12px; }
 .fact h3.spaced { margin-top: 28px; }
+.fact.wide { flex-basis: 360px; }
+.areas { margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.areas div { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.7fr); gap: 16px; }
+.areas dd { margin: 0; }
+.areas .accent dt, .areas .accent dd { color: var(--accent); }
+.areas .soft dd { color: var(--soft); }
+.areas .muted dd { color: var(--muted); }
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
 .edu { font-size: 13px; line-height: 1.6; }
 

@@ -14,6 +14,7 @@ export const LINKS = {
 };
 
 /** src: miniatura compuesta. full: capturas originales que se abren en el visor. */
+type Tone = 'accent' | 'soft' | 'muted';
 
 export type CaseStep = { tag: string; title: string; text: string; shots?: number[]; rings?: string[]; stat?: [string, string]; wide?: boolean };
 export type Shot = { label: string; src?: string; full?: string[] };
@@ -67,6 +68,15 @@ export const content = {
         { title: 'BACKEND', text: 'Código ordenado y testeado: simple hoy, listo para crecer mañana.' },
       ],
       status: 'Buscando mi primer rol en empresa · abierto a freelance',
+      areasTitle: 'ÁREAS',
+      areas: [
+        ['Frontend', 'Tienda y panel PWA de Entre Hojas', 'accent'],
+        ['Backend', 'API hexagonal con +25 suites de tests', 'accent'],
+        ['DevOps', 'CI en GitHub Actions, Docker, Vercel y Railway', 'soft'],
+        ['Seguridad', 'Contraseñas con scrypt, rate limit y chequeo de origen', 'soft'],
+        ['Arquitectura', 'Migración de MVC a hexagonal, con la tienda andando', 'soft'],
+        ['Mobile · PWA', 'ExpenseTracker en React Native y panel instalable', 'muted'],
+      ] as [string, string, Tone][],
       stackTitle: 'STACK',
       learningTitle: 'APRENDIENDO',
       eduTitle: 'FORMACIÓN',
@@ -213,6 +223,15 @@ export const content = {
         { title: 'BACKEND', text: 'Clean, tested code: simple today, ready to grow tomorrow.' },
       ],
       status: 'Looking for my first in-house role · open to freelance',
+      areasTitle: 'AREAS',
+      areas: [
+        ['Frontend', 'Entre Hojas store and PWA admin panel', 'accent'],
+        ['Backend', 'Hexagonal API with 25+ test suites', 'accent'],
+        ['DevOps', 'CI on GitHub Actions, Docker, Vercel and Railway', 'soft'],
+        ['Security', 'scrypt passwords, rate limiting and origin checks', 'soft'],
+        ['Architecture', 'MVC to hexagonal migration, with the store live', 'soft'],
+        ['Mobile · PWA', 'ExpenseTracker in React Native and installable panel', 'muted'],
+      ] as [string, string, Tone][],
       stackTitle: 'STACK',
       learningTitle: 'LEARNING',
       eduTitle: 'EDUCATION',
