@@ -190,6 +190,14 @@ export const content = {
         { tag: 'Calidad', title: 'Casos de uso con tests', text: 'Se prueban sin tocar la base de datos.', stat: ['+25', 'suites de tests'] },
         { tag: 'Resultado', title: 'Pedidos sin planillas', text: 'El dueño usa el panel todos los días para gestionar los pedidos del vivero.', stat: ['~30', 'pedidos por semana'], wide: true },
       ] as CaseStep[],
+      quoteTitle: 'EL CLIENTE',
+      quote: [
+        'Todo lo que pedí se realizó muy bien, algunas funciones incluso se mejoraron y los problemas fueron corregidos.',
+        'En pocas palabras, Fabián fue atento, responsable y su comunicación conmigo fue constante.',
+      ],
+      quoteBy: 'Pedro Coloma',
+      quoteRole: 'Cliente · Entre Hojas',
+      quoteNote: '',
       learnedTitle: 'LO APRENDIDO',
       learned: 'Entre Hojas fue mi primer proyecto con un cliente real en producción: el código tenía que seguir andando mientras lo mejoraba.',
       learnedList: [
@@ -344,6 +352,14 @@ export const content = {
         { tag: 'Quality', title: 'Use cases under test', text: 'Tested without touching the database.', stat: ['25+', 'test suites'] },
         { tag: 'Result', title: 'Orders without spreadsheets', text: "The owner uses the panel every day to manage the nursery's orders.", stat: ['~30', 'orders a week'], wide: true },
       ] as CaseStep[],
+      quoteTitle: 'THE CLIENT',
+      quote: [
+        'Everything I asked for was done very well, some features were even improved, and the problems were fixed.',
+        'In short, Fabián was attentive, responsible and his communication with me was constant.',
+      ],
+      quoteBy: 'Pedro Coloma',
+      quoteRole: 'Client · Entre Hojas',
+      quoteNote: 'Translated from Spanish',
       learnedTitle: 'WHAT I LEARNED',
       learned: 'Entre Hojas was my first project with a real client in production: the code had to keep working while I improved it.',
       learnedList: [

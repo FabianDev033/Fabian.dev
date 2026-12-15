@@ -246,6 +246,11 @@ html.case-lock, html.case-lock body { overflow: hidden; }
 .cs-lead { font-size: clamp(17px, 2vw, 21px); line-height: 1.5; color: var(--soft); max-width: 46ch; }
 .cs-in > .links { margin: 24px 0 32px; }
 .cs-h { font-size: 11px; letter-spacing: .04em; margin: 72px 0 16px; }
+.quote { margin: 0; padding: 4px 0 4px 22px; border-left: 2px solid var(--accent); max-width: 62ch; }
+.quote blockquote { margin: 0; }
+.quote blockquote p { font-size: clamp(18px, 2vw, 22px); line-height: 1.45; letter-spacing: -0.01em; }
+.quote blockquote p + p { margin-top: 12px; }
+.quote figcaption { margin-top: 18px; font-size: 12px; color: var(--soft); }
 
 .bento { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
 .bento > * { border: 1px solid var(--line); border-radius: 12px; background: #0f0e14; padding: 18px; min-width: 0; }
