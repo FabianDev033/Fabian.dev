@@ -25,8 +25,8 @@ pnpm build      # chequeo de tipos + build de producción en dist/
 - **CV:** está en `public/cv.pdf`; para actualizarlo, reemplazá ese archivo.
 - **Fotos de proyectos:** están en `public/projects/` (4:3, webp) y se referencian con `src` en `src/content.ts`.
 - **Links en vivo / código:** en `projectLinks` de `src/content.ts`. Los vacíos no se muestran.
-- **Formulario:** crear un form en [Formspree](https://formspree.io) y definir `VITE_FORMSPREE_ID` (ver `.env.example`). Sin eso, el botón abre el cliente de mail con el mensaje armado.
+- **Formulario:** manda a [Formspree](https://formspree.io) (form `mnpvvzwr`, por defecto en `src/components/Contact.tsx`). `VITE_FORMSPREE_ID` lo pisa si hace falta otro form.
 
 ## Deploy en Vercel
 
-Importar el repo en Vercel (detecta Vite solo). Variables de entorno opcionales: `VITE_FORMSPREE_ID` y `GITHUB_TOKEN` (token de solo lectura para subir el límite de la API de GitHub).
+Importar el repo en Vercel (detecta Vite solo). Variables de entorno opcionales: `VITE_FORMSPREE_ID` (solo para cambiar de form) y `GITHUB_TOKEN` (token de solo lectura para subir el límite de la API de GitHub).
