@@ -214,10 +214,10 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
         <h2 className="mono muted cs-h">{c.logTitle}</h2>
         <ol className="bento steps">
           {c.steps.map((s, i) => {
-            const wide = !!s.shots;
+            const wide = !!s.shots || !!s.wide;
             const head = (
               <>
-                <p className="st"><span className="mono muted">{String(i + 1).padStart(2, '0')}</span><span className={`tag mono ${s.tag === 'Entrega' || s.tag === 'Delivery' ? 'ok' : ''}`}>{s.tag}</span></p>
+                <p className="st"><span className="mono muted">{String(i + 1).padStart(2, '0')}</span><span className={`tag mono ${['Entrega', 'Delivery', 'Resultado', 'Result'].includes(s.tag) ? 'ok' : ''}`}>{s.tag}</span></p>
                 <b>{s.title}</b><p>{s.text}</p>
               </>
             );
