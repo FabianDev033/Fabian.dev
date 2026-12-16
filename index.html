@@ -13,7 +13,7 @@
       /* Loader: va inline para que aparezca antes que cargue el JS */
       html { background: #060607; }
       #loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #060607; transition: opacity .6s ease, visibility .6s; }
-      #loader img { width: 54px; height: 56px; opacity: .9; animation: loader-moon 1.6s ease-in-out infinite; }
+      #loader img { width: 56px; height: 56px; opacity: .9; animation: loader-moon 1.6s ease-in-out infinite; }
       #loader.done { opacity: 0; visibility: hidden; }
       @keyframes loader-moon { 0%, 100% { opacity: .35; transform: rotate(-8deg) scale(.96); } 50% { opacity: .95; transform: rotate(4deg) scale(1); } }
       @media (prefers-reduced-motion: reduce) { #loader img { animation: none; } #loader { transition: none; } }
