@@ -4,7 +4,7 @@ export function Header({ t, onToggleLang }: { t: Copy; onToggleLang: () => void 
   return (
     <header className="header mono">
       <a href="#top" className="brand">
-        <img src="/logo.svg" alt="" width={21} height={22} />
+        <img src="/logo.svg" alt="" width={22} height={22} />
         FABIAN BARZOLA
       </a>
       <nav aria-label="Principal">
