@@ -5,11 +5,26 @@
 // Rendimiento: las curvas de nivel y la corona de rayos cambian despacio, así que se
 // dibujan en canvases offscreen a ~30 fps y se copian en cada frame. La superficie de la
 // luna usa trigonometría precalculada. Si el equipo no llega, baja la resolución sola.
+// En celular ("lite") los puntos, los rayos y las curvas se escriben directo a píxeles (raster.ts) y cada
+// capa tiene su propio ritmo (ver LITE): entre redibujos solo se copian
+// las capas, así que el scroll sigue fluido, y sin interacción la escena entera baja de fps.
+
+import { createRaster, pack, type Raster } from './raster';
 
 const BG = '#060607';
 const INK = '#EDEBE6';
 const ACCENT = '#A78BFA';
+const INK_PX = pack(0xed, 0xeb, 0xe6), ACCENT_PX = pack(0xa7, 0x8b, 0xfa);
 const TAU = Math.PI * 2;
+
+// Ritmos en celular, en ms entre redibujos (con ~3 ms de aire para que caigan en un múltiplo de 16,7)
+const LITE = {
+  hero: 30,    // escena quieta con la luna a la vista: ~30 fps
+  below: 63,   // escena quieta en las secciones: ~15 fps
+  topo: 47,    // curvas de nivel
+  corona: 63,  // rayos
+  moon: 30,    // puntos de la luna
+};
 
 type Pointer = { x: number; y: number; active: boolean };
 
@@ -169,6 +184,10 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   const tctx = topo.getContext('2d')!;
   const corona = document.createElement('canvas');
   const cctx = corona.getContext('2d')!;
+  // Solo en celular: puntos y rayos ya dibujados
+  const moon = document.createElement('canvas'), mctx = moon.getContext('2d')!;
+  const rays = document.createElement('canvas'), yctx = rays.getContext('2d')!;
+  let moonPx: Raster | null = null, raysPx: Raster | null = null, topoPx: Raster | null = null;
   const MARGIN = 80; // filas extra arriba y abajo para cubrir el desfase de scroll entre redibujos
 
   // ── Estado ───────────────────────────────────────────────────────────────
@@ -180,6 +199,8 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   let bump = 0, smx = 0, smy = 0, rot = 0, raf = 0, dead = false, frame = 0;
   let topoSo = 0, topoValid = false, coronaR = 0, coronaValid = false;
   let dprCap = 1.5, slowFrames = 0, lastT = 0, lastSc = -1, idle = 0;
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  let lastDraw = 0, drewLast = false, lastY = -1, topoT = 0, coronaT = 0, moonT = 0;
   const bucketsW: number[][] = [], bucketsV: number[][] = [];
   for (let k = 0; k < NB; k++) { bucketsW.push([]); bucketsV.push([]); }
 
@@ -204,7 +225,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   };
 
   /** Curvas de nivel en la capa offscreen (incluye MARGIN px arriba y abajo). */
-  const drawTopo = (W: number, H: number, dpr: number, T: number, so: number, CX: number, CY: number, rf: number, wide: boolean) => {
+  const drawTopo = (W: number, H: number, dpr: number, T: number, so: number, CX: number, CY: number, rf: number, wide: boolean, lite: boolean) => {
     const TH = H + MARGIN * 2;
     if (topo.width !== Math.round(W * dpr) || topo.height !== Math.round(TH * dpr)) {
       topo.width = Math.round(W * dpr); topo.height = Math.round(TH * dpr);
@@ -254,13 +275,16 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       }
     }
 
-    tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    tctx.clearRect(0, 0, W, TH);
+    if (lite && (topoPx?.w !== topo.width || topoPx.h !== topo.height)) topoPx = createRaster(topo.width, topo.height);
+    const raster = lite ? topoPx : null;
+    if (raster) raster.clear();
+    else { tctx.setTransform(dpr, 0, 0, dpr, 0, 0); tctx.clearRect(0, 0, W, TH); }
     tctx.lineWidth = 1; tctx.strokeStyle = INK;
     const px = [0, 0, 0, 0], py = [0, 0, 0, 0];
     for (let L = 0; L < LV; L++) {
       const lv = -1.7 + L * 0.24;
-      tctx.globalAlpha = (L % 5 === 0 ? 0.22 : 0.1) * (wide ? 1 : 0.7);
+      const alpha = (L % 5 === 0 ? 0.22 : 0.1) * (wide ? 1 : 0.9);
+      tctx.globalAlpha = alpha;
       tctx.beginPath();
       for (let j = 0; j < GH - 1; j++) for (let i = 0; i < GW - 1; i++) {
         const a = F[j * GW + i] - lv, b = F[j * GW + i + 1] - lv, c = F[(j + 1) * GW + i + 1] - lv, d = F[(j + 1) * GW + i] - lv;
@@ -272,16 +296,42 @@ export function startScene(cv: HTMLCanvasElement): () => void {
         px[2] = x + GS * d / (d - c); py[2] = y + GS;
         px[3] = x; py[3] = y + GS * a / (a - d);
         const s = SEG[k];
+        if (raster) {
+          for (let e = 0; e < s.length; e += 2) raster.line(px[s[e]] * dpr, py[s[e]] * dpr, px[s[e + 1]] * dpr, py[s[e + 1]] * dpr, dpr, INK_PX, alpha, false);
+          continue;
+        }
         tctx.moveTo(px[s[0]], py[s[0]]); tctx.lineTo(px[s[1]], py[s[1]]);
         if (s.length > 2) { tctx.moveTo(px[s[2]], py[s[2]]); tctx.lineTo(px[s[3]], py[s[3]]); }
       }
-      tctx.stroke();
+      if (!raster) tctx.stroke();
     }
+    raster?.put(tctx);
     topoSo = so; topoValid = true;
   };
 
+  const eachRay = (R: number, T: number, draw: (ca: number, sa: number, l: number) => void) => {
+    const rr0 = T / 40000, tp = T / 700;
+    for (let i = 0; i < RAYS; i++) {
+      const a = rA[i] + rr0;
+      draw(Math.cos(a), Math.sin(a), rL[i] * R * (0.75 + 0.25 * Math.sin(tp + rP[i])));
+    }
+  };
+
+  /** Rayos en su propia capa (celular): el resto de la corona queda fijo y no se redibuja. */
+  const drawRays = (R: number, dpr: number, T: number) => {
+    const size = Math.round(Math.ceil(R * 2.3) * 2 * dpr), c = size / 2;
+    if (raysPx?.w !== size) { raysPx = createRaster(size); rays.width = rays.height = size; }
+    const px = raysPx;
+    px.clear();
+    eachRay(R, T, (ca, sa, l) => {
+      const r0 = R * dpr, r1 = (R + l) * dpr;
+      px.line(c + ca * r0, c + sa * r0, c + ca * r1, c + sa * r1, dpr, INK_PX, 0.2, true);
+    });
+    px.put(yctx);
+  };
+
   /** Contraluz violeta + corona de rayos + borde + disco, centrados en una capa offscreen. */
-  const drawCorona = (R: number, dpr: number, T: number) => {
+  const drawCorona = (R: number, dpr: number, T: number, lite: boolean) => {
     const half = Math.ceil(R * 2.3), size = half * 2;
     if (corona.width !== Math.round(size * dpr)) { corona.width = corona.height = Math.round(size * dpr); }
     cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -290,14 +340,12 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     const gr = cctx.createRadialGradient(c, c, R * 0.9, c, c, R * 2.2);
     gr.addColorStop(0, 'rgba(167,139,250,0.2)'); gr.addColorStop(1, 'rgba(167,139,250,0)');
     cctx.globalAlpha = 1; cctx.fillStyle = gr; cctx.fillRect(0, 0, size, size);
-    cctx.strokeStyle = INK; cctx.lineWidth = 1; cctx.beginPath();
-    const rr0 = T / 40000, tp = T / 700;
-    for (let i = 0; i < RAYS; i++) {
-      const a = rA[i] + rr0, l = rL[i] * R * (0.75 + 0.25 * Math.sin(tp + rP[i]));
-      const ca = Math.cos(a), sa = Math.sin(a);
-      cctx.moveTo(c + ca * (R - 2), c + sa * (R - 2)); cctx.lineTo(c + ca * (R + l), c + sa * (R + l));
+    cctx.strokeStyle = INK; cctx.lineWidth = 1;
+    if (!lite) {
+      cctx.beginPath();
+      eachRay(R, T, (ca, sa, l) => { cctx.moveTo(c + ca * (R - 2), c + sa * (R - 2)); cctx.lineTo(c + ca * (R + l), c + sa * (R + l)); });
+      cctx.globalAlpha = 0.2; cctx.stroke();
     }
-    cctx.globalAlpha = 0.2; cctx.stroke();
     cctx.globalAlpha = 0.16; cctx.beginPath(); cctx.arc(c, c, R + 0.5, 0, TAU); cctx.stroke();
     cctx.globalAlpha = 1; cctx.fillStyle = BG; cctx.beginPath(); cctx.arc(c, c, R, 0, TAU); cctx.fill();
     coronaR = R; coronaValid = true;
@@ -329,6 +377,61 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     }
   };
 
+  /** Superficie dotwork: casi invisible salvo el borde, revelada por la estela del puntero.
+   *  Deja los puntos agrupados por opacidad en bucketsW / bucketsV y devuelve su tamaño. */
+  const calcDots = (t: number, T: number, CX: number, CY: number, R: number, m: number, rf: number): number => {
+    for (let k = 0; k < NB; k++) { bucketsW[k].length = 0; bucketsV[k].length = 0; }
+    const ds = Math.max(1.2, R / 150), rotU = rot / TAU, pulse = 0.02 * Math.sin(T / 2400);
+    for (let i = 0; i < NP; i++) {
+      let u = PU[i] + rotU; u -= Math.floor(u);
+      const idx = PROW[i] + ((u * MW) | 0) % MW;
+      const b0 = (PSH[i] + relief[idx]) * al[idx] * 1.15;
+      const b = b0 < 0 ? 0 : b0 > 1 ? 1 : b0;
+      const on = b > PTHR[i];
+      if (!on && m === 0) continue;
+      let x = CX + PX[i] * R, y = CY + PY[i] * R, a = 0, violet = false;
+      if (on) {
+        const cc = (x / CELL) | 0, cr = (y / CELL) | 0;
+        const rv = x >= 0 && y >= 0 && cc < RW && cr < RH ? RG[cr * RW + cc] : 0;
+        // Creciente: el terminador usa el relieve para quedar irregular, como trazo de pincel
+        const l0 = (PLIT[i] + relief[idx] * 0.6) / 0.22;
+        const lit = l0 <= 0 ? 0 : l0 >= 1 ? 1 : l0 * l0 * (3 - 2 * l0);
+        // La estela del puntero revela los puntos en violeta (el centro ya no queda blanco fuerte)
+        a = (0.025 + 0.38 * lit + PRIM[i] * 0.12 * (0.3 + 0.7 * lit) + pulse) * b + rv * b * 0.85;
+        violet = rv > 0.18;
+        // Ripples (asteroides y toques): empujan los puntos hacia afuera y los encienden un poco
+        for (let r = 0; r < rips.length; r++) {
+          const q = rips[r], age = t - q.t, dx = x - q.x, dy = y - q.y, d = Math.hypot(dx, dy) || 1, f = d - age * q.v;
+          const w = Math.exp(-(f * f) / (2 * q.w * q.w)) * (1 - age / 1000);
+          if (w > 0.01) { x += (dx / d) * q.a * w; y += (dy / d) * q.a * w; a += w * 0.35 * b; }
+        }
+      }
+      if (m > 0) {
+        const e = eio(clamp01(m * 1.35 - PD[i] * 0.35));
+        if (e > 0) {
+          // Disco de acreción inclinado + anillo de fotones alrededor del centro negro
+          const lens = PJ[i] < 0.18, r0 = PR0[i];
+          const rd = lens ? 0.31 + r0 * 0.05 : 0.36 + r0 * 0.95, ad = PA0[i] * 2 + swirl * (1.25 / rd), sn = Math.sin(ad);
+          // La parte de atrás del disco queda tapada solo donde cae dentro del centro negro
+          if (!lens && sn < 0 && e > 0.6) { const qx = Math.cos(ad) * rd, qy = sn * rd * 0.3; if (qx * qx + qy * qy < 0.3 * 0.3 * e * e) continue; }
+          if (!lens && PJ[i] > 0.7) { a *= 1 - e; } // menos puntos en el disco para que respire
+          else {
+            const hot = clamp01(1.25 - (rd - 0.31) * 1.1) * (0.75 + 0.25 * Math.cos(ad));
+            a += ((lens ? hot * 0.8 : hot * 0.7) - a) * e;
+            if (e > 0.5) violet = lens || rd < 0.6;
+          }
+          x += (CX + Math.cos(ad) * rd * R - x) * e;
+          y += (CY + sn * rd * R * (lens ? 0.96 : 0.3) - y) * e;
+        }
+      }
+      a *= rf; if (a < 0.02) continue;
+      const kb = Math.min(NB - 1, (Math.min(1, a) * NB) | 0);
+      (violet ? bucketsV : bucketsW)[kb].push(x - ds / 2, y - ds / 2);
+    }
+    mark('dots-calc');
+    return ds;
+  };
+
   const tick = (t: number) => {
     if (dead) return;
     raf = requestAnimationFrame(tick);
@@ -341,19 +444,30 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       lastSc = sc0;
       if (idle > 200) { lastT = 0; return; }
     }
-    if (perf) { frames++; lastMark = performance.now(); }
-
     // Si el equipo no sostiene ~40 fps, baja la resolución del canvas (1.5 → 1)
-    if (lastT && dprCap > 1) {
+    // (solo cuenta el cuadro que sigue a uno dibujado; los salteados siempre llegan a tiempo)
+    if (lastT && drewLast && dprCap > 1) {
       slowFrames = t - lastT > 25 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
       if (slowFrames > 45) { dprCap = 1; slowFrames = 0; topoValid = coronaValid = false; }
     }
     lastT = t;
+
+    const W = cv.clientWidth || window.innerWidth, H = cv.clientHeight || window.innerHeight;
+    const wide = W > 820, lite = coarse || !wide;
+    const sc = window.scrollY;
+    const moving = sc !== lastY;
+    const busy = moving || ptr.active || bhT0 >= 0 || !!ast || !!shoot || flashes.length > 0 || rips.length > 0;
+    drewLast = !lite || busy || t - lastDraw >= (sc > H * 0.9 ? LITE.below : LITE.hero);
+    if (!drewLast) return;
+    lastY = sc;
+    // Cuadros de 60 Hz que pasaron desde el último dibujo: las animaciones van igual a 15, 60 o 120 fps
+    const k60 = lastDraw ? Math.min(4, (t - lastDraw) / 16.67) : 1;
+    lastDraw = t;
     frame++;
+    if (perf) { frames++; lastMark = performance.now(); }
 
     const T = reduce ? 0 : t;
     const dpr = Math.min(dprCap, window.devicePixelRatio || 1);
-    const W = cv.clientWidth || window.innerWidth, H = cv.clientHeight || window.innerHeight;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       topoValid = coronaValid = false;
@@ -361,13 +475,11 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     const nRW = Math.ceil(W / CELL) + 1, nRH = Math.ceil(H / CELL) + 1;
     if (nRW !== RW || nRH !== RH) { RW = nRW; RH = nRH; RG = new Float32Array(RW * RH); }
 
-    const sc = window.scrollY;
     const p = Math.min(1, sc / Math.max(1, H * 0.9)), rf = 1 - p;
     const hov = ptr.active;
-    if (hov) { smx += (ptr.x - smx) * 0.25; smy += (ptr.y - smy) * 0.25; }
-    bump += ((hov && p < 0.5 ? 1 : 0) - bump) * 0.05;
+    if (hov) { const f = 1 - Math.pow(0.75, k60); smx += (ptr.x - smx) * f; smy += (ptr.y - smy) * f; }
+    bump += ((hov && p < 0.5 ? 1 : 0) - bump) * (1 - Math.pow(0.95, k60));
 
-    const wide = W > 820;
     const R = Math.min(W, H) * (wide ? 0.33 : 0.34);
     const CX = wide ? W * 0.66 : W * 0.5;
     const CY = (wide ? H * 0.46 : H * 0.34) - p * H * 0.8;
@@ -382,7 +494,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       if (e > (reduce ? BH_HOLD + 300 : BH_IN + BH_HOLD + BH_OUT)) { bhT0 = -1; bhM = 0; swirl = 0; }
     }
     const m = clamp01(bhM);
-    if (!reduce) swirl += 0.035 * m;
+    if (!reduce) swirl += 0.035 * m * k60;
 
     // Asteroides: cada 9 a 16 s, solo con el hero a la vista
     if (!nextAst) nextAst = t + 1600;
@@ -409,7 +521,8 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     mark('setup');
 
     // Curvas de nivel: se recalculan cada 2 frames; entre medio se compensa el scroll desplazando la imagen
-    if (!topoValid || frame % 2 === 0 || Math.abs(so - topoSo) > MARGIN * 0.8) drawTopo(W, H, dpr, T, so, CX, CY, rf, wide);
+    const topoDue = lite ? t - topoT >= (moving && p < 1 ? LITE.moon : LITE.topo) : frame % 2 === 0;
+    if (!topoValid || topoDue || Math.abs(so - topoSo) > MARGIN * 0.8) { drawTopo(W, H, dpr, T, so, CX, CY, rf, wide, lite); topoT = t; }
     mark('topo');
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -418,8 +531,9 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     ctx.drawImage(topo, 0, Math.round((-MARGIN - (so - topoSo)) * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Degradado: en la parte baja de la página las curvas quedan más tenues detrás del texto
-    if (p > 0.01) {
+    // Degradado: en la parte baja de la página las curvas quedan más tenues detrás del texto.
+    // En celular no hace falta: el texto ocupa todo el ancho y ya trae su propio halo oscuro (.page en styles.css)
+    if (p > 0.01 && wide) {
       const vg = ctx.createLinearGradient(0, 0, W * 0.6, 0);
       vg.addColorStop(0, `rgba(6,6,7,${0.55 * p})`); vg.addColorStop(1, 'rgba(6,6,7,0)');
       ctx.fillStyle = vg; ctx.fillRect(0, 0, W * 0.6, H);
@@ -440,7 +554,8 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     }
 
     // Estela del glow: grilla que decae lentamente
-    for (let i = 0; i < RG.length; i++) RG[i] *= 0.978;
+    const decay = Math.pow(0.978, k60);
+    for (let i = 0; i < RG.length; i++) RG[i] *= decay;
     if (hov && p < 0.6) {
       const rr = 90;
       const c0 = Math.floor((smx - rr) / CELL), c1 = Math.ceil((smx + rr) / CELL);
@@ -465,16 +580,24 @@ export function startScene(cv: HTMLCanvasElement): () => void {
 
     if (rf > 0.02) {
       // Gira cada vez más rápido a medida que colapsa
-      rot += reduce ? 0 : 0.0015 + m * 0.07;
+      rot += reduce ? 0 : (0.0015 + m * 0.07) * k60;
 
       // Corona (capa offscreen, se redibuja cada 2 frames)
       const half = Math.ceil(R * 2.3);
-      if (!coronaValid || coronaR !== R || frame % 2 === 1) drawCorona(R, dpr, T);
+      const coronaStale = !coronaValid || coronaR !== R;
+      if (coronaStale || (!lite && frame % 2 === 1)) drawCorona(R, dpr, T, lite);
+      if (lite && (coronaStale || t - coronaT >= LITE.corona)) { drawRays(R, dpr, T); coronaT = t; }
       // Durante el agujero negro la corona y el contraluz de la luna se apagan del todo
       const fadeM = eio(clamp01(m * 1.4));
       if (fadeM < 1) {
         ctx.globalAlpha = rf * (1 - fadeM);
-        ctx.drawImage(corona, CX - half, CY - half, half * 2, half * 2);
+        if (lite) {
+          // Alineadas al píxel: se copian tal cual, sin suavizado de más
+          const x = Math.round((CX - half) * dpr), y = Math.round((CY - half) * dpr);
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.drawImage(corona, x, y); ctx.drawImage(rays, x, y);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        } else ctx.drawImage(corona, CX - half, CY - half, half * 2, half * 2);
       }
       if (m > 0) {
         const e = eio(clamp01(m * 1.2 - 0.15));
@@ -489,62 +612,35 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       }
       mark('corona');
 
-      // Superficie dotwork: casi invisible salvo el borde, revelada por la estela
-      for (let k = 0; k < NB; k++) { bucketsW[k].length = 0; bucketsV[k].length = 0; }
-      const ds = Math.max(1.2, R / 150), rotU = rot / TAU, pulse = 0.02 * Math.sin(T / 2400);
-      for (let i = 0; i < NP; i++) {
-        let u = PU[i] + rotU; u -= Math.floor(u);
-        const idx = PROW[i] + ((u * MW) | 0) % MW;
-        const b0 = (PSH[i] + relief[idx]) * al[idx] * 1.15;
-        const b = b0 < 0 ? 0 : b0 > 1 ? 1 : b0;
-        const on = b > PTHR[i];
-        if (!on && m === 0) continue;
-        let x = CX + PX[i] * R, y = CY + PY[i] * R, a = 0, violet = false;
-        if (on) {
-          const cc = (x / CELL) | 0, cr = (y / CELL) | 0;
-          const rv = x >= 0 && y >= 0 && cc < RW && cr < RH ? RG[cr * RW + cc] : 0;
-          // Creciente: el terminador usa el relieve para quedar irregular, como trazo de pincel
-          const l0 = (PLIT[i] + relief[idx] * 0.6) / 0.22;
-          const lit = l0 <= 0 ? 0 : l0 >= 1 ? 1 : l0 * l0 * (3 - 2 * l0);
-          // La estela del puntero revela los puntos en violeta (el centro ya no queda blanco fuerte)
-          a = (0.025 + 0.38 * lit + PRIM[i] * 0.12 * (0.3 + 0.7 * lit) + pulse) * b + rv * b * 0.85;
-          violet = rv > 0.18;
-          // Ripples (asteroides y toques): empujan los puntos hacia afuera y los encienden un poco
-          for (let r = 0; r < rips.length; r++) {
-            const q = rips[r], age = t - q.t, dx = x - q.x, dy = y - q.y, d = Math.hypot(dx, dy) || 1, f = d - age * q.v;
-            const w = Math.exp(-(f * f) / (2 * q.w * q.w)) * (1 - age / 1000);
-            if (w > 0.01) { x += (dx / d) * q.a * w; y += (dy / d) * q.a * w; a += w * 0.35 * b; }
+      if (lite) {
+        // Celular: los puntos se dibujan en su capa a ~30 fps y en cada cuadro solo se copia
+        const mh = Math.ceil(R * 1.5), size = Math.round(mh * 2 * dpr);
+        const stale = moonPx?.w !== size;
+        if (stale) { moonPx = createRaster(size); moon.width = moon.height = size; }
+        if (m > 0 || stale || t - moonT >= LITE.moon) {
+          const px = moonPx!, ds = calcDots(t, T, CX, CY, R, m, 1), ox = mh - CX, oy = mh - CY;
+          px.clear();
+          for (let k = 0; k < NB; k++) {
+            const alpha = (k + 0.5) / NB, BW = bucketsW[k], BV = bucketsV[k];
+            for (let i = 0; i < BW.length; i += 2) px.dot((BW[i] + ox) * dpr, (BW[i + 1] + oy) * dpr, ds * dpr, INK_PX, alpha);
+            for (let i = 0; i < BV.length; i += 2) px.dot((BV[i] + ox) * dpr, (BV[i + 1] + oy) * dpr, ds * dpr, ACCENT_PX, alpha);
           }
+          px.put(mctx);
+          moonT = t;
         }
-        if (m > 0) {
-          const e = eio(clamp01(m * 1.35 - PD[i] * 0.35));
-          if (e > 0) {
-            // Disco de acreción inclinado + anillo de fotones alrededor del centro negro
-            const lens = PJ[i] < 0.18, r0 = PR0[i];
-            const rd = lens ? 0.31 + r0 * 0.05 : 0.36 + r0 * 0.95, ad = PA0[i] * 2 + swirl * (1.25 / rd), sn = Math.sin(ad);
-            // La parte de atrás del disco queda tapada solo donde cae dentro del centro negro
-            if (!lens && sn < 0 && e > 0.6) { const qx = Math.cos(ad) * rd, qy = sn * rd * 0.3; if (qx * qx + qy * qy < 0.3 * 0.3 * e * e) continue; }
-            if (!lens && PJ[i] > 0.7) { a *= 1 - e; } // menos puntos en el disco para que respire
-            else {
-              const hot = clamp01(1.25 - (rd - 0.31) * 1.1) * (0.75 + 0.25 * Math.cos(ad));
-              a += ((lens ? hot * 0.8 : hot * 0.7) - a) * e;
-              if (e > 0.5) violet = lens || rd < 0.6;
-            }
-            x += (CX + Math.cos(ad) * rd * R - x) * e;
-            y += (CY + sn * rd * R * (lens ? 0.96 : 0.3) - y) * e;
-          }
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = rf;
+        ctx.drawImage(moon, Math.round((CX - mh) * dpr), Math.round((CY - mh) * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      } else {
+        const ds = calcDots(t, T, CX, CY, R, m, rf);
+        for (let k = 0; k < NB; k++) {
+          ctx.globalAlpha = (k + 0.5) / NB;
+          let B = bucketsW[k];
+          if (B.length) { ctx.fillStyle = INK; ctx.beginPath(); for (let i = 0; i < B.length; i += 2) ctx.rect(B[i], B[i + 1], ds, ds); ctx.fill(); }
+          B = bucketsV[k];
+          if (B.length) { ctx.fillStyle = ACCENT; ctx.beginPath(); for (let i = 0; i < B.length; i += 2) ctx.rect(B[i], B[i + 1], ds, ds); ctx.fill(); }
         }
-        a *= rf; if (a < 0.02) continue;
-        const kb = Math.min(NB - 1, (Math.min(1, a) * NB) | 0);
-        (violet ? bucketsV : bucketsW)[kb].push(x - ds / 2, y - ds / 2);
-      }
-      mark('dots-calc');
-      for (let k = 0; k < NB; k++) {
-        ctx.globalAlpha = (k + 0.5) / NB;
-        let B = bucketsW[k];
-        if (B.length) { ctx.fillStyle = INK; ctx.beginPath(); for (let i = 0; i < B.length; i += 2) ctx.rect(B[i], B[i + 1], ds, ds); ctx.fill(); }
-        B = bucketsV[k];
-        if (B.length) { ctx.fillStyle = ACCENT; ctx.beginPath(); for (let i = 0; i < B.length; i += 2) ctx.rect(B[i], B[i + 1], ds, ds); ctx.fill(); }
       }
 
       // Brillo de borde del lado iluminado
