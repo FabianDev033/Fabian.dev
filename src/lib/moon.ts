@@ -12,7 +12,8 @@ precision highp float;
 uniform sampler2D uTex;
 uniform vec2 uRes, uC, uGlow;
 uniform vec3 uLight;
-uniform vec4 uImp[4], uMis[4];
+uniform vec4 uImp[4], uMis[4], uMisP[4];
+uniform float uImpS[4];
 uniform float uDpr, uR, uRot, uTilt, uPitch, uInk, uGlowR, uGlowA, uBH, uTime, uScroll, uLod, uAlpha;
 out vec4 o;
 const vec3 BG = vec3(.0235, .0235, .0275), INK = vec3(.929, .922, .902), VIO = vec3(.655, .545, .98);
@@ -32,6 +33,12 @@ float h2(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); retur
 float vn(vec2 p){
   vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.-15.)+10.);
   return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y);
+}
+// Cuánto alumbra al punto P de la esfera una luz L suspendida cerca de la superficie (radio 1).
+// Al salir de la normal, la mancha acompaña la curva y se apaga sola del otro lado.
+float lamp(vec3 P, vec3 L, float reach){
+  vec3 v = L - P; float d2 = dot(v, v);
+  return max(0., dot(P, v)/sqrt(max(d2, 1e-6))) / (1. + d2/(reach*reach));
 }
 void main(){
   vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);   // origen arriba a la izquierda
@@ -60,7 +67,9 @@ void main(){
     float ct = cos(uTilt), st = sin(uTilt);
     vec3 S = vec3(N.x*cos(.16) - N.y*sin(.16), N.x*sin(.16) + N.y*cos(.16), N.z);
     S = vec3(S.x, S.y*ct - S.z*st, S.y*st + S.z*ct);
-    float lon = atan(S.x, S.z) + uRot, lat = asin(clamp(S.y, -1., 1.));
+    float lon = atan(S.x, S.z) + uRot, rho = length(S.xz);
+    vec3 B = vec3(rho*sin(lon), S.y, rho*cos(lon));      // el mismo punto, pegado al suelo lunar
+    float lat = asin(clamp(S.y, -1., 1.));
     vec2 uv = vec2(lon/6.2831853 + .5, .5 - lat/3.1415927);
     // derivadas analíticas: evita la costura donde el mapa se une consigo mismo
     float fine = textureLod(uTex, uv, uLod).r, wide = textureLod(uTex, uv, uLod + 4.6).r;
@@ -75,22 +84,37 @@ void main(){
     float inside = clamp(edge, 0., 1.);
     vec3 m = mix(BG, INK, ink);
     // El lado oscuro, revelado en violeta
-    float gl = uGlowA * (1. - bh) * uInk * pow(clamp(1. - length(px - uGlow)/uGlowR, 0., 1.), 1.35);
+    vec2 g2 = (uGlow - uC)/R; float gr = length(g2);
+    vec2 g1 = g2*min(1., .985/max(gr, 1e-4));
+    vec3 G = vec3(g1.x, -g1.y, sqrt(max(0., 1. - dot(g1, g1))));
+    float ga = 2.*asin(clamp(length(N - G)*.5, 0., 1.));   // distancia medida sobre la esfera
+    float gl = uGlowA * (1. - bh) * uInk * pow(clamp(1. - ga*R/uGlowR, 0., 1.), 1.35) * (1. - smoothstep(1., 1.7, gr));
     if (gl > .004) {
       float zl = pow(clamp(z, 0., 1.), .5);
       float t2 = clamp(zl*(.15 + .6*alb) + det, 0., 1.) * (1. - smoothstep(.0, .5, sh));
       m = mix(m, VIO, engrave(px, t2, uPitch) * gl * (1. - ink));
     }
-    // Impactos: cada uno alumbra la superficie un instante, blanco en el centro y violeta alrededor
-    for (int i = 0; i < 4; i++) {
-      float age = uImp[i].z; if (age < 0. || bh > .3) continue;
-      float di = length(px - uImp[i].xy)/uDpr, sz = uImp[i].w;
-      float fade = exp(-age*2.6)*smoothstep(0., .05, age), f = pow(max(0., 1. - di/(sz*(.75 + .5*min(age*3., 1.)))), 1.6)*fade;
-      float t3 = clamp((.35 + .9*alb + det*1.6)*f*1.7, 0., 1.);
-      m = mix(m, mix(VIO, INK, smoothstep(.18, .6, f)), engrave(px, t3, uPitch)*(1. - ink));
-      float wave = 1. - smoothstep(.4, 1.5, abs(di - sz*(1. - exp(-age*3.2))*1.05));
-      m = mix(m, INK, wave*fade*.55);
-      m = mix(m, vec3(1.), (1. - smoothstep(1.5, 5., di))*exp(-age*9.));
+    // Impactos y misiles alumbran la superficie en 3D. El impacto queda clavado al suelo y gira con la luna.
+    if (bh < .3) for (int i = 0; i < 4; i++) {
+      float age = uImp[i].w;
+      if (age >= 0.) {
+        vec3 I = uImp[i].xyz; float sz = uImpS[i];
+        float fade = exp(-age*2.4)*smoothstep(0., .05, age);
+        float f = lamp(B, I*(1. + sz*(.3 + .5*min(age*2., 1.))), sz*.62)*fade;
+        float t3 = clamp((.35 + .9*alb + det*2.)*f*1.9, 0., 1.);
+        m = mix(m, mix(VIO, INK, smoothstep(.2, .6, f)), engrave(px, t3, uPitch)*(1. - ink));
+        // La onda corre por el suelo: vista de costado se aplasta contra el borde
+        float th = 2.*asin(clamp(length(B - I)*.5, 0., 1.)), front = sz*1.25*(1. - exp(-age*2.8));
+        float w = th - front, crest = w > 0. ? 1. - smoothstep(0., .008, w) : exp(w*38.);
+        float t4 = clamp(crest*(.35 + det*1.5 + .4*alb)*fade*1.5, 0., 1.);
+        m = mix(m, INK, engrave(px, t4, uPitch)*(1. - ink)*.9);
+        m = mix(m, vec3(1.), (1. - smoothstep(.003, .011, th))*exp(-age*9.));
+      }
+      if (uMisP[i].w > 0.) {
+        float f = lamp(N, uMisP[i].xyz, .16)*uMisP[i].w;
+        float t5 = clamp((.35 + .9*alb + det*2.)*f*1.5, 0., 1.);
+        m = mix(m, mix(VIO, INK, smoothstep(.25, .75, f)), engrave(px, t5, uPitch)*(1. - ink));
+      }
     }
     col = mix(col, m, inside * uAlpha);
   }
@@ -101,7 +125,7 @@ void main(){
     if (L2 < 1.) continue;
     float h = clamp(dot(px - uMis[i].zw, ab)/L2, 0., 1.);
     float dd = length(px - uMis[i].zw - ab*h);
-    float w = uDpr*mix(.15, 1.15, h);
+    float w = uDpr*mix(.1, 1., h);
     col = mix(col, INK, clamp(w - dd + .5, 0., 1.)*h*h);
     col = mix(col, vec3(1.), 1. - smoothstep(1.2*uDpr, 2.2*uDpr, length(px - hd)));
   }
@@ -158,14 +182,24 @@ void main(){
   o = vec4(col, 1.);
 }`;
 
+export type Vec3 = [number, number, number];
+
+/** Pasa una dirección vista desde la cámara (y hacia arriba, z hacia el que mira) al punto del suelo lunar que hay ahí. */
+export function toGround([x, y, z]: Vec3, rot: number, tilt: number): Vec3 {
+  const c = Math.cos(0.16), s = Math.sin(0.16), ct = Math.cos(tilt), st = Math.sin(tilt);
+  const X = x * c - y * s, y1 = x * s + y * c, Y = y1 * ct - z * st, Z = y1 * st + z * ct;
+  const lon = Math.atan2(X, Z) + rot, rho = Math.hypot(X, Z);
+  return [rho * Math.sin(lon), Y, rho * Math.cos(lon)];
+}
+
 export type MoonFrame = {
   cx: number; cy: number; r: number;            // en px de CSS; r = 0 no dibuja la luna
   rot: number; tilt: number; light: [number, number, number];
   pitch: number; ink: number; alpha?: number;
   glow?: { x: number; y: number; r: number; a: number };
   bh?: number;
-  impacts?: { x: number; y: number; age: number; size: number }[];
-  missiles?: { x: number; y: number; tx: number; ty: number }[];   // punta y cola
+  impacts?: { at: Vec3; age: number; size: number }[];             // punto del suelo (ver toGround) y alcance en radianes
+  missiles?: { x: number; y: number; tx: number; ty: number; pos: Vec3; light: number }[];   // punta y cola en px; posición en radios
   time?: number; scroll?: number;
 };
 
@@ -194,7 +228,7 @@ export function createMoon(cv: HTMLCanvasElement, texUrl: string, onReady?: () =
   const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
   if (!gl) return null;
 
-  const U = ['uTex', 'uRes', 'uC', 'uGlow', 'uLight', 'uDpr', 'uR', 'uRot', 'uTilt', 'uPitch', 'uInk', 'uGlowR', 'uGlowA', 'uBH', 'uTime', 'uScroll', 'uLod', 'uAlpha', 'uImp', 'uMis'] as const;
+  const U = ['uTex', 'uRes', 'uC', 'uGlow', 'uLight', 'uDpr', 'uR', 'uRot', 'uTilt', 'uPitch', 'uInk', 'uGlowR', 'uGlowA', 'uBH', 'uTime', 'uScroll', 'uLod', 'uAlpha', 'uImp', 'uImpS', 'uMis', 'uMisP'] as const;
   let loc = {} as Record<(typeof U)[number], WebGLUniformLocation | null>;
   let tex: WebGLTexture | null = null, img: HTMLImageElement | null = null, texW = 0, ok = false, alive = true;
 
@@ -239,7 +273,7 @@ export function createMoon(cv: HTMLCanvasElement, texUrl: string, onReady?: () =
   cv.addEventListener('webglcontextrestored', back);
 
   let dpr = 1;
-  const buf = new Float32Array(16), buf2 = new Float32Array(16);
+  const buf = new Float32Array(16), buf2 = new Float32Array(16), buf3 = new Float32Array(16), size = new Float32Array(4);
   return {
     ready: () => ok,
     resize(w, h, d) {
@@ -262,10 +296,11 @@ export function createMoon(cv: HTMLCanvasElement, texUrl: string, onReady?: () =
       gl.uniform1f(loc.uScroll, f.scroll ?? 0);
       for (let i = 0; i < 4; i++) {
         const a = f.impacts?.[i], b = f.missiles?.[i];
-        buf.set(a ? [a.x * dpr, a.y * dpr, a.age, a.size] : [0, 0, -1, 1], i * 4);
+        buf.set(a ? [...a.at, a.age] : [0, 0, 0, -1], i * 4); size[i] = a?.size ?? 1;
+        buf3.set(b ? [...b.pos, b.light] : [0, 0, 0, 0], i * 4);
         buf2.set(b ? [b.x * dpr, b.y * dpr, b.tx * dpr, b.ty * dpr] : [0, 0, 0, 0], i * 4);
       }
-      gl.uniform4fv(loc.uImp, buf); gl.uniform4fv(loc.uMis, buf2);
+      gl.uniform4fv(loc.uImp, buf); gl.uniform4fv(loc.uMis, buf2); gl.uniform4fv(loc.uMisP, buf3); gl.uniform1fv(loc.uImpS, size);
       // Nivel de detalle: que un texel mida más o menos un tercio del ancho entre trazos
       gl.uniform1f(loc.uLod, Math.max(0, Math.log2((texW / (Math.PI * 2 * Math.max(1, f.r * dpr))) * f.pitch * dpr * 0.3)));
       gl.drawArrays(gl.TRIANGLES, 0, 3);

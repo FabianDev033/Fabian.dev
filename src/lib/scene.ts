@@ -1,6 +1,6 @@
 // Escena de fondo: la luna gigante del hero, las estrellas detrás de las secciones
 // y el horizonte lunar del final. Un único canvas fijo; el dibujo está en moon.ts.
-import { createMoon } from './moon';
+import { createMoon, toGround, type Vec3 } from './moon';
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
@@ -24,14 +24,23 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   const mouse = { x: 0, y: 0, a: 0, on: false };
   const glow = { x: 0, y: 0, set: false };
   let bh0 = -1, taps: number[] = [];
-  // Misiles: caen cada tanto sobre el lado oscuro y lo iluminan. Un toque en la luna tira uno ahí.
-  type Shot = { sx: number; sy: number; ex: number; ey: number; t0: number; dur: number; size: number; last?: boolean };
-  let shots: Shot[] = [], hits: { x: number; y: number; t0: number; size: number }[] = [], nextShot = 0;
-  const fire = (ex: number, ey: number, t0: number, dur: number, size: number, last = false) => {
-    if (shots.length >= 4) return;
-    const a = (52 + Math.random() * 26) * Math.PI / 180, len = 420 + Math.random() * 160;
-    shots.push({ sx: ex - Math.cos(a) * len, sy: ey - Math.sin(a) * len, ex, ey, t0, dur, size, last });
+  // Misiles: bajan siguiendo la curva de la luna, algunos asomando desde atrás, y alumbran donde caen.
+  // Todo se mide en radios de la luna, así acompaña el scroll y el giro. Un toque tira uno ahí.
+  type Missile = { n: Vec3; t: Vec3; arc: number; alt: number; t0: number; dur: number; size: number; last: boolean };
+  let shots: Missile[] = [], hits: { at: Vec3; t0: number; size: number }[] = [], nextShot = 0;
+  const fire = (u: number, v: number, t0: number, dur: number, size: number, last = false) => {
+    if (shots.length >= 4) { if (last) shots.shift(); else return; }   // el quinto toque siempre entra: abre el agujero negro
+    const n: Vec3 = [u, -v, Math.sqrt(Math.max(0, 1 - u * u - v * v))];
+    // Dirección de llegada: desde arriba, un poco de costado, tangente a la esfera
+    const a = Math.PI / 2 + (Math.random() - 0.5) * 1.5, dx = Math.cos(a), dy = Math.sin(a), k = dx * n[0] + dy * n[1];
+    const t: Vec3 = [dx - k * n[0], dy - k * n[1], -k * n[2]], l = Math.hypot(...t) || 1;
+    shots.push({ n, t: [t[0] / l, t[1] / l, t[2] / l], arc: 0.8 + Math.random() * 0.4, alt: 0.2 + Math.random() * 0.14, t0, dur, size, last });
   };
+  const along = (s: Missile, e: number): Vec3 => {
+    const th = (1 - e) * s.arc, h = 1 + s.alt * Math.pow(1 - e, 1.4), c = Math.cos(th) * h, k = Math.sin(th) * h;
+    return [s.n[0] * c + s.t[0] * k, s.n[1] * c + s.t[1] * k, s.n[2] * c + s.t[2] * k];
+  };
+  const hidden = (p: Vec3) => p[2] < 0 && Math.hypot(p[0], p[1]) < 1;
   let drag: { id: number; x0: number; y0: number; x: number; t: number; moved: boolean } | null = null;
 
   const over = (e: MouseEvent) => geo.r > 0 && Math.hypot(e.clientX - geo.x, e.clientY - geo.y) < geo.r
@@ -64,7 +73,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     taps = taps.filter((t) => now - t < 2600); taps.push(now);
     const fifth = taps.length >= 5;
     if (fifth) taps = [];
-    if (still) { if (fifth) bh0 = now; } else fire(e.clientX, e.clientY, now, 340, fifth ? 260 : 150, fifth);
+    if (still) { if (fifth) bh0 = now; } else fire((e.clientX - geo.x) / geo.r, (e.clientY - geo.y) / geo.r, now, 520, fifth ? 0.5 : 0.3, fifth);
     kick();
   };
   const onOut = (e: PointerEvent) => { if (!e.relatedTarget) mouse.on = false; };
@@ -135,26 +144,31 @@ export function startScene(cv: HTMLCanvasElement): () => void {
         nextShot = now + 4500 + Math.random() * 4500;
         const n = Math.random() < 0.3 ? 3 : Math.random() < 0.4 ? 2 : 1;
         for (let i = 0; i < n; i++) {
-          let ex = 0, ey = 0;
+          let u = 0, v = 0;
           for (let k = 0; k < 12; k++) {           // un punto de la luna que esté a la vista, mejor si está oscuro
-            const u = inHero ? -0.85 + Math.random() * 0.8 : -0.6 + Math.random() * 1.2, v = inHero ? -0.45 + Math.random() * 1.1 : -0.95 + Math.random() * 0.35;
-            ex = cx + u * r; ey = cy + v * r;
+            u = inHero ? -0.85 + Math.random() * 0.8 : -0.6 + Math.random() * 1.2; v = inHero ? -0.45 + Math.random() * 1.1 : -0.95 + Math.random() * 0.35;
+            const ex = cx + u * r, ey = cy + v * r;
             if (u * u + v * v < 0.8 && ex > 20 && ex < W - 20 && ey > 60 && ey < H - 40) break;
           }
-          fire(ex, ey, now + i * 210, 620 + Math.random() * 200, (mobile ? 90 : 130) + Math.random() * (mobile ? 50 : 90));
+          fire(u, v, now + i * 260, 1100 + Math.random() * 400, (0.2 + Math.random() * 0.14) * (inHero ? 1 : 0.6));
         }
       }
       shots = shots.filter((s) => {
         if (now < s.t0 + s.dur) return true;
-        hits.push({ x: s.ex, y: s.ey, t0: now, size: s.size });
+        hits.push({ at: toGround(s.n, rot, tilt), t0: now, size: s.size });
         if (s.last) bh0 = now + 260;
         return false;
       });
       hits = hits.filter((h) => now - h.t0 < 2000).slice(-4);
     }
-    const missiles = shots.filter((s) => now >= s.t0).map((s) => {
-      const u = (now - s.t0) / s.dur, e = u * (0.45 + 0.55 * u), q = Math.max(0, e - 0.2);
-      return { x: s.sx + (s.ex - s.sx) * e, y: s.sy + (s.ey - s.sy) * e, tx: s.sx + (s.ex - s.sx) * q, ty: s.sy + (s.ey - s.sy) * q };
+    const missiles = shots.flatMap((s) => {
+      const u = (now - s.t0) / s.dur;
+      if (u < 0) return [];
+      const e = u * (0.55 + 0.45 * u), pos = along(s, e);
+      let q = Math.max(0, e - 0.17), tail = along(s, q);
+      if (hidden(pos)) return [];
+      while (hidden(tail) && q < e) { q = Math.min(e, q + 0.02); tail = along(s, q); }   // la cola asoma recién al pasar el borde
+      return [{ x: cx + pos[0] * r, y: cy - pos[1] * r, tx: cx + tail[0] * r, ty: cy - tail[1] * r, pos, light: clamp(u * 5) }];
     });
 
     geo.x = cx; geo.y = cy; geo.r = r;
@@ -163,7 +177,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       cx, cy, r, rot, tilt, light, pitch: mobile ? 3.9 : 4.3,
       ink: still ? 1 : ease(clamp((now - started) / 1500)),
       glow: { x: glow.x, y: glow.y, r: r * (mobile ? 0.62 : 0.56), a: inHero ? 0.95 : 0.6 },
-      missiles, impacts: hits.map((h) => ({ x: h.x, y: h.y, age: (now - h.t0) / 1000, size: h.size })),
+      missiles, impacts: hits.map((h) => ({ at: h.at, age: (now - h.t0) / 1000, size: h.size })),
       bh, time: still ? 0 : T, scroll: so,
     });
   };

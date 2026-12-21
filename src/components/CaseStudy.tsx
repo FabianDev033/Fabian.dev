@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { Copy } from '../content';
+import { EMAIL, LINKS, type Copy } from '../content';
 import { startMiniMoon } from '../lib/miniMoon';
 import { Devices } from './Devices';
-import { Ground } from './Ground';
+import { Horizon } from './Horizon';
 import { Lightbox, type Slide } from './Lightbox';
 
 // Página de un proyecto ("bitácora en grilla"). Se abre encima del sitio con la transición
@@ -40,6 +40,8 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
       const a = r.animate([{ opacity: 0 }, { opacity: 1 }], { ...o, duration: 200 });
       return a.finished.then(() => [a], () => [a]);
     }
+    // Se mide antes de animar: si no, el título aterriza corrido y pega un salto al final
+    const z = ti.getBoundingClientRect();
     const W = window.innerWidth, list: Animation[] = [];
     list.push(r.animate([{ opacity: 0 }, { opacity: 1 }], { ...o, duration: 400, delay: rev ? 0 : 140 }));
     list.push(b.animate(
@@ -57,7 +59,7 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
     const from = origin();
     let fly: HTMLElement | null = null;
     if (from) {
-      const a = from.getBoundingClientRect(), z = ti.getBoundingClientRect(), cs = getComputedStyle(ti);
+      const a = from.getBoundingClientRect(), cs = getComputedStyle(ti);
       fly = ti.cloneNode(true) as HTMLElement;
       fly.removeAttribute('id');
       fly.setAttribute('aria-hidden', 'true');
@@ -185,7 +187,7 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
   const Links = () => (
     <div className="case-meta">
       {m.live && <a className="btn-solid" href={m.live} target="_blank" rel="noopener">{t.work.liveLabel}</a>}
-      {m.code && <span className="links"><a href={m.code} target="_blank" rel="noopener">{t.work.codeLabel}</a></span>}
+      {m.code && <span className="links mono"><a href={m.code} target="_blank" rel="noopener">{t.work.codeLabel}</a></span>}
     </div>
   );
 
@@ -198,61 +200,65 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
       </div>
 
       <div className="cs-body" ref={body}>
-        <header className="cs-top">
-          <div className="cs-in cs-head">
-            <h1 id="cs-title" className="cs-title" ref={title} tabIndex={-1}>{m.name}</h1>
-            <div>
-              <p className="cs-lead">{c.lead}</p>
-              <Links />
-            </div>
-          </div>
-          <div className="cs-stage">
-            <Ground live top={0.07} />
-            <Show i={0} eager />
-          </div>
-        </header>
-
         <div className="cs-in">
-          <dl className="cs-facts">
-            <div className="wide"><dt>{c.goalTitle}</dt><dd>{c.goal}</dd></div>
-            <div><dt>{c.roleTitle}</dt><dd>{c.role}</dd></div>
-            <div><dt>{c.stackTitle}</dt><dd>{c.stack.join(', ')}</dd></div>
-          </dl>
+          <header className="cs-head">
+            <p className="mono accent">{c.kick}</p>
+            <h1 id="cs-title" className="cs-title" ref={title} tabIndex={-1}>{m.name}</h1>
+            <p className="cs-lead">{c.lead}</p>
+            <Links />
+          </header>
 
-          <h2 className="sr">{c.logTitle}</h2>
+          <div className="cs-over">
+            <div className="plate cs-main"><Show i={0} eager /></div>
+            <dl className="cs-facts">
+              <div className="plate"><dt className="mono">{c.goalTitle}</dt><dd>{c.goal}</dd></div>
+              <div className="plate"><dt className="mono">{c.roleTitle}</dt><dd>{c.role}</dd></div>
+              <div className="plate"><dt className="mono">{c.stateTitle}</dt><dd>{c.state}</dd></div>
+              <div className="plate"><dt className="mono">{c.stackTitle}</dt><dd>{c.stack.join(', ')}</dd></div>
+            </dl>
+          </div>
+
+          <h2 className="cs-h">{c.logTitle}</h2>
           <ol className="plates">
             {c.steps.map((s, i) => (
               <li key={i} className={`plate p${i + 1}`}>
                 <div className="plate-text">
-                  <p className="tag">{s.tag}</p>
+                  <p className="mono tag">{s.tag}</p>
                   <h3>{s.title}</h3>
                   <p>{s.text}</p>
                 </div>
                 {s.stat && <p className="stat"><b>{s.stat[0]}</b><span>{s.stat[1]}</span></p>}
-                {s.fig === 'ts' && <span className="fig-ts" aria-hidden="true">TS</span>}
-                {s.fig === 'hex' && <span className="fig-hex" aria-hidden="true" />}
                 {s.shots && <div className="plate-shots">{s.shots.map((k) => <Show key={k} i={k} />)}</div>}
                 {s.code && <pre className="cs-code"><code>{s.code}</code></pre>}
               </li>
             ))}
           </ol>
 
-          <figure className="quote" aria-label={c.quoteTitle}>
+          <h2 className="cs-h">{c.quoteTitle}</h2>
+          <figure className="quote">
             <blockquote>{c.quote.map((q) => <p key={q}>“{q}”</p>)}</blockquote>
             <figcaption>
               <b>{c.quoteBy}</b><br />{c.quoteRole}{c.quoteNote && `. ${c.quoteNote}`}
             </figcaption>
           </figure>
 
-          <section className="learn">
-            <div>
-              <h2>{c.learnedTitle}</h2>
-              <p>{c.learned}</p>
-              <Links />
-            </div>
+          <h2 className="cs-h">{c.learnedTitle}</h2>
+          <div className="learn">
+            <p>{c.learned}</p>
             <ul>{c.learnedList.map((x) => <li key={x}>{x}</li>)}</ul>
-          </section>
+          </div>
+
+          <h2 className="cs-h">{t.contact.label}</h2>
+          <div className="cs-end">
+            <a className="mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            <div className="links mono">
+              <a href={LINKS.cv} download="Fabian-Barzola-CV.pdf">{t.contact.cv}</a>
+              <a href={LINKS.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+              <a href={LINKS.github} target="_blank" rel="noopener">GitHub</a>
+            </div>
+          </div>
         </div>
+        <Horizon />
       </div>
 
       {shot !== null && <Lightbox slides={slides} index={shot} onIndex={setShot} onClose={() => setShot(null)} labels={t.work.viewer} />}

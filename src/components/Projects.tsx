@@ -4,7 +4,6 @@ import { Clip } from './Clip';
 import { Section } from './Section';
 import { Devices } from './Devices';
 import { Engraved } from './Engraved';
-import { Ground } from './Ground';
 import { Lightbox, type Slide } from './Lightbox';
 
 function Collapse({ id, open, children }: { id: string; open: boolean; children: ReactNode }) {
@@ -67,7 +66,7 @@ function Links({ live, liveLabel, code, codeLabel }: { live?: string; liveLabel:
 }
 
 export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: string | null; toggle: (id: string) => void; onOpenCase: () => void }) {
-  const w = t.work, m = w.main;
+  const w = t.work, m = w.main, c = t.caseStudy, result = c.steps.find((s) => s.stat?.[0].startsWith('~'))?.stat;
   return (
     <Section id="work" label={w.label}>
       <article className="case">
@@ -75,13 +74,12 @@ export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: strin
           className="stage" href="/proyectos/entre-hojas" tabIndex={-1} aria-hidden="true"
           onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onOpenCase(); }}
         >
-          <Ground top={0.07} />
           <Devices shot={m.shots[0]} />
         </a>
         <div className="case-text">
-          <h3 className="case-title">{m.name}</h3>
           <div>
-            <p className="case-desc">{m.desc} <span className="muted">{m.stack}.</span></p>
+            <h3 className="case-title">{m.name}</h3>
+            <p className="case-desc">{m.desc}</p>
             <div className="case-meta">
               <a
                 className="btn-solid case-open-btn" href="/proyectos/entre-hojas"
@@ -92,6 +90,11 @@ export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: strin
               <Links live={m.live} liveLabel={w.liveLabel} code={m.code} codeLabel={w.codeLabel} />
             </div>
           </div>
+          <dl className="case-facts">
+            <div><dt className="mono">{c.roleTitle}</dt><dd>{c.role}</dd></div>
+            <div><dt className="mono">{c.stateTitle}</dt><dd>{c.state}{result && `, ${result.join(' ')}`}</dd></div>
+            <div><dt className="mono">{c.stackTitle}</dt><dd>{m.stack}</dd></div>
+          </dl>
         </div>
       </article>
 

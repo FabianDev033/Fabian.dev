@@ -5,10 +5,12 @@ import { Engraved } from './Engraved';
 export function Devices({ shot, eager = false }: { shot: Shot; eager?: boolean }) {
   const [desk, phone] = shot.full ?? [];
   const load = eager ? 'eager' : 'lazy';
+  // La de la entrada se muestra directo: ya viene animada con la página
+  const Img = eager ? 'img' : Engraved;
   return (
     <span className="devices">
-      <Engraved className="dv-desk" src={desk} alt="" loading={load} decoding="async" width={1906} height={982} />
-      {phone && <Engraved className="dv-phone" src={phone} alt="" loading={load} decoding="async" width={401} height={810} />}
+      <Img className="dv-desk" src={desk} alt="" loading={load} decoding="async" width={1906} height={982} />
+      {phone && <Img className="dv-phone" src={phone} alt="" loading={load} decoding="async" width={401} height={810} />}
     </span>
   );
 }
