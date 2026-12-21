@@ -16,7 +16,7 @@ export const LINKS = {
 /** src: miniatura compuesta. full: capturas originales que se abren en el visor. */
 type Tone = 'accent' | 'soft' | 'muted';
 
-export type CaseStep = { tag: string; title: string; text: string; shots?: number[]; rings?: string[]; stat?: [string, string]; wide?: boolean };
+export type CaseStep = { tag: string; title: string; text: string; shots?: number[]; stat?: [string, string]; wide?: boolean; code?: string };
 export type Shot = { label: string; src?: string; full?: string[] };
 export type Project = {
   id: string;
@@ -52,6 +52,19 @@ const projectLinks = {
   hotel: { code: GH + 'HotelManager' },
 };
 
+const CHECKOUT_CODE = `// orders/application/place-order.ts (recortado)
+const { result, event } = await this.unitOfWork.run(
+  async ({ plants, customers, orders }) => {
+    const forSale = await plants.lockForSale(ids);
+    const priced = priceOrder(input.items, forSale, …);
+    const customerId = await customers.create({ … });
+    const orderId = await orders.create({ customerId, … });
+    await plants.decreaseStock(stockDemand(priced));
+    return { result: { orderId, trackingCode }, event: orderPlaced(orderId) };
+  },
+);
+this.notifier.publish(event); // recién después del commit`;
+
 export const content = {
   es: {
     nav: { work: 'PROYECTOS', now: 'AHORA', contact: 'CONTACTO', switchTo: 'EN', switchLabel: 'Switch to English' },
@@ -63,10 +76,6 @@ export const content = {
     about: {
       label: '01 — PERFIL',
       lead: 'Soy Fabian, desarrollador full stack. Trabajo de punta a punta: interfaz, API, base de datos y deploy.',
-      philosophy: [
-        { title: 'FRONTEND', text: 'Interfaces que se entienden solas, cuidadas en el detalle y rápidas en cualquier pantalla.' },
-        { title: 'BACKEND', text: 'Código ordenado y testeado: simple hoy, listo para crecer mañana.' },
-      ],
       status: 'Disponible para trabajar · full-time o freelance',
       areasTitle: 'ÁREAS',
       areas: [
@@ -89,7 +98,7 @@ export const content = {
       mainTag: 'CASO PRINCIPAL · CLIENTE FREELANCE',
       main: {
         name: 'Entre Hojas',
-        desc: 'Tienda online y sistema de gestión para un vivero de plantas de interior: compra, pedidos, stock, cancelaciones y notificaciones, de punta a punta.',
+        desc: 'Tienda online y sistema de gestión para un vivero de plantas de interior: compra, pedidos, stock, cancelaciones y notificaciones.',
         stack: 'REACT · TYPESCRIPT · PWA · NODE · EXPRESS · MYSQL',
         challengeTitle: 'EL DESAFÍO',
         challenge: 'Vender online y ordenar la operación diaria del vivero en un solo lugar, pensando tanto en quien compra como en quien administra el negocio.',
@@ -153,10 +162,9 @@ export const content = {
     },
     contact: {
       label: '04 — CONTACTO',
-      status: 'DISPONIBLE · FULL-TIME Y FREELANCE · REMOTO',
       copy: 'COPIAR',
       copied: 'COPIADO ✓',
-      reply: 'Respondo en menos de 48 h. Argentina · UTC−3.',
+      reply: 'Respondo en menos de 48 h. Argentina · UTC−3 · remoto.',
       cv: 'CV (PDF) ↓',
       formTitle: 'O DEJAME UN MENSAJE',
       name: 'Nombre',
@@ -175,20 +183,19 @@ export const content = {
       goalTitle: 'OBJETIVO',
       goal: 'Vender online y gestionar los pedidos sin planillas.',
       roleTitle: 'ROL',
-      role: 'Full stack, de punta a punta.',
+      role: 'Full stack: diseño, front, API y deploy.',
       stateTitle: 'ESTADO',
       state: 'En producción',
       stackTitle: 'STACK',
       stack: ['React', 'TypeScript', 'PWA', 'Node', 'Express', 'MySQL', 'Web push', 'Hexagonal'],
       logTitle: 'REGISTRO',
       steps: [
-        { tag: 'Problema', title: 'Vender sin depender de planillas', text: 'El vivero necesitaba una tienda propia y una forma simple de seguir cada pedido.' },
-        { tag: 'Decisión', title: 'TypeScript de punta a punta', text: 'React en el front y Express en la API, con los mismos tipos de los dos lados.' },
-        { tag: 'Entrega', title: 'La tienda', text: 'Catálogo por categorías, ofertas y carrito, pensado primero para el celular.', shots: [0] },
+        { tag: 'Problema', title: 'Una tienda propia', text: 'El vivero necesitaba vender online y seguir cada pedido, desde que entra hasta que se entrega.' },
+        { tag: 'Decisión', title: 'TypeScript en todo el proyecto', text: 'React en el front y Express en la API: un solo lenguaje para los dos lados.' },
         { tag: 'Decisión', title: 'Panel admin como PWA', text: 'Se instala en el celular y avisa con una notificación push cada vez que entra un pedido.', shots: [1, 2] },
-        { tag: 'Refactor', title: 'De MVC a hexagonal', text: 'Capas separadas, con unit of work para las transacciones. Dos semanas entre planificación y ejecución, con la tienda funcionando.', rings: ['HTTP', 'Infraestructura', 'Aplicación', 'Dominio'] },
-        { tag: 'Calidad', title: 'Casos de uso con tests', text: 'Se prueban sin tocar la base de datos.', stat: ['+25', 'suites de tests'] },
-        { tag: 'Resultado', title: 'Pedidos sin planillas', text: 'El dueño usa el panel todos los días para gestionar los pedidos del vivero.', stat: ['~30', 'pedidos por semana'], wide: true },
+        { tag: 'Refactor', title: 'De MVC a hexagonal', text: 'Me llevó dos semanas, con la tienda funcionando. El checkout quedó en una sola transacción: si una planta se queda sin stock a mitad de la compra, no se crea ni el cliente ni la orden, y el aviso push sale recién después del commit.', code: CHECKOUT_CODE },
+        { tag: 'Calidad', title: 'Casos de uso con tests', text: 'Más de 25 suites. Los casos de uso se prueban sin tocar la base de datos, y los tests de integración corren contra MySQL en GitHub Actions.' },
+        { tag: 'Resultado', title: 'En uso todos los días', text: 'El dueño gestiona desde el panel los pedidos del vivero.', stat: ['~30', 'pedidos por semana'] },
       ] as CaseStep[],
       quoteTitle: 'EL CLIENTE',
       quote: [
@@ -225,10 +232,6 @@ export const content = {
     about: {
       label: '01 — PROFILE',
       lead: "I'm Fabian, a full stack developer. I work end to end: interface, API, database and deploy.",
-      philosophy: [
-        { title: 'FRONTEND', text: 'Interfaces that explain themselves, careful in the details and fast on any screen.' },
-        { title: 'BACKEND', text: 'Clean, tested code: simple today, ready to grow tomorrow.' },
-      ],
       status: 'Available for work · full-time or freelance',
       areasTitle: 'AREAS',
       areas: [
@@ -251,7 +254,7 @@ export const content = {
       mainTag: 'FEATURED CASE · FREELANCE CLIENT',
       main: {
         name: 'Entre Hojas',
-        desc: 'Online store and management system for an indoor plant nursery: checkout, orders, stock, cancellations and notifications, end to end.',
+        desc: 'Online store and management system for an indoor plant nursery: checkout, orders, stock, cancellations and notifications.',
         stack: 'REACT · TYPESCRIPT · PWA · NODE · EXPRESS · MYSQL',
         challengeTitle: 'THE CHALLENGE',
         challenge: "Selling online and organising the nursery's daily operations in one place, designed for both the people who buy and the people who run the business.",
@@ -315,10 +318,9 @@ export const content = {
     },
     contact: {
       label: '04 — CONTACT',
-      status: 'AVAILABLE · FULL-TIME & FREELANCE · REMOTE',
       copy: 'COPY',
       copied: 'COPIED ✓',
-      reply: 'I reply within 48 h. Argentina · UTC−3.',
+      reply: 'I reply within 48 h. Argentina · UTC−3 · remote.',
       cv: 'CV (PDF) ↓',
       formTitle: 'OR LEAVE ME A MESSAGE',
       name: 'Name',
@@ -337,20 +339,19 @@ export const content = {
       goalTitle: 'GOAL',
       goal: 'Sell online and manage orders without spreadsheets.',
       roleTitle: 'ROLE',
-      role: 'Full stack, end to end.',
+      role: 'Full stack: design, front end, API and deploy.',
       stateTitle: 'STATUS',
       state: 'In production',
       stackTitle: 'STACK',
       stack: ['React', 'TypeScript', 'PWA', 'Node', 'Express', 'MySQL', 'Web push', 'Hexagonal'],
       logTitle: 'LOG',
       steps: [
-        { tag: 'Problem', title: 'Selling without spreadsheets', text: 'The nursery needed its own store and a simple way to track every order.' },
-        { tag: 'Decision', title: 'TypeScript end to end', text: 'React on the front and Express on the API, sharing the same types on both sides.' },
-        { tag: 'Delivery', title: 'The store', text: 'Catalog by category, deals and cart, designed mobile first.', shots: [0] },
+        { tag: 'Problem', title: 'A store of its own', text: 'The nursery needed to sell online and track every order, from the moment it comes in until it is delivered.' },
+        { tag: 'Decision', title: 'TypeScript across the project', text: 'React on the front and Express on the API: one language for both sides.' },
         { tag: 'Decision', title: 'Admin panel as a PWA', text: 'Installs on the phone and sends a push notification every time an order comes in.', shots: [1, 2] },
-        { tag: 'Refactor', title: 'From MVC to hexagonal', text: 'Separate layers, with a unit of work for transactions. Two weeks of planning and execution, with the store live.', rings: ['HTTP', 'Infrastructure', 'Application', 'Domain'] },
-        { tag: 'Quality', title: 'Use cases under test', text: 'Tested without touching the database.', stat: ['25+', 'test suites'] },
-        { tag: 'Result', title: 'Orders without spreadsheets', text: "The owner uses the panel every day to manage the nursery's orders.", stat: ['~30', 'orders a week'], wide: true },
+        { tag: 'Refactor', title: 'From MVC to hexagonal', text: 'It took two weeks, with the store live. Checkout became a single transaction: if a plant runs out of stock mid-purchase, neither the customer nor the order is created, and the push notification only goes out after the commit.', code: CHECKOUT_CODE },
+        { tag: 'Quality', title: 'Use cases under test', text: '25+ test suites. Use cases are tested without touching the database, and integration tests run against MySQL on GitHub Actions.' },
+        { tag: 'Result', title: 'In use every day', text: "The owner manages the nursery's orders from the panel.", stat: ['~30', 'orders a week'] },
       ] as CaseStep[],
       quoteTitle: 'THE CLIENT',
       quote: [
