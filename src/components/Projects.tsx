@@ -67,13 +67,15 @@ export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: strin
   return (
     <Section id="work" label={w.label}>
       <article className="case">
-        <p className="mono accent">{w.mainTag}</p>
-        <h3 className="case-title">{m.name}</h3>
-        <p className="case-desc">{m.desc}</p>
+        <Shots shots={m.shots.slice(0, 1)} labels={w.viewer} />
+        <div className="case-head">
+          <h3 className="case-title">{m.name}</h3>
+          <p className="accent">{w.mainTag}</p>
+        </div>
+        <p className="case-desc">{m.desc} <span className="muted">{m.stack}.</span></p>
         <div className="case-meta mono">
-          <span className="muted">{m.stack}</span>
           <a
-            className="btn-outline case-open-btn"
+            className="btn-solid case-open-btn"
             href="/proyectos/entre-hojas"
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -81,10 +83,8 @@ export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: strin
               onOpenCase();
             }}
           >
-            {w.seeCase} →
+            {w.seeCase}
           </a>
-        </div>
-        <div className="case-links">
           <Links live={m.live} liveLabel={w.liveLabel} code={m.code} codeLabel={w.codeLabel} />
         </div>
       </article>

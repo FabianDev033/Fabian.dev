@@ -187,7 +187,7 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
       <div className="cs-bar">
         <button type="button" className="btn-outline" onClick={() => !busy.current && onClose()}>{c.back}</button>
         <span className="mono muted cs-crumb">{c.crumb}</span>
-        <span className="cs-slot"><canvas ref={moon} width={132} height={132} aria-hidden="true" /></span>
+        <span className="cs-slot"><canvas ref={moon} aria-hidden="true" /></span>
       </div>
 
       <div className="cs-in" ref={body}>
@@ -217,7 +217,7 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
             const wide = !!s.shots || !!s.wide || !!s.code;
             const head = (
               <>
-                <p className="st"><span className="mono muted">{String(i + 1).padStart(2, '0')}</span><span className="tag mono">{s.tag}</span></p>
+                <p className="st"><span className="mono muted">{i + 1}</span><span className="tag mono">{s.tag}</span></p>
                 <b>{s.title}</b><p>{s.text}</p>
               </>
             );

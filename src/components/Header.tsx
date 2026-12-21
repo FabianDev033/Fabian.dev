@@ -2,10 +2,10 @@ import type { Copy } from '../content';
 
 export function Header({ t, onToggleLang }: { t: Copy; onToggleLang: () => void }) {
   return (
-    <header className="header mono">
+    <header className="header">
       <a href="#top" className="brand">
         <img src="/logo.svg" alt="" width={22} height={22} />
-        FABIAN BARZOLA
+        Fabian Barzola
       </a>
       <nav aria-label="Principal">
         <a href="#work">{t.nav.work}</a>

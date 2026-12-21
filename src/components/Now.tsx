@@ -19,12 +19,12 @@ export function Now({ t }: { t: Copy }) {
           </p>
         ))}
       </div>
-      <a className="commit mono" href={commit?.url ?? `https://github.com/${GITHUB_USER}`} target="_blank" rel="noopener" aria-live="polite">
+      <a className="commit" href={commit?.url ?? `https://github.com/${GITHUB_USER}`} target="_blank" rel="noopener" aria-live="polite">
         <span className="commit-head muted">
           <span><span className="accent dot" aria-hidden="true">●</span>&nbsp; {n.commitTitle}</span>
           <span>{ago}</span>
         </span>
-        <span className="commit-msg"><span className="muted">{repo} /</span> {msg}</span>
+        <span className="commit-msg code"><span className="muted">{repo} /</span> {msg}</span>
       </a>
     </Section>
   );
