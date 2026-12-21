@@ -34,7 +34,8 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     // Dirección de llegada: desde arriba, un poco de costado, tangente a la esfera
     const a = Math.PI / 2 + (Math.random() - 0.5) * 1.5, dx = Math.cos(a), dy = Math.sin(a), k = dx * n[0] + dy * n[1];
     const t: Vec3 = [dx - k * n[0], dy - k * n[1], -k * n[2]], l = Math.hypot(...t) || 1;
-    shots.push({ n, t: [t[0] / l, t[1] / l, t[2] / l], arc: 0.8 + Math.random() * 0.4, alt: 0.2 + Math.random() * 0.14, t0, dur, size, last });
+    shots.push({ n, t: [t[0] / l, t[1] / l, t[2] / l], arc: 0.8 + Math.random() * 0.4, alt: (0.2 + Math.random() * 0.14) * Math.min(1, 520 / geo.r),   // en el horizonte vuelan bajo, lejos del texto
+      t0, dur, size, last });
   };
   const along = (s: Missile, e: number): Vec3 => {
     const th = (1 - e) * s.arc, h = 1 + s.alt * Math.pow(1 - e, 1.4), c = Math.cos(th) * h, k = Math.sin(th) * h;

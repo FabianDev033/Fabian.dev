@@ -202,37 +202,41 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
       <div className="cs-body" ref={body}>
         <div className="cs-in">
           <header className="cs-head">
-            <p className="mono accent">{c.kick}</p>
-            <h1 id="cs-title" className="cs-title" ref={title} tabIndex={-1}>{m.name}</h1>
-            <p className="cs-lead">{c.lead}</p>
-            <Links />
+            <div>
+              <p className="mono accent">{c.kick}</p>
+              <h1 id="cs-title" className="cs-title" ref={title} tabIndex={-1}>{m.name}</h1>
+              <p className="cs-lead">{c.lead}</p>
+              <Links />
+            </div>
+            <dl className="case-facts">
+              <div><dt className="mono">{c.goalTitle}</dt><dd>{c.goal}</dd></div>
+              <div><dt className="mono">{c.roleTitle}</dt><dd>{c.role}</dd></div>
+              <div><dt className="mono">{c.stateTitle}</dt><dd>{c.state}</dd></div>
+              <div><dt className="mono">{c.stackTitle}</dt><dd>{c.stack.join(', ')}</dd></div>
+            </dl>
           </header>
 
-          <div className="cs-over">
-            <div className="plate cs-main"><Show i={0} eager /></div>
-            <dl className="cs-facts">
-              <div className="plate"><dt className="mono">{c.goalTitle}</dt><dd>{c.goal}</dd></div>
-              <div className="plate"><dt className="mono">{c.roleTitle}</dt><dd>{c.role}</dd></div>
-              <div className="plate"><dt className="mono">{c.stateTitle}</dt><dd>{c.state}</dd></div>
-              <div className="plate"><dt className="mono">{c.stackTitle}</dt><dd>{c.stack.join(', ')}</dd></div>
-            </dl>
-          </div>
-
-          <h2 className="cs-h">{c.logTitle}</h2>
+          <h2 className="sr">{c.logTitle}</h2>
           <ol className="plates">
             {c.steps.map((s, i) => (
-              <li key={i} className={`plate p${i + 1}`}>
+              <li key={i} className={`panel plate ${s.shots ? 'main' : s.code ? 'wide' : ''}`}>
                 <div className="plate-text">
-                  <p className="mono tag">{s.tag}</p>
+                  <p className="mono muted">{s.tag}</p>
                   <h3>{s.title}</h3>
                   <p>{s.text}</p>
                 </div>
-                {s.stat && <p className="stat"><b>{s.stat[0]}</b><span>{s.stat[1]}</span></p>}
-                {s.shots && <div className="plate-shots">{s.shots.map((k) => <Show key={k} i={k} />)}</div>}
+                {s.stat && <p className="stat"><b>{s.stat[0]}</b> {s.stat[1]}</p>}
+                {s.shots?.map((k) => <Show key={k} i={k} eager={!k} />)}
                 {s.code && <pre className="cs-code"><code>{s.code}</code></pre>}
               </li>
             ))}
           </ol>
+
+          <h2 className="cs-h">{c.learnedTitle}</h2>
+          <div className="learn">
+            <p>{c.learned}</p>
+            <ul>{c.learnedList.map((x) => <li key={x}>{x}</li>)}</ul>
+          </div>
 
           <h2 className="cs-h">{c.quoteTitle}</h2>
           <figure className="quote">
@@ -241,12 +245,6 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
               <b>{c.quoteBy}</b><br />{c.quoteRole}{c.quoteNote && `. ${c.quoteNote}`}
             </figcaption>
           </figure>
-
-          <h2 className="cs-h">{c.learnedTitle}</h2>
-          <div className="learn">
-            <p>{c.learned}</p>
-            <ul>{c.learnedList.map((x) => <li key={x}>{x}</li>)}</ul>
-          </div>
 
           <h2 className="cs-h">{t.contact.label}</h2>
           <div className="cs-end">

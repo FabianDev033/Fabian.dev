@@ -74,7 +74,11 @@ export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: strin
           className="stage" href="/proyectos/entre-hojas" tabIndex={-1} aria-hidden="true"
           onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onOpenCase(); }}
         >
-          <Devices shot={m.shots[0]} />
+          <span className="panel"><Devices shot={m.shots[0]} /><span className="mono muted">{w.panels[0]}</span></span>
+          <span className="panel">
+            <Engraved className="phone" src={m.shots[1].full?.[1]} alt="" loading="lazy" decoding="async" width={401} height={810} />
+            <span className="mono muted">{w.panels[1]}</span>
+          </span>
         </a>
         <div className="case-text">
           <div>
@@ -94,6 +98,7 @@ export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: strin
             <div><dt className="mono">{c.roleTitle}</dt><dd>{c.role}</dd></div>
             <div><dt className="mono">{c.stateTitle}</dt><dd>{c.state}{result && `, ${result.join(' ')}`}</dd></div>
             <div><dt className="mono">{c.stackTitle}</dt><dd>{m.stack}</dd></div>
+            <div><dt className="mono">{c.learnedTitle}</dt><dd>{c.learnedList[0]}</dd></div>
           </dl>
         </div>
       </article>
