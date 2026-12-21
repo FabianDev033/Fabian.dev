@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Copy } from '../content';
 import { startMiniMoon } from '../lib/miniMoon';
 import { Lightbox, type Slide } from './Lightbox';
@@ -214,10 +214,10 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
         <h2 className="mono muted cs-h">{c.logTitle}</h2>
         <ol className="bento steps">
           {c.steps.map((s, i) => {
-            const wide = !!s.shots || !!s.wide;
+            const wide = !!s.shots || !!s.wide || !!s.code;
             const head = (
               <>
-                <p className="st"><span className="mono muted">{String(i + 1).padStart(2, '0')}</span><span className={`tag mono ${['Entrega', 'Delivery', 'Resultado', 'Result'].includes(s.tag) ? 'ok' : ''}`}>{s.tag}</span></p>
+                <p className="st"><span className="mono muted">{String(i + 1).padStart(2, '0')}</span><span className="tag mono">{s.tag}</span></p>
                 <b>{s.title}</b><p>{s.text}</p>
               </>
             );
@@ -228,11 +228,7 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
               <li key={i} className={wide ? 'b6' : 'b3'}>
                 {head}
                 {s.shots && <div className="duo">{s.shots.map((k) => <Img key={k} i={k} />)}</div>}
-                {s.rings && (
-                  <div className="rings mono">
-                    {s.rings.reduceRight<ReactNode>((acc, r) => <div>{r}{acc}</div>, null)}
-                  </div>
-                )}
+                {s.code && <pre className="cs-code"><code>{s.code}</code></pre>}
                 {s.stat && <p className="stat"><b>{s.stat[0]}</b><span className="mono muted">{s.stat[1]}</span></p>}
               </li>
             );

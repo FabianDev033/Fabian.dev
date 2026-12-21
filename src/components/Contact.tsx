@@ -44,7 +44,6 @@ export function Contact({ t }: { t: Copy }) {
 
   return (
     <Section id="contact" label={c.label} className="last">
-      <p className="mono soft status"><span className="ok" aria-hidden="true">●</span>&nbsp; {c.status}</p>
       <div className="mail-row">
         <a className="mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
         <button type="button" className="btn-outline mono" onClick={copy} aria-live="polite">{copied ? c.copied : c.copy}</button>
