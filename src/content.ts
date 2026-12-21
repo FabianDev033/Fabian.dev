@@ -2,6 +2,8 @@
 // Para agregar fotos: poné la imagen en /public/projects/... y completá `src`.
 // Para agregar links: completá `live` / `code` (si quedan vacíos, el link no se muestra).
 
+import type { ClipData } from './components/Clip';
+
 export type Lang = 'es' | 'en';
 
 export const EMAIL = 'f.barzola2003@gmail.com';
@@ -19,6 +21,7 @@ type Tone = 'accent' | 'soft' | 'muted';
 export type CaseStep = { tag: string; title: string; text: string; shots?: number[]; stat?: [string, string]; wide?: boolean; code?: string };
 export type Shot = { label: string; src?: string; full?: string[] };
 export type Project = {
+  clip?: ClipData;
   id: string;
   note?: string;
   name: string;
@@ -46,7 +49,7 @@ const FULL: Record<string, string[]> = {
 const GH = 'https://github.com/FabianDev033/';
 const projectLinks = {
   entreHojas: { live: 'https://entre-hojas-ashen.vercel.app/', code: GH + 'Entre-Hojas' }, // temporal hasta tener dominio propio
-  miniMars: { live: '', code: GH + 'miniMars-SpaceApp' },
+  miniMars: { live: '', code: GH + 'miniMars-SpaceApp/tree/v2' },
   boludez: { live: 'https://laboludezdeldia.com', code: GH + 'La-pala-del-dia' },
   expense: { code: GH + 'ExpenseTracker' },
   hotel: { code: GH + 'HotelManager' },
@@ -130,8 +133,9 @@ export const content = {
         },
         {
           id: 'minimars', name: 'MiniMars', tag: 'NASA Space Apps',
-          desc: 'Proyecto del NASA Space Apps Challenge: soporte de decisiones para un sector de Marte, sobre mapas de NASA Mars Trek. Next.js y tRPC.',
+          desc: 'Un Marte en 3D para recorrer la ruta real de Curiosity o salir a jugar una expedición. Proyecto en equipo del NASA Space Apps Challenge. Next.js, TypeScript y Three.js.',
           shots: [],
+          clip: { src: '/projects/minimars-clip.mp4', poster: '/projects/minimars-poster.webp', label: 'Recorrido por MiniMars: del planeta al cráter Gale y la ruta de Curiosity', play: 'Reproducir', pause: 'Pausar' },
           liveLabel: 'En vivo', ...projectLinks.miniMars,
         },
         {
@@ -288,8 +292,9 @@ export const content = {
         },
         {
           id: 'minimars', name: 'MiniMars', tag: 'NASA Space Apps',
-          desc: 'NASA Space Apps Challenge project: decision support for a sector of Mars, on NASA Mars Trek maps. Next.js and tRPC.',
+          desc: "A 3D Mars where you can follow Curiosity's real route or play your own expedition. A team project from the NASA Space Apps Challenge. Next.js, TypeScript and Three.js.",
           shots: [],
+          clip: { src: '/projects/minimars-clip.mp4', poster: '/projects/minimars-poster.webp', label: 'A tour of MiniMars: from the planet to Gale crater and the route of Curiosity', play: 'Play', pause: 'Pause' },
           liveLabel: 'Live', ...projectLinks.miniMars,
         },
         {

@@ -566,3 +566,10 @@ form .btn-solid { margin-top: 16px; }
   .tonight { justify-self: end; align-self: center; margin: 0; width: 88px; height: 88px; }
 }
 @media (prefers-reduced-motion: reduce) { .engraved { --grab: 9px; } .btn-solid:hover { background: var(--accent); } }
+
+/* Video corto dentro de un proyecto */
+.clip { position: relative; }
+.clip video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--line-strong); background: #0b0b0d; }
+.clip button { all: unset; position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; background: var(--bg); color: var(--ink); }
+.clip button:hover { color: var(--accent); }
+.clip button:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }

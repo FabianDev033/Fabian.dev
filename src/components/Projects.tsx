@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import type { Copy, Shot } from '../content';
+import { Clip } from './Clip';
 import { Section } from './Section';
 import { Engraved } from './Engraved';
 import { Lightbox, type Slide } from './Lightbox';
@@ -104,6 +105,7 @@ export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: strin
                 <div className="row-detail">
                   <p>{p.desc}</p>
                   {p.note && <p className="mono muted project-note">{p.note}</p>}
+                  {p.clip && <Clip {...p.clip} />}
                   <Shots shots={p.shots} labels={w.viewer} />
                   <Links live={p.live} liveLabel={p.liveLabel ?? w.liveLabel} code={p.code} codeLabel={w.codeLabel} />
                 </div>
