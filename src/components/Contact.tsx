@@ -50,9 +50,9 @@ export function Contact({ t }: { t: Copy }) {
       </div>
       <p className="muted reply">{c.reply}</p>
       <div className="links mono socials">
-        <a href={LINKS.whatsapp} target="_blank" rel="noopener">WhatsApp ↗</a>
-        <a href={LINKS.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a href={LINKS.github} target="_blank" rel="noopener">GitHub ↗</a>
+        <a href={LINKS.whatsapp} target="_blank" rel="noopener">WhatsApp</a>
+        <a href={LINKS.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+        <a href={LINKS.github} target="_blank" rel="noopener">GitHub</a>
         <a href={LINKS.cv} download="Fabian-Barzola-CV.pdf">{c.cv}</a>
       </div>
 

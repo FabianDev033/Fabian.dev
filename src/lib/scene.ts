@@ -1,4 +1,4 @@
-// Escena de fondo: la luna gigante del hero, las curvas de nivel detrás de las secciones
+// Escena de fondo: la luna gigante del hero, las estrellas detrás de las secciones
 // y el horizonte lunar del final. Un único canvas fijo; el dibujo está en moon.ts.
 import { createMoon } from './moon';
 
@@ -87,9 +87,10 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     }
 
     const busy = drag || bh0 >= 0 || Math.abs(vel) > 0.02 || (mouse.on && inHero);
-    const gap = busy && !mobile ? 0 : r > 0 ? (mobile ? 30 : 15) : 48; // sin luna a la vista, las curvas van a ~20 fps
+    const gap = busy && !mobile ? 0 : mobile ? 30 : 15;
     if (caseOpen) return;                         // la página del proyecto tapa todo; un scroll o el cierre la despierta
-    if (!still) raf = requestAnimationFrame(frame);
+    // Sin luna a la vista no hay nada que animar: se dibuja solo al scrollear
+    if (!still && r > 0) raf = requestAnimationFrame(frame);
     if (!dirty && now - last < gap) return;
     const dt = last ? Math.min(100, now - last) : 16; last = now; dirty = false;
 
@@ -122,7 +123,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       cx, cy, r, rot, tilt, light, pitch: mobile ? 3.9 : 4.3,
       ink: still ? 1 : ease(clamp((now - started) / 1500)),
       glow: { x: glow.x, y: glow.y, r: r * (mobile ? 0.62 : 0.56), a: inHero ? 0.95 : 0.6 },
-      bh, time: still ? 0 : T, scroll: so, topo: 1, topoY: heroH - 160,
+      bh, time: still ? 0 : T, scroll: so,
     });
   };
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }

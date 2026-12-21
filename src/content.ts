@@ -86,14 +86,14 @@ export const content = {
         ['DevOps', 'CI en GitHub Actions, Docker, Vercel y Railway', 'soft'],
         ['Seguridad', 'Contraseñas con scrypt, rate limit y chequeo de origen', 'soft'],
         ['Arquitectura', 'Migración de MVC a hexagonal, con la tienda andando', 'soft'],
-        ['Mobile · PWA', 'ExpenseTracker en React Native y panel instalable', 'muted'],
+        ['Mobile y PWA', 'ExpenseTracker en React Native y panel instalable', 'muted'],
       ] as [string, string, Tone][],
       stackTitle: 'Stack',
       learningTitle: 'Aprendiendo',
       eduTitle: 'Formación',
-      edu: ['Programador Universitario de Sistemas', 'UNViMe · 2027'],
+      edu: ['Programador Universitario de Sistemas', 'UNViMe, 2027'],
       langTitle: 'Idiomas',
-      langs: ['Español · nativo', 'Inglés · nativo'],
+      langs: ['Español nativo', 'Inglés nativo'],
     },
     work: {
       label: 'Proyectos',
@@ -107,7 +107,7 @@ export const content = {
         builtTitle: 'Lo que construí',
         built: 'Una tienda pública y un panel de administración instalable como PWA, con notificaciones push de pedidos. Detrás, una API que migré de MVC a arquitectura hexagonal, con transacciones y más de 25 suites de tests. En producción: la tienda en Vercel, la API en Railway y las imágenes en Cloudflare R2. Hoy el dueño lo usa todos los días para gestionar unos 30 pedidos por semana.',
         shots: [
-          { label: 'Tienda · escritorio y celular', src: '/projects/entre-hojas-tienda.webp', full: FULL['entre-hojas-tienda'] },
+          { label: 'Tienda, escritorio y celular', src: '/projects/entre-hojas-tienda.webp', full: FULL['entre-hojas-tienda'] },
           { label: 'Panel de administración', src: '/projects/entre-hojas-dashboard.webp', full: FULL['entre-hojas-dashboard'] },
           { label: 'Gestión de órdenes', src: '/projects/entre-hojas-ordenes.webp', full: FULL['entre-hojas-ordenes'] },
         ] as Shot[],
@@ -123,7 +123,7 @@ export const content = {
           id: 'boludez', name: 'La Boludez del Día', tag: 'En línea',
           desc: 'Juego diario de palabras argentino. Lo diseñé, lo desarrollé y lo publiqué, y sigue en línea en laboludezdeldia.com. React, TypeScript y Tailwind, en Vercel.',
           shots: [
-            { label: 'Estadísticas · escritorio y celular', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
+            { label: 'Estadísticas, escritorio y celular', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
             { label: 'Tablero', src: '/projects/boludez-tablero.webp', full: FULL['boludez-tablero'] },
           ],
           liveLabel: 'Jugar', ...projectLinks.boludez,
@@ -154,6 +154,7 @@ export const content = {
     },
     now: {
       label: 'Ahora',
+      tonight: 'La Luna de hoy, vista desde Argentina',
       lines: [
         { a: 'Construyendo nuevas funciones para ', accent: 'Entre Hojas', b: '.' },
         { a: 'Desarrollando un sistema para un centro de kinesiología.' },
@@ -165,9 +166,9 @@ export const content = {
     contact: {
       label: 'Contacto',
       copy: 'Copiar',
-      copied: 'Copiado ✓',
-      reply: 'Respondo en menos de 48 h. Argentina · UTC−3 · remoto.',
-      cv: 'CV (PDF) ↓',
+      copied: 'Copiado',
+      reply: 'Respondo en menos de 48 h. Argentina (UTC−3), remoto.',
+      cv: 'CV en PDF',
       formTitle: 'O dejame un mensaje',
       name: 'Nombre',
       mail: 'Mail',
@@ -178,8 +179,7 @@ export const content = {
       error: 'No se pudo enviar. Escribime directo al mail.',
     },
     caseStudy: {
-      back: '← Proyectos',
-      crumb: 'proyectos / entre-hojas',
+      back: 'Volver',
       kick: 'Cliente freelance',
       lead: 'Tienda online y panel de administración para un vivero de plantas de interior de San Luis y Villa Mercedes.',
       goalTitle: 'Objetivo',
@@ -205,7 +205,7 @@ export const content = {
         'En pocas palabras, Fabián fue atento, responsable y su comunicación conmigo fue constante.',
       ],
       quoteBy: 'Pedro Coloma',
-      quoteRole: 'Cliente · Entre Hojas',
+      quoteRole: 'Cliente, Entre Hojas',
       quoteNote: '',
       learnedTitle: 'Lo aprendido',
       learned: 'Entre Hojas fue mi primer proyecto con un cliente real en producción: el código tenía que seguir andando mientras lo mejoraba.',
@@ -244,14 +244,14 @@ export const content = {
         ['DevOps', 'CI on GitHub Actions, Docker, Vercel and Railway', 'soft'],
         ['Security', 'scrypt passwords, rate limiting and origin checks', 'soft'],
         ['Architecture', 'MVC to hexagonal migration, with the store live', 'soft'],
-        ['Mobile · PWA', 'ExpenseTracker in React Native and installable panel', 'muted'],
+        ['Mobile and PWA', 'ExpenseTracker in React Native and installable panel', 'muted'],
       ] as [string, string, Tone][],
       stackTitle: 'Stack',
       learningTitle: 'Learning',
       eduTitle: 'Education',
-      edu: ['University Systems Programmer', 'UNViMe · 2027'],
+      edu: ['University Systems Programmer', 'UNViMe, 2027'],
       langTitle: 'Languages',
-      langs: ['Spanish · native', 'English · native'],
+      langs: ['Native Spanish', 'Native English'],
     },
     work: {
       label: 'Work',
@@ -265,7 +265,7 @@ export const content = {
         builtTitle: 'What I built',
         built: 'A public store and an admin panel installable as a PWA, with push notifications for orders. Behind it, an API I migrated from MVC to hexagonal architecture, with transactions and more than 25 test suites. In production: the store on Vercel, the API on Railway and images on Cloudflare R2. Today the owner uses it every day to handle around 30 orders a week.',
         shots: [
-          { label: 'Store · desktop and mobile', src: '/projects/entre-hojas-tienda.webp', full: FULL['entre-hojas-tienda'] },
+          { label: 'Store, desktop and mobile', src: '/projects/entre-hojas-tienda.webp', full: FULL['entre-hojas-tienda'] },
           { label: 'Admin dashboard', src: '/projects/entre-hojas-dashboard.webp', full: FULL['entre-hojas-dashboard'] },
           { label: 'Order management', src: '/projects/entre-hojas-ordenes.webp', full: FULL['entre-hojas-ordenes'] },
         ] as Shot[],
@@ -281,7 +281,7 @@ export const content = {
           id: 'boludez', name: 'La Boludez del Día', tag: 'Live',
           desc: "An Argentine daily word game. I designed, built and launched it, and it's still live at laboludezdeldia.com. React, TypeScript and Tailwind, on Vercel.",
           shots: [
-            { label: 'Stats · desktop and mobile', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
+            { label: 'Stats, desktop and mobile', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
             { label: 'Board', src: '/projects/boludez-tablero.webp', full: FULL['boludez-tablero'] },
           ],
           liveLabel: 'Play', ...projectLinks.boludez,
@@ -312,6 +312,7 @@ export const content = {
     },
     now: {
       label: 'Now',
+      tonight: "Today's Moon, seen from Argentina",
       lines: [
         { a: 'Building new features for ', accent: 'Entre Hojas', b: '.' },
         { a: 'Developing a system for a physiotherapy clinic.' },
@@ -323,9 +324,9 @@ export const content = {
     contact: {
       label: 'Contact',
       copy: 'Copy',
-      copied: 'Copied ✓',
-      reply: 'I reply within 48 h. Argentina · UTC−3 · remote.',
-      cv: 'CV (PDF) ↓',
+      copied: 'Copied',
+      reply: 'I reply within 48 h. Argentina (UTC−3), remote.',
+      cv: 'CV (PDF)',
       formTitle: 'Or leave me a message',
       name: 'Name',
       mail: 'Email',
@@ -336,8 +337,7 @@ export const content = {
       error: "Couldn't send it. Email me directly instead.",
     },
     caseStudy: {
-      back: '← Work',
-      crumb: 'work / entre-hojas',
+      back: 'Back',
       kick: 'Freelance client',
       lead: 'Online store and admin panel for an indoor plant nursery in San Luis and Villa Mercedes, Argentina.',
       goalTitle: 'Goal',
@@ -363,7 +363,7 @@ export const content = {
         'In short, Fabián was attentive, responsible and his communication with me was constant.',
       ],
       quoteBy: 'Pedro Coloma',
-      quoteRole: 'Client · Entre Hojas',
+      quoteRole: 'Client, Entre Hojas',
       quoteNote: 'Translated from Spanish',
       learnedTitle: 'What I learned',
       learned: 'Entre Hojas was my first project with a real client in production: the code had to keep working while I improved it.',
@@ -392,6 +392,6 @@ export const STACK = [
   'MySQL · Firebase',
   'Git · Docker · Vercel',
 ];
-export const LEARNING = ['Spring Boot · JPA · Flyway', 'PostgreSQL · CI/CD'];
+export const LEARNING = ['Spring Boot, JPA, Flyway', 'PostgreSQL, CI/CD'];
 
 export type Copy = (typeof content)['es'];

@@ -52,7 +52,7 @@ function Hero({ t }: { t: Copy }) {
       <div className="hero-foot">
         <a className="btn-solid" href="#work">{t.hero.see}</a>
         <p className="hero-status">
-          <span><span className="ok" aria-hidden="true">●</span> {t.about.status.replace(' · ', ', ')}</span>
+          <span>{t.about.status.replace(' · ', ', ')}</span>
           <span className="muted">{t.hero.place}, {clock}</span>
         </p>
       </div>

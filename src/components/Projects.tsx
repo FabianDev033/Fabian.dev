@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { Copy, Shot } from '../content';
 import { Section } from './Section';
+import { Engraved } from './Engraved';
 import { Lightbox, type Slide } from './Lightbox';
 
 function Collapse({ id, open, children }: { id: string; open: boolean; children: ReactNode }) {
@@ -39,7 +40,7 @@ function Shots({ shots, featured = false, labels }: { shots: Shot[]; featured?: 
                 setAt(start[i]);
               }}
             >
-              <img className="shot" src={s.src} alt="" loading="lazy" decoding="async" width={1600} height={1000} />
+              <Engraved className="shot" src={s.src} alt="" loading="lazy" decoding="async" width={1600} height={1000} />
               <span className="shot-caption mono">{s.label}</span>
             </a>
           ) : (
@@ -56,8 +57,8 @@ function Links({ live, liveLabel, code, codeLabel }: { live?: string; liveLabel:
   if (!live && !code) return null;
   return (
     <div className="links mono">
-      {live && <a href={live} target="_blank" rel="noopener">{liveLabel} ↗</a>}
-      {code && <a href={code} target="_blank" rel="noopener">{codeLabel} ↗</a>}
+      {live && <a href={live} target="_blank" rel="noopener">{liveLabel}</a>}
+      {code && <a href={code} target="_blank" rel="noopener">{codeLabel}</a>}
     </div>
   );
 }
@@ -102,7 +103,7 @@ export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: strin
               <Collapse id={`p-${p.id}`} open={isOpen}>
                 <div className="row-detail">
                   <p>{p.desc}</p>
-                  {p.note && <p className="mono muted project-note"><span className="accent" aria-hidden="true">○</span>&nbsp; {p.note}</p>}
+                  {p.note && <p className="mono muted project-note">{p.note}</p>}
                   <Shots shots={p.shots} labels={w.viewer} />
                   <Links live={p.live} liveLabel={p.liveLabel ?? w.liveLabel} code={p.code} codeLabel={w.codeLabel} />
                 </div>

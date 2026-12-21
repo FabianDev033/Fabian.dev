@@ -2,7 +2,7 @@
 // en un shader. Los trazos quedan quietos en la pantalla y lo que gira es la superficie:
 // cada línea se engrosa o se afina según la luz que le toca, como en una lámina grabada.
 //
-// El mismo shader dibuja las curvas de nivel del fondo y el agujero negro escondido.
+// El mismo shader dibuja las estrellas del fondo y el agujero negro escondido.
 
 const VERT = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
@@ -12,7 +12,7 @@ precision highp float;
 uniform sampler2D uTex;
 uniform vec2 uRes, uC, uGlow;
 uniform vec3 uLight;
-uniform float uDpr, uR, uRot, uTilt, uPitch, uInk, uGlowR, uGlowA, uBH, uTime, uScroll, uTopo, uTopoY, uLod, uAlpha;
+uniform float uDpr, uR, uRot, uTilt, uPitch, uInk, uGlowR, uGlowA, uBH, uTime, uScroll, uLod, uAlpha;
 out vec4 o;
 const vec3 BG = vec3(.0235, .0235, .0275), INK = vec3(.929, .922, .902), VIO = vec3(.655, .545, .98);
 
@@ -36,17 +36,15 @@ void main(){
   vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);   // origen arriba a la izquierda
   vec3 col = BG;
 
-  // Curvas de nivel, detrás de las secciones
-  if (uTopo > 0.) {
-    vec2 q = px/uDpr; float page = q.y + uScroll;
-    float a = uTopo * smoothstep(uTopoY, uTopoY + 420., page);
-    if (a > .001) {
-      vec2 w = vec2(q.x, q.y + uScroll*.55)/390.;
-      float f = vn(w + uTime*.012) + .45*vn(w*2.1 - uTime*.009 + 7.3);
-      float l = f*13., g = max(fwidth(l), 1e-4);
-      float line = 1. - smoothstep(.35, 1.25, abs(fract(l) - .5)/g);
-      float major = step(.5, abs(mod(floor(l), 4.) - 1.5) - 1.);
-      col = mix(col, INK, line * a * mix(.12, .2, major));
+  // Estrellas quietas detrás de todo. Se corren apenas más lento que la página.
+  {
+    vec2 q = (px/uDpr + vec2(0., uScroll*.85))/92.; vec2 id = floor(q);
+    float n = h2(id + 3.7);
+    if (n > .5) {
+      vec2 c = .12 + .76*vec2(h2(id + 11.3), h2(id + 27.1));
+      float big = step(.94, n) * step(720., uRes.x/uDpr), rad = mix(.55, 1.05, big);
+      float d = length((fract(q) - c)*92.);
+      col = mix(col, INK, (1. - smoothstep(rad - .4, rad + .5, d)) * mix(.12 + .24*h2(id + 5.9), .6, big));
     }
   }
 
@@ -109,7 +107,7 @@ export type MoonFrame = {
   rot: number; tilt: number; light: [number, number, number];
   pitch: number; ink: number; alpha?: number;
   glow?: { x: number; y: number; r: number; a: number };
-  bh?: number; time?: number; scroll?: number; topo?: number; topoY?: number;
+  bh?: number; time?: number; scroll?: number;
 };
 
 export type MoonRenderer = {
@@ -124,7 +122,7 @@ export function createMoon(cv: HTMLCanvasElement, texUrl: string, onReady?: () =
   const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
   if (!gl) return null;
 
-  const U = ['uTex', 'uRes', 'uC', 'uGlow', 'uLight', 'uDpr', 'uR', 'uRot', 'uTilt', 'uPitch', 'uInk', 'uGlowR', 'uGlowA', 'uBH', 'uTime', 'uScroll', 'uTopo', 'uTopoY', 'uLod', 'uAlpha'] as const;
+  const U = ['uTex', 'uRes', 'uC', 'uGlow', 'uLight', 'uDpr', 'uR', 'uRot', 'uTilt', 'uPitch', 'uInk', 'uGlowR', 'uGlowA', 'uBH', 'uTime', 'uScroll', 'uLod', 'uAlpha'] as const;
   let loc = {} as Record<(typeof U)[number], WebGLUniformLocation | null>;
   let tex: WebGLTexture | null = null, img: HTMLImageElement | null = null, texW = 0, ok = false, alive = true;
 
@@ -188,7 +186,7 @@ export function createMoon(cv: HTMLCanvasElement, texUrl: string, onReady?: () =
       gl.uniform2f(loc.uGlow, (f.glow?.x ?? 0) * dpr, (f.glow?.y ?? 0) * dpr);
       gl.uniform1f(loc.uGlowR, (f.glow?.r ?? 1) * dpr); gl.uniform1f(loc.uGlowA, f.glow?.a ?? 0);
       gl.uniform1f(loc.uBH, f.bh ?? 0); gl.uniform1f(loc.uTime, f.time ?? 0);
-      gl.uniform1f(loc.uScroll, f.scroll ?? 0); gl.uniform1f(loc.uTopo, f.topo ?? 0); gl.uniform1f(loc.uTopoY, f.topoY ?? 0);
+      gl.uniform1f(loc.uScroll, f.scroll ?? 0);
       // Nivel de detalle: que un texel mida más o menos un tercio del ancho entre trazos
       gl.uniform1f(loc.uLod, Math.max(0, Math.log2((texW / (Math.PI * 2 * Math.max(1, f.r * dpr))) * f.pitch * dpr * 0.3)));
       gl.drawArrays(gl.TRIANGLES, 0, 3);

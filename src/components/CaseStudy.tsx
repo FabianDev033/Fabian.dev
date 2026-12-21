@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Copy } from '../content';
 import { startMiniMoon } from '../lib/miniMoon';
+import { Engraved } from './Engraved';
 import { Lightbox, type Slide } from './Lightbox';
 
 // Página de un proyecto ("bitácora en grilla"). Se abre encima del sitio con la transición
@@ -177,7 +178,7 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
 
   const Img = ({ i }: { i: number }) => (
     <button type="button" className="cs-shot" onClick={() => setShot(i)} aria-label={`${slides[i].label} · ${t.work.viewer.open}`}>
-      <img src={m.shots[i].src} alt="" loading="lazy" decoding="async" width={1600} height={1000} />
+      <Engraved src={m.shots[i].src} alt="" loading="lazy" decoding="async" width={1600} height={1000} />
     </button>
   );
 
@@ -186,7 +187,6 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
       <canvas className="cs-sky" ref={sky} aria-hidden="true" />
       <div className="cs-bar">
         <button type="button" className="btn-outline" onClick={() => !busy.current && onClose()}>{c.back}</button>
-        <span className="mono muted cs-crumb">{c.crumb}</span>
         <span className="cs-slot"><canvas ref={moon} aria-hidden="true" /></span>
       </div>
 
@@ -196,8 +196,8 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
         <p className="cs-lead">{c.lead}</p>
         {(m.live || m.code) && (
           <div className="links mono">
-            {m.live && <a href={m.live} target="_blank" rel="noopener">{t.work.liveLabel} ↗</a>}
-            {m.code && <a href={m.code} target="_blank" rel="noopener">{t.work.codeLabel} ↗</a>}
+            {m.live && <a href={m.live} target="_blank" rel="noopener">{t.work.liveLabel}</a>}
+            {m.code && <a href={m.code} target="_blank" rel="noopener">{t.work.codeLabel}</a>}
           </div>
         )}
 
@@ -206,9 +206,9 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
           <div className="b2"><h5 className="mono muted">{c.goalTitle}</h5><p>{c.goal}</p></div>
           <div className="b2">
             <h5 className="mono muted">{c.roleTitle}</h5><p>{c.role}</p>
-            <h5 className="mono muted">{c.stateTitle}</h5><p><i className="live" aria-hidden="true" />{c.state}</p>
+            <h5 className="mono muted">{c.stateTitle}</h5><p>{c.state}</p>
           </div>
-          <div className="b6"><h5 className="mono muted">{c.stackTitle}</h5><p className="chips">{c.stack.map((s) => <span key={s}>{s}</span>)}</p></div>
+          <div className="b6"><h5 className="mono muted">{c.stackTitle}</h5><p className="stack-line">{c.stack.join(', ')}</p></div>
         </div>
 
         <h2 className="mono muted cs-h">{c.logTitle}</h2>
@@ -217,7 +217,7 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
             const wide = !!s.shots || !!s.wide || !!s.code;
             const head = (
               <>
-                <p className="st"><span className="mono muted">{i + 1}</span><span className="tag mono">{s.tag}</span></p>
+                <p className="st"><span className="tag mono">{s.tag}</span></p>
                 <b>{s.title}</b><p>{s.text}</p>
               </>
             );
@@ -239,8 +239,8 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
         <figure className="quote">
           <blockquote>{c.quote.map((q) => <p key={q}>“{q}”</p>)}</blockquote>
           <figcaption className="mono">
-            <span>{c.quoteBy}</span> · <span className="muted">{c.quoteRole}</span>
-            {c.quoteNote && <span className="muted"> · {c.quoteNote}</span>}
+            <span>{c.quoteBy}</span>, <span className="muted">{c.quoteRole}</span>
+            {c.quoteNote && <span className="muted">. {c.quoteNote}</span>}
           </figcaption>
         </figure>
 
