@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Copy } from '../content';
 import { startMiniMoon } from '../lib/miniMoon';
-import { Engraved } from './Engraved';
+import { Devices } from './Devices';
+import { Ground } from './Ground';
 import { Lightbox, type Slide } from './Lightbox';
 
 // Página de un proyecto ("bitácora en grilla"). Se abre encima del sitio con la transición
@@ -176,10 +177,16 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
     prog.current = p;
   };
 
-  const Img = ({ i }: { i: number }) => (
-    <button type="button" className="cs-shot" onClick={() => setShot(i)} aria-label={`${slides[i].label} · ${t.work.viewer.open}`}>
-      <Engraved src={m.shots[i].src} alt="" loading="lazy" decoding="async" width={1600} height={1000} />
+  const Show = ({ i, eager }: { i: number; eager?: boolean }) => (
+    <button type="button" className="cs-shot" onClick={() => setShot(i)} aria-label={`${slides[i].label}. ${t.work.viewer.open}`}>
+      <Devices shot={m.shots[i]} eager={eager} />
     </button>
+  );
+  const Links = () => (
+    <div className="case-meta">
+      {m.live && <a className="btn-solid" href={m.live} target="_blank" rel="noopener">{t.work.liveLabel}</a>}
+      {m.code && <span className="links"><a href={m.code} target="_blank" rel="noopener">{t.work.codeLabel}</a></span>}
+    </div>
   );
 
   return (
@@ -190,64 +197,61 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
         <span className="cs-slot"><canvas ref={moon} aria-hidden="true" /></span>
       </div>
 
-      <div className="cs-in" ref={body}>
-        <p className="mono accent">{c.kick}</p>
-        <h1 id="cs-title" className="cs-title" ref={title} tabIndex={-1}>{m.name}</h1>
-        <p className="cs-lead">{c.lead}</p>
-        {(m.live || m.code) && (
-          <div className="links mono">
-            {m.live && <a href={m.live} target="_blank" rel="noopener">{t.work.liveLabel}</a>}
-            {m.code && <a href={m.code} target="_blank" rel="noopener">{t.work.codeLabel}</a>}
+      <div className="cs-body" ref={body}>
+        <header className="cs-top">
+          <div className="cs-in cs-head">
+            <h1 id="cs-title" className="cs-title" ref={title} tabIndex={-1}>{m.name}</h1>
+            <div>
+              <p className="cs-lead">{c.lead}</p>
+              <Links />
+            </div>
           </div>
-        )}
-
-        <div className="bento">
-          <div className="b-shot"><Img i={0} /></div>
-          <div className="b2"><h5 className="mono muted">{c.goalTitle}</h5><p>{c.goal}</p></div>
-          <div className="b2">
-            <h5 className="mono muted">{c.roleTitle}</h5><p>{c.role}</p>
-            <h5 className="mono muted">{c.stateTitle}</h5><p>{c.state}</p>
+          <div className="cs-stage">
+            <Ground live top={0.07} />
+            <Show i={0} eager />
           </div>
-          <div className="b6"><h5 className="mono muted">{c.stackTitle}</h5><p className="stack-line">{c.stack.join(', ')}</p></div>
-        </div>
+        </header>
 
-        <h2 className="mono muted cs-h">{c.logTitle}</h2>
-        <ol className="bento steps">
-          {c.steps.map((s, i) => {
-            const wide = !!s.shots || !!s.wide || !!s.code;
-            const head = (
-              <>
-                <p className="st"><span className="tag mono">{s.tag}</span></p>
-                <b>{s.title}</b><p>{s.text}</p>
-              </>
-            );
-            if (s.shots?.length === 1) {
-              return <li key={i} className="b6 row2"><div>{head}</div><Img i={s.shots[0]} /></li>;
-            }
-            return (
-              <li key={i} className={wide ? 'b6' : 'b3'}>
-                {head}
-                {s.shots && <div className="duo">{s.shots.map((k) => <Img key={k} i={k} />)}</div>}
+        <div className="cs-in">
+          <dl className="cs-facts">
+            <div className="wide"><dt>{c.goalTitle}</dt><dd>{c.goal}</dd></div>
+            <div><dt>{c.roleTitle}</dt><dd>{c.role}</dd></div>
+            <div><dt>{c.stackTitle}</dt><dd>{c.stack.join(', ')}</dd></div>
+          </dl>
+
+          <h2 className="sr">{c.logTitle}</h2>
+          <ol className="plates">
+            {c.steps.map((s, i) => (
+              <li key={i} className={`plate p${i + 1}`}>
+                <div className="plate-text">
+                  <p className="tag">{s.tag}</p>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+                {s.stat && <p className="stat"><b>{s.stat[0]}</b><span>{s.stat[1]}</span></p>}
+                {s.fig === 'ts' && <span className="fig-ts" aria-hidden="true">TS</span>}
+                {s.fig === 'hex' && <span className="fig-hex" aria-hidden="true" />}
+                {s.shots && <div className="plate-shots">{s.shots.map((k) => <Show key={k} i={k} />)}</div>}
                 {s.code && <pre className="cs-code"><code>{s.code}</code></pre>}
-                {s.stat && <p className="stat"><b>{s.stat[0]}</b><span className="mono muted">{s.stat[1]}</span></p>}
               </li>
-            );
-          })}
-        </ol>
+            ))}
+          </ol>
 
-        <h2 className="mono muted cs-h">{c.quoteTitle}</h2>
-        <figure className="quote">
-          <blockquote>{c.quote.map((q) => <p key={q}>“{q}”</p>)}</blockquote>
-          <figcaption className="mono">
-            <span>{c.quoteBy}</span>, <span className="muted">{c.quoteRole}</span>
-            {c.quoteNote && <span className="muted">. {c.quoteNote}</span>}
-          </figcaption>
-        </figure>
+          <figure className="quote" aria-label={c.quoteTitle}>
+            <blockquote>{c.quote.map((q) => <p key={q}>“{q}”</p>)}</blockquote>
+            <figcaption>
+              <b>{c.quoteBy}</b><br />{c.quoteRole}{c.quoteNote && `. ${c.quoteNote}`}
+            </figcaption>
+          </figure>
 
-        <h2 className="mono muted cs-h">{c.learnedTitle}</h2>
-        <div className="learn">
-          <p>{c.learned}</p>
-          <ul>{c.learnedList.map((x) => <li key={x}>{x}</li>)}</ul>
+          <section className="learn">
+            <div>
+              <h2>{c.learnedTitle}</h2>
+              <p>{c.learned}</p>
+              <Links />
+            </div>
+            <ul>{c.learnedList.map((x) => <li key={x}>{x}</li>)}</ul>
+          </section>
         </div>
       </div>
 

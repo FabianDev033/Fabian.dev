@@ -2,7 +2,9 @@ import { useState, type ReactNode } from 'react';
 import type { Copy, Shot } from '../content';
 import { Clip } from './Clip';
 import { Section } from './Section';
+import { Devices } from './Devices';
 import { Engraved } from './Engraved';
+import { Ground } from './Ground';
 import { Lightbox, type Slide } from './Lightbox';
 
 function Collapse({ id, open, children }: { id: string; open: boolean; children: ReactNode }) {
@@ -69,29 +71,31 @@ export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: strin
   return (
     <Section id="work" label={w.label}>
       <article className="case">
-        <Shots shots={m.shots.slice(0, 1)} labels={w.viewer} />
-        <div className="case-head">
+        <a
+          className="stage" href="/proyectos/entre-hojas" tabIndex={-1} aria-hidden="true"
+          onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onOpenCase(); }}
+        >
+          <Ground top={0.07} />
+          <Devices shot={m.shots[0]} />
+        </a>
+        <div className="case-text">
           <h3 className="case-title">{m.name}</h3>
-          <p className="accent">{w.mainTag}</p>
-        </div>
-        <p className="case-desc">{m.desc} <span className="muted">{m.stack}.</span></p>
-        <div className="case-meta mono">
-          <a
-            className="btn-solid case-open-btn"
-            href="/proyectos/entre-hojas"
-            onClick={(e) => {
-              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-              e.preventDefault();
-              onOpenCase();
-            }}
-          >
-            {w.seeCase}
-          </a>
-          <Links live={m.live} liveLabel={w.liveLabel} code={m.code} codeLabel={w.codeLabel} />
+          <div>
+            <p className="case-desc">{m.desc} <span className="muted">{m.stack}.</span></p>
+            <div className="case-meta">
+              <a
+                className="btn-solid case-open-btn" href="/proyectos/entre-hojas"
+                onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onOpenCase(); }}
+              >
+                {w.seeCase}
+              </a>
+              <Links live={m.live} liveLabel={w.liveLabel} code={m.code} codeLabel={w.codeLabel} />
+            </div>
+          </div>
         </div>
       </article>
 
-      <h3 className="mono muted others-title">{w.othersTitle}</h3>
+      <h3 className="others-title">{w.othersTitle}</h3>
       <ul className="others">
         {w.others.map((p) => {
           const isOpen = open === p.id;

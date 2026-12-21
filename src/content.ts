@@ -18,7 +18,7 @@ export const LINKS = {
 /** src: miniatura compuesta. full: capturas originales que se abren en el visor. */
 type Tone = 'accent' | 'soft' | 'muted';
 
-export type CaseStep = { tag: string; title: string; text: string; shots?: number[]; stat?: [string, string]; wide?: boolean; code?: string };
+export type CaseStep = { tag: string; title: string; text: string; shots?: number[]; stat?: [string, string]; fig?: 'ts' | 'hex'; code?: string };
 export type Shot = { label: string; src?: string; full?: string[] };
 export type Project = {
   clip?: ClipData;
@@ -197,10 +197,10 @@ export const content = {
       logTitle: 'Registro',
       steps: [
         { tag: 'Problema', title: 'Una tienda propia', text: 'El vivero necesitaba vender online y seguir cada pedido, desde que entra hasta que se entrega.' },
-        { tag: 'Decisión', title: 'TypeScript en todo el proyecto', text: 'React en el front y Express en la API: un solo lenguaje para los dos lados.' },
+        { tag: 'Decisión', title: 'TypeScript en todo el proyecto', text: 'React en el front y Express en la API: un solo lenguaje para los dos lados.', fig: 'ts' },
         { tag: 'Decisión', title: 'Panel admin como PWA', text: 'Se instala en el celular y avisa con una notificación push cada vez que entra un pedido.', shots: [1, 2] },
-        { tag: 'Refactor', title: 'De MVC a hexagonal', text: 'Me llevó dos semanas, con la tienda funcionando. El checkout quedó en una sola transacción: si una planta se queda sin stock a mitad de la compra, no se crea ni el cliente ni la orden, y el aviso push sale recién después del commit.', code: CHECKOUT_CODE },
-        { tag: 'Calidad', title: 'Casos de uso con tests', text: 'Más de 25 suites. Los casos de uso se prueban sin tocar la base de datos, y los tests de integración corren contra MySQL en GitHub Actions.' },
+        { tag: 'Refactor', title: 'De MVC a hexagonal', text: 'Me llevó dos semanas, con la tienda funcionando. El checkout quedó en una sola transacción: si una planta se queda sin stock a mitad de la compra, no se crea ni el cliente ni la orden, y el aviso push sale recién después del commit.', fig: 'hex', code: CHECKOUT_CODE },
+        { tag: 'Calidad', title: 'Casos de uso con tests', text: 'Los casos de uso se prueban sin tocar la base de datos, y los tests de integración corren contra MySQL en GitHub Actions.', stat: ['+25', 'suites de tests'] },
         { tag: 'Resultado', title: 'En uso todos los días', text: 'El dueño gestiona desde el panel los pedidos del vivero.', stat: ['~30', 'pedidos por semana'] },
       ] as CaseStep[],
       quoteTitle: 'El cliente',
@@ -356,10 +356,10 @@ export const content = {
       logTitle: 'Log',
       steps: [
         { tag: 'Problem', title: 'A store of its own', text: 'The nursery needed to sell online and track every order, from the moment it comes in until it is delivered.' },
-        { tag: 'Decision', title: 'TypeScript across the project', text: 'React on the front and Express on the API: one language for both sides.' },
+        { tag: 'Decision', title: 'TypeScript across the project', text: 'React on the front and Express on the API: one language for both sides.', fig: 'ts' },
         { tag: 'Decision', title: 'Admin panel as a PWA', text: 'Installs on the phone and sends a push notification every time an order comes in.', shots: [1, 2] },
-        { tag: 'Refactor', title: 'From MVC to hexagonal', text: 'It took two weeks, with the store live. Checkout became a single transaction: if a plant runs out of stock mid-purchase, neither the customer nor the order is created, and the push notification only goes out after the commit.', code: CHECKOUT_CODE },
-        { tag: 'Quality', title: 'Use cases under test', text: '25+ test suites. Use cases are tested without touching the database, and integration tests run against MySQL on GitHub Actions.' },
+        { tag: 'Refactor', title: 'From MVC to hexagonal', text: 'It took two weeks, with the store live. Checkout became a single transaction: if a plant runs out of stock mid-purchase, neither the customer nor the order is created, and the push notification only goes out after the commit.', fig: 'hex', code: CHECKOUT_CODE.replace('(recortado)', '(trimmed)').replace('recién después del commit', 'only after the commit') },
+        { tag: 'Quality', title: 'Use cases under test', text: 'Use cases are tested without touching the database, and integration tests run against MySQL on GitHub Actions.', stat: ['25+', 'test suites'] },
         { tag: 'Result', title: 'In use every day', text: "The owner manages the nursery's orders from the panel.", stat: ['~30', 'orders a week'] },
       ] as CaseStep[],
       quoteTitle: 'The client',
