@@ -1,5 +1,5 @@
 // Todo el texto del sitio vive acá, en español e inglés.
-// Para agregar fotos: poné la imagen en /public/projects/... y completá `src`.
+// Para agregar fotos: poné la imagen en /public/projects/full y sumala en TAKES.
 // Para agregar links: completá `live` / `code` (si quedan vacíos, el link no se muestra).
 
 import type { ClipData } from './components/Clip';
@@ -15,11 +15,12 @@ export const LINKS = {
   cv: '/cv.pdf',
 };
 
-/** src: miniatura compuesta. full: capturas originales que se abren en el visor. */
 type Tone = 'accent' | 'soft' | 'muted';
 
 export type CaseStep = { tag: string; title: string; text: string; shots?: number[]; stat?: [string, string]; code?: string };
-export type Shot = { label: string; src?: string; full?: string[] };
+/** ratio: ancho sobre alto. */
+export type Take = { src: string; ratio: number };
+export type Shot = { label: string; takes: Take[] };
 export type Project = {
   clip?: ClipData;
   id: string;
@@ -33,17 +34,20 @@ export type Project = {
   code?: string;
 };
 
-// Capturas originales (sin recuadro) que muestra el visor, por miniatura.
-const FULL: Record<string, string[]> = {
-  'entre-hojas-tienda': ['/projects/full/entre-hojas-tienda-1.webp', '/projects/full/entre-hojas-tienda-2.webp'],
-  'entre-hojas-dashboard': ['/projects/full/entre-hojas-dashboard-1.webp', '/projects/full/entre-hojas-dashboard-2.webp'],
-  'entre-hojas-ordenes': ['/projects/full/entre-hojas-ordenes-1.webp', '/projects/full/entre-hojas-ordenes-2.webp'],
-  'boludez-estadisticas': ['/projects/full/boludez-estadisticas-1.webp', '/projects/full/boludez-estadisticas-2.webp'],
-  'boludez-tablero': ['/projects/full/boludez-tablero-1.webp'],
-  'hotel-login': ['/projects/full/hotel-login-1.webp'],
-  'hotel-dashboard': ['/projects/full/hotel-dashboard-1.webp'],
-  'hotel-reservas': ['/projects/full/hotel-reservas-1.webp'],
-  'expense-inicio-gastos': ['/projects/full/expense-inicio-gastos-1.webp', '/projects/full/expense-inicio-gastos-2.webp'],
+// Capturas de cada proyecto, tal cual, sin recuadro. Para cambiar una, se reemplaza el archivo en /public/projects/full.
+// La proporción arma la tira: todas quedan a la misma altura.
+const take = (ratio: number) => (name: string): Take => ({ src: `/projects/full/${name}.webp`, ratio });
+const desk = take(1.94), phone = take(0.495), half = take(0.68);
+const TAKES = {
+  'entre-hojas-tienda': [desk('entre-hojas-tienda-1'), phone('entre-hojas-tienda-2')],
+  'entre-hojas-dashboard': [desk('entre-hojas-dashboard-1'), phone('entre-hojas-dashboard-2')],
+  'entre-hojas-ordenes': [desk('entre-hojas-ordenes-1'), phone('entre-hojas-ordenes-2')],
+  'boludez-estadisticas': [desk('boludez-estadisticas-1'), phone('boludez-estadisticas-2')],
+  'boludez-tablero': [desk('boludez-tablero-1')],
+  'hotel-login': [desk('hotel-login-1')],
+  'hotel-dashboard': [desk('hotel-dashboard-1')],
+  'hotel-reservas': [desk('hotel-reservas-1')],
+  'expense-inicio-gastos': [half('expense-inicio-gastos-1'), half('expense-inicio-gastos-2')],
 };
 
 const GH = 'https://github.com/FabianDev033/';
@@ -77,11 +81,10 @@ export const content = {
       hint: 'Girala o tocala',
       place: 'Argentina',
       role: 'Desarrollador Full Stack',
-      tagline: 'Desarrollo y mantengo la tienda y el sistema de pedidos de un vivero.',
     },
     about: {
       label: 'Perfil',
-      lead: 'Soy Fabian, desarrollador full stack. Trabajo de punta a punta: interfaz, API, base de datos y deploy.',
+      lead: 'Soy Fabian. Desarrollo y mantengo la tienda y el sistema de pedidos de un vivero, de la interfaz al deploy.',
       status: 'Disponible para trabajar · full-time o freelance',
       areasTitle: 'Áreas',
       areas: [
@@ -111,13 +114,13 @@ export const content = {
         builtTitle: 'Lo que construí',
         built: 'Una tienda pública y un panel de administración instalable como PWA, con notificaciones push de pedidos. Detrás, una API que migré de MVC a arquitectura hexagonal, con transacciones y más de 25 suites de tests. En producción: la tienda en Vercel, la API en Railway y las imágenes en Cloudflare R2. Hoy el dueño lo usa todos los días para gestionar unos 30 pedidos por semana.',
         shots: [
-          { label: 'Tienda, escritorio y celular', src: '/projects/entre-hojas-tienda.webp', full: FULL['entre-hojas-tienda'] },
-          { label: 'Panel de administración', src: '/projects/entre-hojas-dashboard.webp', full: FULL['entre-hojas-dashboard'] },
-          { label: 'Gestión de órdenes', src: '/projects/entre-hojas-ordenes.webp', full: FULL['entre-hojas-ordenes'] },
+          { label: 'Tienda, escritorio y celular', takes: TAKES['entre-hojas-tienda'] },
+          { label: 'Panel de administración', takes: TAKES['entre-hojas-dashboard'] },
+          { label: 'Gestión de órdenes', takes: TAKES['entre-hojas-ordenes'] },
         ] as Shot[],
         ...projectLinks.entreHojas,
       },
-      panels: ['Tienda online', 'Panel admin, PWA'],
+      panels: ['Tienda online', 'Tienda en el celular', 'Panel admin, PWA'],
       seeCase: 'Ver el caso',
       liveLabel: 'Ver en vivo',
       codeLabel: 'Código',
@@ -128,8 +131,8 @@ export const content = {
           id: 'boludez', name: 'La Boludez del Día', tag: 'En línea',
           desc: 'Juego diario de palabras argentino. Lo diseñé, lo desarrollé y lo publiqué, y sigue en línea en laboludezdeldia.com. React, TypeScript y Tailwind, en Vercel.',
           shots: [
-            { label: 'Estadísticas, escritorio y celular', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
-            { label: 'Tablero', src: '/projects/boludez-tablero.webp', full: FULL['boludez-tablero'] },
+            { label: 'Estadísticas, escritorio y celular', takes: TAKES['boludez-estadisticas'] },
+            { label: 'Tablero', takes: TAKES['boludez-tablero'] },
           ],
           liveLabel: 'Jugar', ...projectLinks.boludez,
         },
@@ -143,16 +146,16 @@ export const content = {
         {
           id: 'expense', name: 'ExpenseTracker', tag: 'Facultad, mobile',
           desc: 'App para registrar gastos, con comprobantes y sincronización en la nube. React Native, Expo y Firebase, con los comprobantes en Cloudinary. Desarrollada por sprints.',
-          shots: [{ label: 'Inicio y listado de gastos', src: '/projects/expense-inicio-gastos.webp', full: FULL['expense-inicio-gastos'] }],
+          shots: [{ label: 'Inicio y listado de gastos', takes: TAKES['expense-inicio-gastos'] }],
           ...projectLinks.expense,
         },
         {
           id: 'hotel', name: 'HotelManager', tag: 'Facultad, escritorio',
           desc: 'Aplicación de escritorio para la gestión de un hotel. Java y Swing, con una arquitectura en capas: entidades, DAO, servicios, controladores y vistas.',
           shots: [
-            { label: 'Ingreso', src: '/projects/hotel-login.webp', full: FULL['hotel-login'] },
-            { label: 'Dashboard', src: '/projects/hotel-dashboard.webp', full: FULL['hotel-dashboard'] },
-            { label: 'Reservas', src: '/projects/hotel-reservas.webp', full: FULL['hotel-reservas'] },
+            { label: 'Ingreso', takes: TAKES['hotel-login'] },
+            { label: 'Dashboard', takes: TAKES['hotel-dashboard'] },
+            { label: 'Reservas', takes: TAKES['hotel-reservas'] },
           ],
           ...projectLinks.hotel,
         },
@@ -237,11 +240,10 @@ export const content = {
       hint: 'Spin it or tap it',
       place: 'Argentina',
       role: 'Full Stack Developer',
-      tagline: 'I build and maintain the online store and order system for a plant nursery.',
     },
     about: {
       label: 'Profile',
-      lead: "I'm Fabian, a full stack developer. I work end to end: interface, API, database and deploy.",
+      lead: "I'm Fabian. I build and maintain the online store and order system for a plant nursery, from interface to deploy.",
       status: 'Available for work · full-time or freelance',
       areasTitle: 'Areas',
       areas: [
@@ -271,13 +273,13 @@ export const content = {
         builtTitle: 'What I built',
         built: 'A public store and an admin panel installable as a PWA, with push notifications for orders. Behind it, an API I migrated from MVC to hexagonal architecture, with transactions and more than 25 test suites. In production: the store on Vercel, the API on Railway and images on Cloudflare R2. Today the owner uses it every day to handle around 30 orders a week.',
         shots: [
-          { label: 'Store, desktop and mobile', src: '/projects/entre-hojas-tienda.webp', full: FULL['entre-hojas-tienda'] },
-          { label: 'Admin dashboard', src: '/projects/entre-hojas-dashboard.webp', full: FULL['entre-hojas-dashboard'] },
-          { label: 'Order management', src: '/projects/entre-hojas-ordenes.webp', full: FULL['entre-hojas-ordenes'] },
+          { label: 'Store, desktop and mobile', takes: TAKES['entre-hojas-tienda'] },
+          { label: 'Admin dashboard', takes: TAKES['entre-hojas-dashboard'] },
+          { label: 'Order management', takes: TAKES['entre-hojas-ordenes'] },
         ] as Shot[],
         ...projectLinks.entreHojas,
       },
-      panels: ['Online store', 'Admin panel, PWA'],
+      panels: ['Online store', 'Store on the phone', 'Admin panel, PWA'],
       seeCase: 'View the case',
       liveLabel: 'View live',
       codeLabel: 'Code',
@@ -288,8 +290,8 @@ export const content = {
           id: 'boludez', name: 'La Boludez del Día', tag: 'Live',
           desc: "An Argentine daily word game. I designed, built and launched it, and it's still live at laboludezdeldia.com. React, TypeScript and Tailwind, on Vercel.",
           shots: [
-            { label: 'Stats, desktop and mobile', src: '/projects/boludez-estadisticas.webp', full: FULL['boludez-estadisticas'] },
-            { label: 'Board', src: '/projects/boludez-tablero.webp', full: FULL['boludez-tablero'] },
+            { label: 'Stats, desktop and mobile', takes: TAKES['boludez-estadisticas'] },
+            { label: 'Board', takes: TAKES['boludez-tablero'] },
           ],
           liveLabel: 'Play', ...projectLinks.boludez,
         },
@@ -303,16 +305,16 @@ export const content = {
         {
           id: 'expense', name: 'ExpenseTracker', tag: 'University, mobile',
           desc: 'An app to log expenses, with receipts and cloud sync. React Native, Expo and Firebase, with receipts stored on Cloudinary. Built in sprints.',
-          shots: [{ label: 'Home and expense list', src: '/projects/expense-inicio-gastos.webp', full: FULL['expense-inicio-gastos'] }],
+          shots: [{ label: 'Home and expense list', takes: TAKES['expense-inicio-gastos'] }],
           ...projectLinks.expense,
         },
         {
           id: 'hotel', name: 'HotelManager', tag: 'University, desktop',
           desc: 'Desktop application for managing a hotel. Java and Swing, with a layered architecture: entities, DAO, services, controllers and views.',
           shots: [
-            { label: 'Sign in', src: '/projects/hotel-login.webp', full: FULL['hotel-login'] },
-            { label: 'Dashboard', src: '/projects/hotel-dashboard.webp', full: FULL['hotel-dashboard'] },
-            { label: 'Bookings', src: '/projects/hotel-reservas.webp', full: FULL['hotel-reservas'] },
+            { label: 'Sign in', takes: TAKES['hotel-login'] },
+            { label: 'Dashboard', takes: TAKES['hotel-dashboard'] },
+            { label: 'Bookings', takes: TAKES['hotel-reservas'] },
           ],
           ...projectLinks.hotel,
         },

@@ -29,7 +29,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   const onMq = () => { still = mq.matches; kick(); };
   mq.addEventListener('change', onMq);
 
-  let raf = 0, last = 0, rot = 0.35, vel = 0, scale = 1, slow = 0, dirty = true;
+  let raf = 0, last = 0, rot = 0.35, vel = 0, scale = 1, slow = 0, dirty = true, drawn = false;
   const geo = { x: 0, y: 0, r: 0 };          // luna en pantalla, para saber si la tocan
   const mouse = { x: 0, y: 0, a: 0, on: false };
   const glow = { x: 0, y: 0, set: false };
@@ -95,6 +95,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   };
   const onOut = (e: PointerEvent) => { if (!e.relatedTarget) { mouse.on = false; setOver(false); kick(); } };
   const mark = () => { dirty = true; kick(); };
+  const onResize = () => { drawn = false; mark(); };
 
   window.addEventListener('pointermove', onMove, { passive: true });
   window.addEventListener('pointerdown', onDown, { passive: true });
@@ -102,11 +103,11 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   window.addEventListener('pointercancel', onUp);
   document.addEventListener('pointerout', onOut);
   window.addEventListener('scroll', mark, { passive: true });
-  window.addEventListener('resize', mark);
+  window.addEventListener('resize', onResize);
 
   const frame = (now: number) => {
     raf = 0;
-    const caseOpen = document.documentElement.classList.contains('case-open');
+    const page = document.documentElement.classList;
     const W = cv.clientWidth, H = cv.clientHeight, so = window.scrollY, mobile = W <= 720;
     const hero = document.getElementById('top'), end = document.getElementById('horizon');
     const heroH = hero ? hero.offsetTop + hero.offsetHeight : H;
@@ -124,7 +125,8 @@ export function startScene(cv: HTMLCanvasElement): () => void {
 
     const busy = shots.length > 0 || hits.length > 0 || drag || bh0 >= 0 || Math.abs(vel) > 0.02 || (mouse.on && inHero);
     const gap = busy ? (mobile ? 15 : 0) : mobile ? 30 : 15;
-    if (caseOpen) return;                         // la página del proyecto tapa todo; un scroll o el cierre la despierta
+    // Con la página del proyecto encima no se dibuja, tampoco mientras se abre o se cierra: queda el último cuadro
+    if (page.contains('case-open') || (page.contains('case-lock') && drawn)) { last = 0; return; }
     // Sin luna a la vista no hay nada que animar: se dibuja solo al scrollear
     if (!still && r > 0) raf = requestAnimationFrame(frame);
     if (!dirty && now - last < gap) return;
@@ -189,7 +191,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       return [{ x: cx + pos[0] * r, y: cy - pos[1] * r, tx: cx + tail[0] * r, ty: cy - tail[1] * r, pos, light: clamp(u * 5) }];
     });
 
-    geo.x = cx; geo.y = cy; geo.r = r;
+    geo.x = cx; geo.y = cy; geo.r = r; drawn = started > 0;
     if (hint) {
       const age = now - started;
       const show = !used && inHero && bh0 < 0 && started > 0 && (touch ? age > HINT_IN && age < HINT_OUT : onMoon);
@@ -221,6 +223,6 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     window.removeEventListener('pointercancel', onUp);
     document.removeEventListener('pointerout', onOut);
     window.removeEventListener('scroll', mark);
-    window.removeEventListener('resize', mark);
+    window.removeEventListener('resize', onResize);
   };
 }

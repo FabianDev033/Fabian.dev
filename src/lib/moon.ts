@@ -7,7 +7,10 @@
 const VERT = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 
-const FRAG = `#version 300 es
+// Con FULL lleva también misiles, impactos y agujero negro. Las lunas chicas y el horizonte usan la versión corta,
+// que compila mucho más rápido.
+const frag = (full: boolean) => `#version 300 es
+${full ? '#define FULL' : ''}
 precision highp float;
 uniform sampler2D uTex;
 uniform vec2 uRes, uC, uGlow;
@@ -34,6 +37,7 @@ float vn(vec2 p){
   vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.-15.)+10.);
   return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y);
 }
+#ifdef FULL
 // Cuánto alumbra al punto P de la esfera una luz L suspendida cerca de la superficie (radio 1).
 // Al salir de la normal, la mancha acompaña la curva y se apaga sola del otro lado.
 float lamp(vec3 P, vec3 L, float reach){
@@ -65,6 +69,7 @@ vec2 grains(vec2 h, float time, float outer){
   }
   return vec2(max(dot_, tail), hole)*smoothstep(2.7, 3., rh)*(1. - smoothstep(outer*.75, outer, rh));
 }
+#endif
 void main(){
   vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);   // origen arriba a la izquierda
   vec3 col = BG;
@@ -119,6 +124,7 @@ void main(){
       float t2 = clamp(zl*(.15 + .6*alb) + det, 0., 1.) * (1. - smoothstep(.0, .5, sh));
       m = mix(m, VIO, engrave(px, t2, uPitch) * gl * (1. - ink));
     }
+#ifdef FULL
     // Impactos y misiles alumbran la superficie en 3D. El impacto queda clavado al suelo y gira con la luna.
     if (bh < .3) for (int i = 0; i < 4; i++) {
       float age = uImp[i].w;
@@ -141,9 +147,11 @@ void main(){
         m = mix(m, mix(VIO, INK, smoothstep(.25, .75, f)), engrave(px, t5, uPitch)*(1. - ink));
       }
     }
+#endif
     col = mix(col, m, inside * uAlpha);
   }
 
+#ifdef FULL
   // Misiles: un trazo que se afina hacia la cola
   for (int i = 0; i < 4; i++) {
     vec2 hd = uMis[i].xy, ab = hd - uMis[i].zw; float L2 = dot(ab, ab);
@@ -213,6 +221,7 @@ void main(){
     float sw = (bh - .35)/.6;
     if (sw > 0. && sw < 1.) col = mix(col, INK, (1. - smoothstep(.4, 1.8, abs(length(d) - uR*(.52 + 1.5*sw))/uDpr))*(1. - sw)*.7);
   }
+#endif
   o = vec4(col, 1.);
 }`;
 
@@ -253,12 +262,12 @@ export function engraveOnce(cv: HTMLCanvasElement, texUrl: string, dpr: number, 
     cv.getContext('2d')?.drawImage(tmp, 0, 0);
     moon!.destroy();
     tmp.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
-  }) : null;
+  }, false) : null;
   return () => moon?.destroy();
 }
 
 /** Devuelve null si el navegador no tiene WebGL2 (ahí queda la imagen fija de respaldo). */
-export function createMoon(cv: HTMLCanvasElement, texUrl: string, onReady?: () => void): MoonRenderer | null {
+export function createMoon(cv: HTMLCanvasElement, texUrl: string, onReady?: () => void, full = true): MoonRenderer | null {
   const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
   if (!gl) return null;
 
@@ -268,7 +277,7 @@ export function createMoon(cv: HTMLCanvasElement, texUrl: string, onReady?: () =
 
   const setup = (): boolean => {
     const prog = gl.createProgram()!;
-    for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
+    for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, frag(full)]] as const) {
       const s = gl.createShader(type)!;
       gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) { console.error(gl.getShaderInfoLog(s)); return false; }

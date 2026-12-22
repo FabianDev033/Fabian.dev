@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { content, LINKS, type Copy } from './content';
 import { startScene } from './lib/scene';
+import { warmMiniMoon } from './lib/miniMoon';
 import { useLang, useNow } from './lib/hooks';
 import { Header } from './components/Header';
 import { Profile } from './components/Profile';
@@ -30,6 +31,7 @@ function Background() {
       if (!alive) return;
       el.classList.add('done');
       setTimeout(() => el.remove(), 700);
+      setTimeout(warmMiniMoon, 2500);   // con el inicio ya quieto, para que abrir el caso sea instantáneo
     });
     return () => { alive = false; };
   }, []);
@@ -48,7 +50,6 @@ function Hero({ t }: { t: Copy }) {
     <section id="top" className="hero">
       <h1>Fabian<br />Barzola</h1>
       <p className="hero-role">{t.hero.role}</p>
-      <p className="hero-tagline">{t.hero.tagline}</p>
       <div className="hero-foot">
         <p className="hero-status">
           <span className="available">{t.about.status.replace(' · ', ', ')}</span>
