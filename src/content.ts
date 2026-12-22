@@ -22,29 +22,48 @@ export type CaseStep = { tag: string; title: string; text: string; shots?: numbe
 export type Take = { src: string; ratio: number };
 export type Shot = { label: string; takes: Take[] };
 export type Project = {
-  clip?: ClipData;
   id: string;
-  /** Cuál de los grupos de capturas se ve en la pantalla. Si falta, el primero. */
-  cover?: number;
+  /** Color propio del proyecto, tomado de sus pantallas. */
+  tone: string;
+  /** Video corto: va primero en el carrusel. */
+  clip?: ClipData & { caption: string };
   name: string;
   tag: string;
   desc: string;
+  /** Cada grupo es una imagen del carrusel. */
   shots: Shot[];
+  /** Si está, el proyecto tiene su propia página, corta. */
+  mini?: MiniCase;
   live?: string;
   liveLabel?: string;
   code?: string;
+};
+export type MiniCase = {
+  /** La dirección: /proyectos/<slug> */
+  slug: string;
+  lead: string;
+  facts: [string, string][];
+  blocks: { tag: string; title: string; text: string; stat?: [string, string] }[];
 };
 
 // Capturas de cada proyecto, tal cual, sin recuadro. Para cambiar una, se reemplaza el archivo en /public/projects/full.
 // La proporción arma la tira: todas quedan a la misma altura.
 const take = (ratio: number) => (name: string): Take => ({ src: `/projects/full/${name}.webp`, ratio });
-const desk = take(1.94), phone = take(0.495), half = take(0.68);
+const desk = take(1.94), phone = take(0.495), half = take(0.68), wide = take(16 / 9);
 const TAKES = {
   'entre-hojas-tienda': [desk('entre-hojas-tienda-1'), phone('entre-hojas-tienda-2')],
   'entre-hojas-dashboard': [desk('entre-hojas-dashboard-1'), phone('entre-hojas-dashboard-2')],
   'entre-hojas-ordenes': [desk('entre-hojas-ordenes-1'), phone('entre-hojas-ordenes-2')],
-  'boludez-estadisticas': [desk('boludez-estadisticas-1'), phone('boludez-estadisticas-2')],
-  'boludez-tablero': [desk('boludez-tablero-1')],
+  'minimars-ruta': [wide('minimars-ruta')],
+  'minimars-gale': [wide('minimars-gale')],
+  'minimars-sector': [wide('minimars-sector')],
+  'minimars-salida': [wide('minimars-salida')],
+  'minimars-dado': [wide('minimars-dado')],
+  'minimars-album': [wide('minimars-album')],
+  'boludez-partida': [wide('boludez-partida-1')],
+  'boludez-celular': [phone('boludez-reglas-2'), phone('boludez-partida-2'), phone('boludez-estadisticas-2')],
+  'boludez-estadisticas': [desk('boludez-estadisticas-1')],
+  'boludez-reglas': [wide('boludez-reglas-1')],
   'hotel-login': [desk('hotel-login-1')],
   'hotel-dashboard': [desk('hotel-dashboard-1')],
   'hotel-reservas': [desk('hotel-reservas-1')],
@@ -52,6 +71,8 @@ const TAKES = {
 };
 
 const GH = 'https://github.com/FabianDev033/';
+// Un color por proyecto, apagado para que convivan: el suelo de Marte, las casillas acertadas, y el de cada interfaz.
+const TONES = { miniMars: '#E08A5B', boludez: '#6FC26B', expense: '#8C8CF5', hotel: '#6BA6D6' };
 const projectLinks = {
   entreHojas: { live: 'https://entre-hojas-ashen.vercel.app/', code: GH + 'Entre-Hojas' }, // temporal hasta tener dominio propio
   miniMars: { live: 'https://minimars-one.vercel.app', code: GH + 'miniMars-SpaceApp/tree/v2' },
@@ -129,35 +150,63 @@ export const content = {
       othersTitle: 'Otros proyectos',
       others: [
         {
-          id: 'minimars', name: 'MiniMars', tag: 'NASA Space Apps',
+          id: 'minimars', tone: TONES.miniMars, name: 'MiniMars', tag: 'NASA Space Apps',
           desc: 'Un Marte en 3D para recorrer la ruta real de Curiosity o salir a jugar una expedición. Proyecto en equipo del NASA Space Apps Challenge. Next.js, TypeScript y Three.js.',
-          shots: [],
-          clip: { src: '/projects/minimars-clip.mp4', poster: '/projects/minimars-poster.webp', label: 'Recorrido por MiniMars: del planeta al cráter Gale y la ruta de Curiosity', play: 'Reproducir', pause: 'Pausar' },
+          shots: [
+            { label: 'Explorar, la ruta de Curiosity', takes: TAKES['minimars-ruta'] },
+            { label: 'Explorar, el cráter Gale', takes: TAKES['minimars-gale'] },
+            { label: 'Explorar, el sector boxwork', takes: TAKES['minimars-sector'] },
+            { label: 'Jugar, elegir el camino', takes: TAKES['minimars-salida'] },
+            { label: 'Jugar, arriesgar o guardar', takes: TAKES['minimars-dado'] },
+            { label: 'Jugar, el álbum de fotos', takes: TAKES['minimars-album'] },
+          ],
+          clip: { caption: 'Recorrido', src: '/projects/minimars-clip.mp4', poster: '/projects/minimars-poster.webp', label: 'Recorrido por MiniMars: del planeta al cráter Gale y la ruta de Curiosity', play: 'Reproducir', pause: 'Pausar' },
           liveLabel: 'En vivo', ...projectLinks.miniMars,
+          mini: {
+            slug: 'minimars',
+            lead: 'Un Marte en 3D para recorrer o para jugar, hecho con fotos, mapas y relieve de la NASA.',
+            facts: [['Rol', 'Desarrollo, en un equipo de tres.'], ['Estado', 'En línea'], ['Stack', 'Next.js, TypeScript y Three.js']],
+            blocks: [
+              { tag: 'Explorar', title: 'La ruta real de Curiosity', text: 'El camino que hizo el rover, con 12 paradas para bajar y mirar. En el sector boxwork, cada dato dice si fue medido, derivado o simulado.', stat: ['38,9 km', 'de recorrido'] },
+              { tag: 'Jugar', title: 'Una expedición por turnos', text: 'Elegís el camino, tirás un dado y decidís si arriesgás o guardás lo que juntaste. Hay que volver con oxígeno, y en el camino aparecen fotos de Curiosity.', stat: ['28', 'fotos reales en el álbum'] },
+              { tag: 'Código', title: 'El juego, separado del 3D', text: 'Las reglas son funciones puras con tests, que no saben nada de la pantalla. Por eso una salida se puede guardar y retomar.' },
+            ],
+          },
         },
         {
-          id: 'boludez', name: 'La Boludez del Día', tag: 'En línea',
+          id: 'boludez', tone: TONES.boludez, name: 'La Boludez del Día', tag: 'Proyecto propio',
           desc: 'Juego diario de palabras argentino. Lo diseñé, lo desarrollé y lo publiqué, y sigue en línea en laboludezdeldia.com. React, TypeScript y Tailwind, en Vercel.',
           shots: [
-            { label: 'Estadísticas, escritorio y celular', takes: TAKES['boludez-estadisticas'] },
-            { label: 'Tablero', takes: TAKES['boludez-tablero'] },
+            { label: 'Una partida', takes: TAKES['boludez-partida'] },
+            { label: 'En el celular', takes: TAKES['boludez-celular'] },
+            { label: 'Estadísticas', takes: TAKES['boludez-estadisticas'] },
+            { label: 'Las reglas', takes: TAKES['boludez-reglas'] },
           ],
           liveLabel: 'Jugar', ...projectLinks.boludez,
+          mini: {
+            slug: 'la-boludez-del-dia',
+            lead: 'Un juego diario para adivinar una palabra argentina en seis intentos.',
+            facts: [['Rol', 'Diseño, desarrollo y publicación.'], ['Estado', 'En línea'], ['Stack', 'React, TypeScript, Vite y Tailwind']],
+            blocks: [
+              { tag: 'El juego', title: 'Palabras de acá', text: 'De «asado» a «ahre»: una lista propia con palabras y dichos que se usan en Argentina.', stat: ['580', 'palabras para adivinar'] },
+              { tag: 'Dificultad', title: 'Tres modos', text: 'Fácil con cuatro letras, normal con cinco y difícil con palabras más largas. Cada modo lleva sus estadísticas y su racha.' },
+              { tag: 'Detalle', title: 'Avisa antes de gastar un intento', text: 'Si la palabra está repetida, incompleta o no existe, el juego lo dice y el intento no se pierde.', stat: ['11 mil', 'palabras que reconoce'] },
+            ],
+          },
         },
         {
-          id: 'expense', name: 'ExpenseTracker', tag: 'Facultad, mobile',
+          id: 'expense', tone: TONES.expense, name: 'ExpenseTracker', tag: 'Facultad, mobile',
           desc: 'App para registrar gastos, con comprobantes y sincronización en la nube. React Native, Expo y Firebase, con los comprobantes en Cloudinary. Desarrollada por sprints.',
           shots: [{ label: 'Inicio y listado de gastos', takes: TAKES['expense-inicio-gastos'] }],
           ...projectLinks.expense,
         },
         {
-          id: 'hotel', name: 'HotelManager', tag: 'Facultad, escritorio',
-          cover: 1,
+          id: 'hotel', tone: TONES.hotel, name: 'HotelManager', tag: 'Facultad, escritorio',
           desc: 'Aplicación de escritorio para la gestión de un hotel. Java y Swing, con una arquitectura en capas: entidades, DAO, servicios, controladores y vistas.',
           shots: [
-            { label: 'Ingreso', takes: TAKES['hotel-login'] },
             { label: 'Dashboard', takes: TAKES['hotel-dashboard'] },
             { label: 'Reservas', takes: TAKES['hotel-reservas'] },
+            { label: 'Ingreso', takes: TAKES['hotel-login'] },
           ],
           ...projectLinks.hotel,
         },
@@ -289,35 +338,63 @@ export const content = {
       othersTitle: 'Other projects',
       others: [
         {
-          id: 'minimars', name: 'MiniMars', tag: 'NASA Space Apps',
+          id: 'minimars', tone: TONES.miniMars, name: 'MiniMars', tag: 'NASA Space Apps',
           desc: "A 3D Mars where you can follow Curiosity's real route or play your own expedition. A team project from the NASA Space Apps Challenge. Next.js, TypeScript and Three.js.",
-          shots: [],
-          clip: { src: '/projects/minimars-clip.mp4', poster: '/projects/minimars-poster.webp', label: 'A tour of MiniMars: from the planet to Gale crater and the route of Curiosity', play: 'Play', pause: 'Pause' },
+          shots: [
+            { label: 'Explore, the route of Curiosity', takes: TAKES['minimars-ruta'] },
+            { label: 'Explore, Gale crater', takes: TAKES['minimars-gale'] },
+            { label: 'Explore, the boxwork sector', takes: TAKES['minimars-sector'] },
+            { label: 'Play, choosing a path', takes: TAKES['minimars-salida'] },
+            { label: 'Play, risk it or bank it', takes: TAKES['minimars-dado'] },
+            { label: 'Play, the photo album', takes: TAKES['minimars-album'] },
+          ],
+          clip: { caption: 'Tour', src: '/projects/minimars-clip.mp4', poster: '/projects/minimars-poster.webp', label: 'A tour of MiniMars: from the planet to Gale crater and the route of Curiosity', play: 'Play', pause: 'Pause' },
           liveLabel: 'Live', ...projectLinks.miniMars,
+          mini: {
+            slug: 'minimars',
+            lead: 'A 3D Mars to travel across or to play, built with NASA photos, maps and terrain.',
+            facts: [['Role', 'Development, in a team of three.'], ['Status', 'Live'], ['Stack', 'Next.js, TypeScript and Three.js']],
+            blocks: [
+              { tag: 'Explore', title: "Curiosity's real route", text: 'The path the rover took, with 12 stops where you can land and look around. In the boxwork sector, every figure says whether it was measured, derived or simulated.', stat: ['38.9 km', 'of route'] },
+              { tag: 'Play', title: 'A turn-based expedition', text: 'You choose a path, roll a die and decide whether to risk what you found or bank it. You have to make it back with oxygen, and photos by Curiosity turn up along the way.', stat: ['28', 'real photos in the album'] },
+              { tag: 'Code', title: 'The game, kept apart from the 3D', text: 'The rules are pure functions with tests that know nothing about the screen. That is why a run can be saved and picked up later.' },
+            ],
+          },
         },
         {
-          id: 'boludez', name: 'La Boludez del Día', tag: 'Live',
+          id: 'boludez', tone: TONES.boludez, name: 'La Boludez del Día', tag: 'Personal project',
           desc: "An Argentine daily word game. I designed, built and launched it, and it's still live at laboludezdeldia.com. React, TypeScript and Tailwind, on Vercel.",
           shots: [
-            { label: 'Stats, desktop and mobile', takes: TAKES['boludez-estadisticas'] },
-            { label: 'Board', takes: TAKES['boludez-tablero'] },
+            { label: 'A game in progress', takes: TAKES['boludez-partida'] },
+            { label: 'On the phone', takes: TAKES['boludez-celular'] },
+            { label: 'Stats', takes: TAKES['boludez-estadisticas'] },
+            { label: 'The rules', takes: TAKES['boludez-reglas'] },
           ],
           liveLabel: 'Play', ...projectLinks.boludez,
+          mini: {
+            slug: 'la-boludez-del-dia',
+            lead: 'A daily game where you guess an Argentine word in six tries.',
+            facts: [['Role', 'Design, development and launch.'], ['Status', 'Live'], ['Stack', 'React, TypeScript, Vite and Tailwind']],
+            blocks: [
+              { tag: 'The game', title: 'Words from here', text: 'From “asado” to “ahre”: my own list of words and sayings people use in Argentina.', stat: ['580', 'words to guess'] },
+              { tag: 'Difficulty', title: 'Three modes', text: 'Easy with four letters, normal with five and hard with longer words. Each mode keeps its own stats and streak.' },
+              { tag: 'Detail', title: 'It warns you before you lose a try', text: 'If the word is repeated, incomplete or not real, the game says so and the try is not spent.', stat: ['11,000', 'words it recognises'] },
+            ],
+          },
         },
         {
-          id: 'expense', name: 'ExpenseTracker', tag: 'University, mobile',
+          id: 'expense', tone: TONES.expense, name: 'ExpenseTracker', tag: 'University, mobile',
           desc: 'An app to log expenses, with receipts and cloud sync. React Native, Expo and Firebase, with receipts stored on Cloudinary. Built in sprints.',
           shots: [{ label: 'Home and expense list', takes: TAKES['expense-inicio-gastos'] }],
           ...projectLinks.expense,
         },
         {
-          id: 'hotel', name: 'HotelManager', tag: 'University, desktop',
-          cover: 1,
+          id: 'hotel', tone: TONES.hotel, name: 'HotelManager', tag: 'University, desktop',
           desc: 'Desktop application for managing a hotel. Java and Swing, with a layered architecture: entities, DAO, services, controllers and views.',
           shots: [
-            { label: 'Sign in', takes: TAKES['hotel-login'] },
             { label: 'Dashboard', takes: TAKES['hotel-dashboard'] },
             { label: 'Bookings', takes: TAKES['hotel-reservas'] },
+            { label: 'Sign in', takes: TAKES['hotel-login'] },
           ],
           ...projectLinks.hotel,
         },

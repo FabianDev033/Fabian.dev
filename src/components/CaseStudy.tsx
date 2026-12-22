@@ -1,20 +1,24 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { EMAIL, LINKS, type Copy } from '../content';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { EMAIL, LINKS, type Copy, type MiniCase, type Project } from '../content';
 import { startMiniMoon } from '../lib/miniMoon';
 import { Horizon } from './Horizon';
+import { Carousel } from './Carousel';
 import { Tira } from './Tira';
 
 // Página de un proyecto ("bitácora en grilla"). Se abre encima del sitio con la transición
 // "órbita": la mini luna baja desde arriba, como si viniera del hero, y se achica hasta la
 // esquina; el título crece desde la lista. La luna marca las fases según cuánto leíste.
+// Entre Hojas tiene el caso completo; los proyectos con `mini`, una versión corta con el mismo marco.
 
 const EASE = 'cubic-bezier(.45,0,.2,1)';
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-type Props = { t: Copy; open: boolean; onClose: () => void; origin: () => HTMLElement | null };
+type Props = { t: Copy; slug: string | null; onClose: () => void; origin: (slug: string) => HTMLElement | null };
 
-export function CaseStudy({ t, open, onClose, origin }: Props) {
-  const [mounted, setMounted] = useState(open);
+export function CaseStudy({ t, slug, onClose, origin }: Props) {
+  // El que está en pantalla: sigue puesto mientras se cierra
+  const [shown, setShown] = useState(slug);
+  const open = !!slug, mounted = !!shown;
   const [settled, setSettled] = useState(false);   // terminó de abrirse: recién ahí se arma lo que está más abajo
   const root = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -23,9 +27,10 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
   const sky = useRef<HTMLCanvasElement>(null);
   const prog = useRef(0);
   const busy = useRef(false);
-  const c = t.caseStudy, m = t.work.main;
+  const c = t.caseStudy, w = t.work;
+  const other = w.others.find((p) => p.mini?.slug === shown), mini = other?.mini, m = other ?? w.main;
 
-  if (open && !mounted) setMounted(true);
+  if (slug && slug !== shown) setShown(slug);
 
   /** Animaciones de la transición. `rev` las corre al revés para volver. */
   const run = (rev: boolean): Promise<Animation[]> => {
@@ -54,7 +59,7 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
       { ...o, duration: 1000, easing: EASE },
     ));
     // Título: viaja desde el nombre en la lista y crece
-    const from = origin();
+    const from = origin(shown!);
     let fly: HTMLElement | null = null;
     if (from) {
       const a = from.getBoundingClientRect(), cs = getComputedStyle(ti);
@@ -155,11 +160,11 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
     busy.current = true;
     run(true).then((list) => {
       busy.current = false;
-      setMounted(false);
+      setShown(null);
       setSettled(false);
       // Lo que quedó congelado fuera de la página (el título de la lista) vuelve a su estado normal
       list.forEach((a) => { const tg = (a.effect as KeyframeEffect | null)?.target; if (tg && !root.current?.contains(tg)) a.cancel(); });
-      origin()?.closest('article')?.querySelector<HTMLElement>('.case-open-btn')?.focus({ preventScroll: true });
+      origin(shown!)?.closest('article, li')?.querySelector<HTMLElement>('.case-open-btn')?.focus({ preventScroll: true });
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -179,15 +184,15 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
     prog.current = p;
   };
 
-  const Links = () => (
-    <div className="case-meta">
-      {m.live && <a className="btn-solid" href={m.live} target="_blank" rel="noopener">{t.work.liveLabel}</a>}
-      {m.code && <span className="links mono"><a href={m.code} target="_blank" rel="noopener">{t.work.codeLabel}</a></span>}
-    </div>
-  );
+  const facts: [string, string][] = mini?.facts ?? [
+    [c.goalTitle, c.goal], [c.roleTitle, c.role], [c.stateTitle, c.state], [c.stackTitle, c.stack.join(', ')],
+  ];
 
   return (
-    <div className="cs" ref={root} role="dialog" aria-modal="true" aria-labelledby="cs-title" onScroll={onScroll}>
+    <div
+      className={`cs ${mini ? 'mini' : ''}`} ref={root} role="dialog" aria-modal="true" aria-labelledby="cs-title" onScroll={onScroll}
+      style={other && ({ '--tone': other.tone } as CSSProperties)}
+    >
       <canvas className="cs-sky" ref={sky} aria-hidden="true" />
       <div className="cs-bar">
         <button type="button" className="btn-outline" onClick={() => !busy.current && onClose()}>{c.back}</button>
@@ -198,51 +203,22 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
         <div className="cs-in">
           <header className="cs-head">
             <div>
-              <p className="mono accent">{c.kick}</p>
+              <p className="mono accent">{other?.tag ?? c.kick}</p>
               <h1 id="cs-title" className="cs-title" ref={title} tabIndex={-1}>{m.name}</h1>
-              <p className="cs-lead">{c.lead}</p>
-              <Links />
+              <p className="cs-lead">{mini?.lead ?? c.lead}</p>
+              <div className="case-meta">
+                {m.live && <a className="btn-solid" href={m.live} target="_blank" rel="noopener">{other?.liveLabel ?? w.liveLabel}</a>}
+                {m.code && <span className="links mono"><a href={m.code} target="_blank" rel="noopener">{w.codeLabel}</a></span>}
+              </div>
             </div>
             <dl className="case-facts">
-              <div><dt className="mono">{c.goalTitle}</dt><dd>{c.goal}</dd></div>
-              <div><dt className="mono">{c.roleTitle}</dt><dd>{c.role}</dd></div>
-              <div><dt className="mono">{c.stateTitle}</dt><dd>{c.state}</dd></div>
-              <div><dt className="mono">{c.stackTitle}</dt><dd>{c.stack.join(', ')}</dd></div>
+              {facts.map(([k, v]) => <div key={k}><dt className="mono">{k}</dt><dd>{v}</dd></div>)}
             </dl>
           </header>
 
-          <h2 className="sr">{c.logTitle}</h2>
-          <ol className="plates">
-            {(settled ? c.steps : c.steps.slice(0, 1)).map((s, i) => (
-              <li key={i} className={`plate ${s.shots ? 'main' : s.code ? 'panel wide' : 'panel'}`}>
-                {/* Del primer grupo va todo; de los demás, solo el celular. El resto está en el visor. */}
-                {s.shots && <Tira shots={m.shots} pick={(f) => f.shot === s.shots![0] || (s.shots!.includes(f.shot) && f.ratio < 1)} eager={!i} labels={t.work.viewer} />}
-                <div className="plate-text">
-                  <p className="mono muted">{s.tag}</p>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                </div>
-                {s.stat && <p className="stat"><b>{s.stat[0]}</b> {s.stat[1]}</p>}
-                {s.code && <pre className="cs-code"><code>{s.code}</code></pre>}
-              </li>
-            ))}
-          </ol>
+          {other && mini ? <MiniBody p={other} blocks={mini.blocks} labels={w.viewer} /> : <MainBody t={t} settled={settled} />}
 
           {settled && <>
-          <h2 className="cs-h">{c.learnedTitle}</h2>
-          <div className="learn">
-            <p>{c.learned}</p>
-            <ul>{c.learnedList.map((x) => <li key={x}>{x}</li>)}</ul>
-          </div>
-
-          <h2 className="cs-h">{c.quoteTitle}</h2>
-          <figure className="quote">
-            <blockquote>{c.quote.map((q) => <p key={q}>“{q}”</p>)}</blockquote>
-            <figcaption>
-              <b>{c.quoteBy}</b><br />{c.quoteRole}{c.quoteNote && `. ${c.quoteNote}`}
-            </figcaption>
-          </figure>
-
           <h2 className="cs-h">{t.contact.label}</h2>
           <div className="cs-end">
             <a className="mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
@@ -257,5 +233,67 @@ export function CaseStudy({ t, open, onClose, origin }: Props) {
         {settled && <Horizon />}
       </div>
     </div>
+  );
+}
+
+/** Caso corto: las imágenes y tres cosas para contar. */
+function MiniBody({ p, blocks, labels }: { p: Project; blocks: MiniCase['blocks']; labels: Copy['work']['viewer'] }) {
+  return (
+    <>
+      <Carousel p={p} labels={labels} />
+      <ul className="plates">
+        {blocks.map((b) => (
+          <li key={b.title} className="plate panel">
+            <div className="plate-text">
+              <p className="mono muted">{b.tag}</p>
+              <h2>{b.title}</h2>
+              <p>{b.text}</p>
+            </div>
+            {b.stat && <p className="stat"><b>{b.stat[0]}</b> {b.stat[1]}</p>}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** Entre Hojas, el caso completo. */
+function MainBody({ t, settled }: { t: Copy; settled: boolean }) {
+  const c = t.caseStudy, m = t.work.main;
+  return (
+    <>
+      <h2 className="sr">{c.logTitle}</h2>
+      <ol className="plates">
+        {(settled ? c.steps : c.steps.slice(0, 1)).map((s, i) => (
+          <li key={i} className={`plate ${s.shots ? 'main' : s.code ? 'panel wide' : 'panel'}`}>
+            {/* Del primer grupo va todo; de los demás, solo el celular. El resto está en el visor. */}
+            {s.shots && <Tira shots={m.shots} pick={(f) => f.shot === s.shots![0] || (s.shots!.includes(f.shot) && f.ratio < 1)} eager={!i} labels={t.work.viewer} />}
+            <div className="plate-text">
+              <p className="mono muted">{s.tag}</p>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+            {s.stat && <p className="stat"><b>{s.stat[0]}</b> {s.stat[1]}</p>}
+            {s.code && <pre className="cs-code"><code>{s.code}</code></pre>}
+          </li>
+        ))}
+      </ol>
+
+      {settled && <>
+      <h2 className="cs-h">{c.learnedTitle}</h2>
+      <div className="learn">
+        <p>{c.learned}</p>
+        <ul>{c.learnedList.map((x) => <li key={x}>{x}</li>)}</ul>
+      </div>
+
+      <h2 className="cs-h">{c.quoteTitle}</h2>
+      <figure className="quote">
+        <blockquote>{c.quote.map((q) => <p key={q}>“{q}”</p>)}</blockquote>
+        <figcaption>
+          <b>{c.quoteBy}</b><br />{c.quoteRole}{c.quoteNote && `. ${c.quoteNote}`}
+        </figcaption>
+      </figure>
+      </>}
+    </>
   );
 }

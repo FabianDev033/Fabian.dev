@@ -1,9 +1,8 @@
-import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
 import type { Copy } from '../content';
-import { Clip } from './Clip';
+import { Carousel } from './Carousel';
 import { Section } from './Section';
 import { Reveal } from './Reveal';
-import { Tira } from './Tira';
 
 function Links({ live, liveLabel, code, codeLabel }: { live?: string; liveLabel: string; code?: string; codeLabel: string }) {
   if (!live && !code) return null;
@@ -17,7 +16,7 @@ function Links({ live, liveLabel, code, codeLabel }: { live?: string; liveLabel:
 
 const wide = () => window.matchMedia('(min-width: 961px)').matches;
 
-export function Projects({ t, onOpenCase }: { t: Copy; onOpenCase: () => void }) {
+export function Projects({ t, onOpenCase }: { t: Copy; onOpenCase: (slug: string) => void }) {
   // Otros proyectos: siempre hay uno en pantalla. En compu alcanza con pasar el mouse, con una pausa mínima para no saltar de más.
   const [open, setOpen] = useState<string | null>(t.work.others[0].id);
   const wait = useRef(0);
@@ -32,6 +31,12 @@ export function Projects({ t, onOpenCase }: { t: Copy; onOpenCase: () => void })
     window.clearTimeout(wait.current);
     wait.current = window.setTimeout(() => setOpen(id), 130);
   };
+  // Los casos son links de verdad: con Ctrl o el botón del medio se abren en otra pestaña
+  const toCase = (e: MouseEvent, slug: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    onOpenCase(slug);
+  };
   const w = t.work, m = w.main, c = t.caseStudy, result = c.steps.find((s) => s.stat?.[0].startsWith('~'))?.stat;
   // La tienda en los dos tamaños y el panel como lo usa el dueño, en el celular
   const cover = [...m.shots[0].takes, m.shots[1].takes[1]];
@@ -40,7 +45,7 @@ export function Projects({ t, onOpenCase }: { t: Copy; onOpenCase: () => void })
       <article className="case">
         <a
           className="stage tira" href="/proyectos/entre-hojas" tabIndex={-1} aria-hidden="true"
-          onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onOpenCase(); }}
+          onClick={(e) => toCase(e, 'entre-hojas')}
         >
           {cover.map((f, i) => (
             <span key={f.src} className={`take ${f.ratio < 1 ? 'tall' : ''}`} style={{ '--r': f.ratio } as CSSProperties}>
@@ -51,12 +56,12 @@ export function Projects({ t, onOpenCase }: { t: Copy; onOpenCase: () => void })
         </a>
         <div className="case-text">
           <div>
-            <h3 className="case-title">{m.name}</h3>
+            <h3 className="case-title" data-case="entre-hojas">{m.name}</h3>
             <p className="case-desc">{m.desc}</p>
             <div className="case-meta">
               <a
                 className="btn-solid case-open-btn" href="/proyectos/entre-hojas"
-                onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onOpenCase(); }}
+                onClick={(e) => toCase(e, 'entre-hojas')}
               >
                 {w.seeCase}
               </a>
@@ -77,19 +82,22 @@ export function Projects({ t, onOpenCase }: { t: Copy; onOpenCase: () => void })
         {w.others.map((p) => {
           const on = open === p.id;
           return (
-            <li key={p.id}>
+            <li key={p.id} style={{ '--tone': p.tone } as CSSProperties}>
               <button
                 type="button" className="pick" aria-expanded={on} aria-controls={`p-${p.id}`}
                 onClick={(e) => pick(e.currentTarget, on ? null : p.id, p.id)} onPointerEnter={(e) => hover(e, p.id)} onPointerLeave={() => window.clearTimeout(wait.current)}
               >
-                <b>{p.name}</b>
+                <b data-case={p.mini?.slug}>{p.name}</b>
                 <span className="mono">{p.tag}</span>
               </button>
               <div id={`p-${p.id}`} className={`screen ${on ? 'on' : ''}`} inert={!on}>
-                {p.clip ? on && <Clip {...p.clip} /> : <Tira shots={p.shots} pick={(f) => f.shot === (p.cover ?? 0) && (f.ratio > 1 || p.shots[0].takes[0].ratio < 1)} labels={w.viewer} />}
+                <Carousel p={p} on={on} labels={w.viewer} />
                 <div className="screen-text">
                   <p>{p.desc}</p>
-                  <Links live={p.live} liveLabel={p.liveLabel ?? w.liveLabel} code={p.code} codeLabel={w.codeLabel} />
+                  <div className="screen-links">
+                    {p.mini && <a className="btn-outline case-open-btn" href={`/proyectos/${p.mini.slug}`} onClick={(e) => toCase(e, p.mini!.slug)}>{w.seeCase}</a>}
+                    <Links live={p.live} liveLabel={p.liveLabel ?? w.liveLabel} code={p.code} codeLabel={w.codeLabel} />
+                  </div>
                 </div>
               </div>
             </li>

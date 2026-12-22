@@ -10,8 +10,9 @@ import { Now } from './components/Now';
 import { Contact } from './components/Contact';
 import { CaseStudy } from './components/CaseStudy';
 
-const CASE_PATH = '/proyectos/entre-hojas';
-const isCasePath = () => location.pathname.replace(/\/$/, '') === CASE_PATH;
+const CASES = ['entre-hojas', ...content.es.work.others.flatMap((p) => p.mini?.slug ?? [])];
+/** Qué caso pide la dirección, si es que pide uno que existe. */
+const caseInPath = () => CASES.find((slug) => location.pathname.replace(/\/$/, '') === `/proyectos/${slug}`) ?? null;
 
 function Background() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -68,30 +69,30 @@ export default function App() {
   const [lang, setLang] = useLang();
   const t = content[lang];
 
-  // Página del proyecto: ruta propia (/proyectos/entre-hojas) que se abre encima del sitio
-  const [caseOpen, setCaseOpen] = useState(isCasePath);
+  // Página del proyecto: ruta propia (/proyectos/…) que se abre encima del sitio
+  const [caseSlug, setCaseSlug] = useState(caseInPath);
   const fromList = useRef(false);
   useEffect(() => {
-    const onPop = () => setCaseOpen(isCasePath());
+    const onPop = () => setCaseSlug(caseInPath());
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
-  const openCase = () => {
+  const openCase = (slug: string) => {
     fromList.current = true;
-    history.pushState({ case: true }, '', CASE_PATH);
-    setCaseOpen(true);
+    history.pushState({ case: true }, '', `/proyectos/${slug}`);
+    setCaseSlug(slug);
   };
   const closeCase = () => {
     if ((history.state as { case?: boolean } | null)?.case) history.back();
-    else { history.replaceState(null, '', '/#work'); setCaseOpen(false); }
+    else { history.replaceState(null, '', '/#work'); setCaseSlug(null); }
   };
-  const origin = () => (fromList.current ? document.querySelector<HTMLElement>('#work .case-title') : null);
+  const origin = (slug: string) => (fromList.current ? document.querySelector<HTMLElement>(`#work [data-case="${slug}"]`) : null);
 
   return (
     <>
       <Background />
       <span id="moon-hint" className="moon-hint" aria-hidden="true">{t.hero.hint}</span>
-      <div className="page" inert={caseOpen}>
+      <div className="page" inert={!!caseSlug}>
         <a className="skip" href="#about">{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
         <Header t={t} onToggleLang={() => setLang(lang === 'es' ? 'en' : 'es')} />
         <main>
@@ -109,7 +110,7 @@ export default function App() {
           <div id="horizon" className="horizon" aria-hidden="true" />
         </main>
       </div>
-      <CaseStudy t={t} open={caseOpen} onClose={closeCase} origin={origin} />
+      <CaseStudy t={t} slug={caseSlug} onClose={closeCase} origin={origin} />
     </>
   );
 }
