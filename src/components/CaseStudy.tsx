@@ -224,7 +224,7 @@ export function CaseStudy({ t, slug, onClose, origin }: Props) {
           <div className="cs-end">
             <a className="mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
             <div className="links mono">
-              <a href={LINKS.cv} download="Fabian-Barzola-CV.pdf">{t.contact.cv}</a>
+              <a href={t.contact.cvHref} download={t.contact.cvFile}>{t.contact.cv}</a>
               <a href={LINKS.linkedin} target="_blank" rel="noopener">LinkedIn</a>
               <a href={LINKS.github} target="_blank" rel="noopener">GitHub</a>
             </div>
@@ -266,7 +266,7 @@ function MainBody({ t, settled }: { t: Copy; settled: boolean }) {
       <h2 className="sr">{c.logTitle}</h2>
       <ol className="plates">
         {(settled ? c.steps : c.steps.slice(0, 1)).map((s, i) => (
-          <li key={i} className={`plate ${s.shots ? 'main' : s.code ? 'panel wide' : s.clip ? 'panel wide duo' : 'panel'}`}>
+          <li key={i} className={`plate ${s.shots ? 'main' : s.code ? 'panel wide' : s.clip ? 'panel wide duo' : s.facts ? 'panel wide' : 'panel'}`}>
             {/* Del primer grupo va todo; de los demás, solo el celular. El resto está en el visor. */}
             {s.shots && <Tira shots={m.shots} pick={(f) => f.shot === s.shots![0] || (s.shots!.includes(f.shot) && f.ratio < 1)} eager={!i} labels={t.work.viewer} />}
             <div className="plate-text">
@@ -276,6 +276,11 @@ function MainBody({ t, settled }: { t: Copy; settled: boolean }) {
             </div>
             {s.stat && <p className="stat"><b>{s.stat[0]}</b> {s.stat[1]}</p>}
             {s.clip && <Clip {...s.clip} />}
+            {s.facts && (
+              <dl className="case-facts">
+                {s.facts.map(([k, v]) => <div key={k}><dt className="mono">{k}</dt><dd>{v}</dd></div>)}
+              </dl>
+            )}
             {s.code && <pre className="cs-code"><code>{s.code}</code></pre>}
           </li>
         ))}

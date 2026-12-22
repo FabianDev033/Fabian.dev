@@ -177,7 +177,10 @@ input:focus, textarea:focus { border-color: var(--accent); }
   :root { --pad: 22px; }
   .header { padding-top: 20px; padding-bottom: 20px; }
   .header nav { gap: 20px; }
-  .header nav a:not(:last-of-type) { display: none; }
+  .header nav { flex-wrap: nowrap; }
+  /* El nombre ya está enorme abajo: acá queda la luna y entra el menú completo */
+  .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .brand { min-width: 44px; min-height: 44px; }
   .hero { padding-bottom: 48px; }
   .section { padding-top: 140px; gap: 24px; }
   .section.first { padding-top: 120px; }
@@ -557,3 +560,10 @@ li:first-child > .pick { padding-top: 0; }
   .screen.on { display: block; animation: screen-in .35s; }
 }
 @keyframes screen-in { from { opacity: 0; } }
+
+/* La frase del cliente, debajo de Entre Hojas en el inicio */
+.home-quote { margin-top: 88px; }
+.section-body .body { margin-top: 28px; max-width: 36em; line-height: 1.55; text-wrap: pretty; }
+/* Los links chicos se tocan más fácil: crece el área, no el texto */
+.links a { padding: 14px 0; margin: -14px 0; }
+@media (max-width: 720px) { .home-quote { margin-top: 64px; } .section-body .body { font-size: 17px; } }

@@ -12,12 +12,11 @@ export const LINKS = {
   whatsapp: 'https://wa.me/5492657211004',
   linkedin: 'https://www.linkedin.com/in/fabian-barzola/',
   github: 'https://github.com/FabianDev033',
-  cv: '/cv.pdf',
 };
 
 type Tone = 'accent' | 'soft' | 'muted';
 
-export type CaseStep = { tag: string; title: string; text: string; shots?: number[]; stat?: [string, string]; code?: string; clip?: ClipData };
+export type CaseStep = { tag: string; title: string; text: string; shots?: number[]; stat?: [string, string]; code?: string; clip?: ClipData; facts?: [string, string][] };
 /** ratio: ancho sobre alto. */
 export type Take = { src: string; ratio: number };
 export type Shot = { label: string; takes: Take[] };
@@ -99,6 +98,7 @@ this.notifier.publish(event); // recién después del commit`;
 
 export const content = {
   es: {
+    title: 'Fabian Barzola, Desarrollador Full Stack',
     nav: { work: 'Proyectos', now: 'Ahora', contact: 'Contacto', switchTo: 'EN', switchLabel: 'Switch to English' },
     moonCredit: 'Luna: mapa de NASA/GSFC/Arizona State University',
     hero: {
@@ -109,12 +109,13 @@ export const content = {
     },
     about: {
       label: 'Perfil',
-      lead: 'Soy Fabian. Desarrollo y mantengo la tienda y el sistema de pedidos de un vivero, de la interfaz al deploy.',
+      lead: 'Soy Fabian. Me gusta lo simple: que algo se entienda y se maneje fácil. No hago complejo lo que no hace falta.',
+      body: 'Hoy desarrollo y mantengo la tienda y el sistema de pedidos de un vivero, de la interfaz al deploy. Busco sumarme a un equipo de desarrollo.',
       status: 'Disponible para trabajar · full-time o freelance',
       areasTitle: 'Áreas',
       areas: [
         ['Frontend', 'Tienda y panel PWA de Entre Hojas', 'accent'],
-        ['Backend', 'API en Node y Express, con +25 suites de tests', 'accent'],
+        ['Backend', 'API en Node y Express, con tests en cada cambio', 'accent'],
         ['DevOps', 'CI en GitHub Actions, Docker, Vercel y Railway', 'soft'],
         ['Seguridad', 'Contraseñas con scrypt, rate limit y chequeo de origen', 'soft'],
         ['Arquitectura', 'Migración de MVC a hexagonal, con la tienda andando', 'soft'],
@@ -137,7 +138,7 @@ export const content = {
         challengeTitle: 'El desafío',
         challenge: 'Vender online y ordenar la operación diaria del vivero en un solo lugar, pensando tanto en quien compra como en quien administra el negocio.',
         builtTitle: 'Lo que construí',
-        built: 'Una tienda pública y un panel de administración instalable como PWA, con notificaciones push de pedidos. Detrás, una API que migré de MVC a arquitectura hexagonal, con transacciones y más de 25 suites de tests. En producción: la tienda en Vercel, la API en Railway y las imágenes en Cloudflare R2. Hoy el dueño lo usa todos los días para gestionar unos 30 pedidos por semana.',
+        built: 'Una tienda pública y un panel de administración instalable como PWA, con notificaciones push de pedidos. Detrás, una API que migré de MVC a arquitectura hexagonal, con transacciones y 38 suites de tests. En producción: la tienda en Vercel, la API en Railway y las imágenes en Cloudflare R2. Hoy el dueño lo usa todos los días para gestionar unos 30 pedidos por semana.',
         shots: [
           { label: 'Tienda, escritorio y celular', takes: TAKES['entre-hojas-tienda'] },
           { label: 'Panel de administración', takes: TAKES['entre-hojas-dashboard'] },
@@ -208,7 +209,7 @@ export const content = {
         },
         {
           id: 'hotel', tone: TONES.hotel, name: 'HotelManager', tag: 'Facultad, escritorio',
-          desc: 'Aplicación de escritorio para la gestión de un hotel. Java y Swing, con una arquitectura en capas: entidades, DAO, servicios, controladores y vistas.',
+          desc: 'Aplicación de escritorio para la gestión de un hotel: reservas, huéspedes, pagos y reportes. Proyecto en equipo. Java, Swing y MySQL, en capas y con tests en JUnit.',
           shots: [
             { label: 'Dashboard', takes: TAKES['hotel-dashboard'] },
             { label: 'Reservas', takes: TAKES['hotel-reservas'] },
@@ -235,6 +236,8 @@ export const content = {
       copied: 'Copiado',
       reply: 'Respondo en menos de 48 h. Argentina (UTC−3), remoto.',
       cv: 'CV en PDF',
+      cvHref: '/cv.pdf',
+      cvFile: 'Fabian-Barzola-CV.pdf',
       formTitle: 'O dejame un mensaje',
       name: 'Nombre',
       mail: 'Mail',
@@ -262,8 +265,14 @@ export const content = {
         { tag: 'Decisión', title: 'Panel admin como PWA', text: 'Se instala en el celular y avisa con una notificación push cada vez que entra un pedido.', shots: [1, 2] },
         { tag: 'Recorrido', title: 'De la compra al panel', text: 'A la izquierda, quien compra; a la derecha, el panel del dueño. El pedido se confirma y aparece del otro lado con un aviso, sin recargar. Los datos son de ejemplo.', clip: { src: '/projects/entre-hojas-pedido.mp4', poster: '/projects/entre-hojas-pedido.webp', size: [790, 844], label: 'Un pedido se confirma en la tienda y aparece en el panel del dueño', play: 'Reproducir', pause: 'Pausar' } },
         { tag: 'Refactor', title: 'De MVC a hexagonal', text: 'Me llevó dos semanas, con la tienda funcionando. El checkout quedó en una sola transacción: si una planta se queda sin stock a mitad de la compra, no se crea ni el cliente ni la orden, y el aviso push sale recién después del commit.', code: CHECKOUT_CODE },
+        { tag: 'Lo que dejé afuera', title: 'Avisos sin otro servicio', text: 'El panel se entera de cada pedido al instante. Para unos 30 por semana, sumar un servicio de mensajería era hacer complejo algo que no lo necesita.', facts: [
+          ['Elegí', 'Que la misma API reparta los avisos, desde su memoria.'],
+          ['La alternativa', 'Redis: un servicio más para configurar y mantener.'],
+          ['El costo', 'La API tiene que correr en una sola instancia.'],
+          ['Si crece', 'Se cambia esa pieza, sin tocar los casos de uso.'],
+        ] },
         { tag: 'Decisión', title: 'TypeScript en todo el proyecto', text: 'React en el front y Express en la API: un solo lenguaje para los dos lados.' },
-        { tag: 'Calidad', title: 'Casos de uso con tests', text: 'Los casos de uso se prueban sin tocar la base de datos, y los tests de integración corren contra MySQL en GitHub Actions.', stat: ['+25', 'suites de tests'] },
+        { tag: 'Calidad', title: 'Casos de uso con tests', text: 'Los casos de uso se prueban sin tocar la base de datos, y los tests de integración corren contra MySQL en GitHub Actions.', stat: ['38', 'suites de tests'] },
         { tag: 'Resultado', title: 'En uso todos los días', text: 'El dueño gestiona desde el panel los pedidos del vivero.', stat: ['~30', 'pedidos por semana'] },
       ] as CaseStep[],
       quoteTitle: 'El cliente',
@@ -291,6 +300,7 @@ export const content = {
     },
   },
   en: {
+    title: 'Fabian Barzola, Full Stack Developer',
     nav: { work: 'Work', now: 'Now', contact: 'Contact', switchTo: 'ES', switchLabel: 'Cambiar a español' },
     moonCredit: 'Moon: map by NASA/GSFC/Arizona State University',
     hero: {
@@ -301,12 +311,13 @@ export const content = {
     },
     about: {
       label: 'Profile',
-      lead: "I'm Fabian. I build and maintain the online store and order system for a plant nursery, from interface to deploy.",
+      lead: "I'm Fabian. I like simple things: easy to understand and easy to use. I don't make something complex when it doesn't need to be.",
+      body: 'Today I build and maintain the online store and order system for a plant nursery, from interface to deploy. I am looking to join a development team.',
       status: 'Available for work · full-time or freelance',
       areasTitle: 'Areas',
       areas: [
         ['Frontend', 'Entre Hojas store and PWA admin panel', 'accent'],
-        ['Backend', 'Node and Express API, with 25+ test suites', 'accent'],
+        ['Backend', 'Node and Express API, tested on every change', 'accent'],
         ['DevOps', 'CI on GitHub Actions, Docker, Vercel and Railway', 'soft'],
         ['Security', 'scrypt passwords, rate limiting and origin checks', 'soft'],
         ['Architecture', 'MVC to hexagonal migration, with the store live', 'soft'],
@@ -329,7 +340,7 @@ export const content = {
         challengeTitle: 'The challenge',
         challenge: "Selling online and organising the nursery's daily operations in one place, designed for both the people who buy and the people who run the business.",
         builtTitle: 'What I built',
-        built: 'A public store and an admin panel installable as a PWA, with push notifications for orders. Behind it, an API I migrated from MVC to hexagonal architecture, with transactions and more than 25 test suites. In production: the store on Vercel, the API on Railway and images on Cloudflare R2. Today the owner uses it every day to handle around 30 orders a week.',
+        built: 'A public store and an admin panel installable as a PWA, with push notifications for orders. Behind it, an API I migrated from MVC to hexagonal architecture, with transactions and 38 test suites. In production: the store on Vercel, the API on Railway and images on Cloudflare R2. Today the owner uses it every day to handle around 30 orders a week.',
         shots: [
           { label: 'Store, desktop and mobile', takes: TAKES['entre-hojas-tienda'] },
           { label: 'Admin dashboard', takes: TAKES['entre-hojas-dashboard'] },
@@ -400,7 +411,7 @@ export const content = {
         },
         {
           id: 'hotel', tone: TONES.hotel, name: 'HotelManager', tag: 'University, desktop',
-          desc: 'Desktop application for managing a hotel. Java and Swing, with a layered architecture: entities, DAO, services, controllers and views.',
+          desc: 'Desktop application for managing a hotel: bookings, guests, payments and reports. A team project. Java, Swing and MySQL, in layers and with JUnit tests.',
           shots: [
             { label: 'Dashboard', takes: TAKES['hotel-dashboard'] },
             { label: 'Bookings', takes: TAKES['hotel-reservas'] },
@@ -427,6 +438,8 @@ export const content = {
       copied: 'Copied',
       reply: 'I reply within 48 h. Argentina (UTC−3), remote.',
       cv: 'CV (PDF)',
+      cvHref: '/cv-en.pdf',
+      cvFile: 'Fabian-Barzola-CV-EN.pdf',
       formTitle: 'Or leave me a message',
       name: 'Name',
       mail: 'Email',
@@ -454,8 +467,14 @@ export const content = {
         { tag: 'Decision', title: 'Admin panel as a PWA', text: 'Installs on the phone and sends a push notification every time an order comes in.', shots: [1, 2] },
         { tag: 'Walkthrough', title: 'From purchase to panel', text: "On the left, the buyer; on the right, the owner's panel. The order is confirmed and shows up on the other side with an alert, no reload needed. All data shown is sample data.", clip: { src: '/projects/entre-hojas-pedido.mp4', poster: '/projects/entre-hojas-pedido.webp', size: [790, 844], label: 'An order is confirmed in the store and shows up in the owner’s panel', play: 'Play', pause: 'Pause' } },
         { tag: 'Refactor', title: 'From MVC to hexagonal', text: 'It took two weeks, with the store live. Checkout became a single transaction: if a plant runs out of stock mid-purchase, neither the customer nor the order is created, and the push notification only goes out after the commit.', code: CHECKOUT_CODE.replace('(recortado)', '(trimmed)').replace('recién después del commit', 'only after the commit') },
+        { tag: 'What I left out', title: 'Alerts without another service', text: 'The panel hears about every order instantly. For around 30 a week, adding a messaging service would have made something complex that did not need to be.', facts: [
+          ['I chose', 'Letting the API itself hand out the alerts, from memory.'],
+          ['The alternative', 'Redis: one more service to set up and maintain.'],
+          ['The cost', 'The API has to run as a single instance.'],
+          ['If it grows', 'That one piece gets swapped, use cases stay untouched.'],
+        ] },
         { tag: 'Decision', title: 'TypeScript across the project', text: 'React on the front and Express on the API: one language for both sides.' },
-        { tag: 'Quality', title: 'Use cases under test', text: 'Use cases are tested without touching the database, and integration tests run against MySQL on GitHub Actions.', stat: ['25+', 'test suites'] },
+        { tag: 'Quality', title: 'Use cases under test', text: 'Use cases are tested without touching the database, and integration tests run against MySQL on GitHub Actions.', stat: ['38', 'test suites'] },
         { tag: 'Result', title: 'In use every day', text: "The owner manages the nursery's orders from the panel.", stat: ['~30', 'orders a week'] },
       ] as CaseStep[],
       quoteTitle: 'The client',

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { content, LINKS, type Copy } from './content';
+import { content, type Copy } from './content';
 import { startScene } from './lib/scene';
 import { warmMiniMoon } from './lib/miniMoon';
 import { useLang, useNow } from './lib/hooks';
@@ -58,7 +58,7 @@ function Hero({ t }: { t: Copy }) {
         </p>
         <div className="hero-cta">
           <a className="btn-solid" href="#work">{t.hero.see}</a>
-          <a className="hero-cv" href={LINKS.cv} download="Fabian-Barzola-CV.pdf">{t.contact.cv}</a>
+          <a className="hero-cv" href={t.contact.cvHref} download={t.contact.cvFile}>{t.contact.cv}</a>
         </div>
       </div>
     </section>
@@ -77,6 +77,9 @@ export default function App() {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
+  // El título de la pestaña dice qué se está viendo. El que se comparte sale de vite.config.ts.
+  const caseName = caseSlug && (t.work.others.find((p) => p.mini?.slug === caseSlug)?.name ?? t.work.main.name);
+  useEffect(() => { document.title = caseName ? `${caseName} · Fabian Barzola` : t.title; }, [caseName, t.title]);
   const openCase = (slug: string) => {
     fromList.current = true;
     history.pushState({ case: true }, '', `/proyectos/${slug}`);

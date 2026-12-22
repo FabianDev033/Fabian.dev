@@ -75,6 +75,10 @@ export function Projects({ t, onOpenCase }: { t: Copy; onOpenCase: (slug: string
             <div><dt className="mono">{c.learnedTitle}</dt><dd>{c.learnedList[1]}</dd></div>
           </dl>
         </div>
+        <figure className="quote home-quote">
+          <blockquote><p>“{c.quote[0]}”</p></blockquote>
+          <figcaption><b>{c.quoteBy}</b><br />{c.quoteRole}{c.quoteNote && `. ${c.quoteNote}`}</figcaption>
+        </figure>
       </article>
 
       <h3 className="others-title">{w.othersTitle}</h3>

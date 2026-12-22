@@ -6,6 +6,7 @@ export function Profile({ t }: { t: Copy }) {
   return (
     <Section id="about" label={a.label} className="first">
       <p className="lead">{a.lead}</p>
+      <p className="body">{a.body}</p>
       <div className="facts">
         <div className="fact wide">
           <h3 className="areas-title">{a.areasTitle}</h3>

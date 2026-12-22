@@ -7,7 +7,8 @@ export function useLang(): [Lang, (l: Lang) => void] {
       const saved = localStorage.getItem('lang');
       if (saved === 'es' || saved === 'en') return saved;
     } catch { /* sin storage */ }
-    return 'es';
+    // Primera visita: español, salvo que el navegador no lo tenga entre sus idiomas
+    return navigator.languages.some((l) => l.toLowerCase().startsWith('es')) ? 'es' : 'en';
   });
   useEffect(() => {
     document.documentElement.lang = lang;
