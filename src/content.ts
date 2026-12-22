@@ -188,9 +188,9 @@ export const content = {
             lead: 'Un juego diario para adivinar una palabra argentina en seis intentos.',
             facts: [['Rol', 'Diseño, desarrollo y publicación.'], ['Estado', 'En línea'], ['Stack', 'React, TypeScript, Vite y Tailwind']],
             blocks: [
-              { tag: 'El juego', title: 'Palabras de acá', text: 'De «asado» a «ahre»: una lista propia con palabras y dichos que se usan en Argentina.', stat: ['580', 'palabras para adivinar'] },
-              { tag: 'Dificultad', title: 'Tres modos', text: 'Fácil con cuatro letras, normal con cinco y difícil con palabras más largas. Cada modo lleva sus estadísticas y su racha.' },
+              { tag: 'El juego', title: 'Palabras de acá', text: 'De «asado» a «ahre»: una lista propia con palabras y dichos que se usan en Argentina, en tres niveles de dificultad.', stat: ['580', 'palabras para adivinar'] },
               { tag: 'Detalle', title: 'Avisa antes de gastar un intento', text: 'Si la palabra está repetida, incompleta o no existe, el juego lo dice y el intento no se pierde.', stat: ['11 mil', 'palabras que reconoce'] },
+              { tag: 'Resultado', title: 'La encuentran buscando', text: 'Sigue en línea y entra gente todos los meses desde el buscador, según Google Search Console.', stat: ['~30', 'por mes desde Google'] },
             ],
           },
         },
@@ -376,9 +376,9 @@ export const content = {
             lead: 'A daily game where you guess an Argentine word in six tries.',
             facts: [['Role', 'Design, development and launch.'], ['Status', 'Live'], ['Stack', 'React, TypeScript, Vite and Tailwind']],
             blocks: [
-              { tag: 'The game', title: 'Words from here', text: 'From “asado” to “ahre”: my own list of words and sayings people use in Argentina.', stat: ['580', 'words to guess'] },
-              { tag: 'Difficulty', title: 'Three modes', text: 'Easy with four letters, normal with five and hard with longer words. Each mode keeps its own stats and streak.' },
+              { tag: 'The game', title: 'Words from here', text: 'From “asado” to “ahre”: my own list of words and sayings people use in Argentina, in three difficulty levels.', stat: ['580', 'words to guess'] },
               { tag: 'Detail', title: 'It warns you before you lose a try', text: 'If the word is repeated, incomplete or not real, the game says so and the try is not spent.', stat: ['11,000', 'words it recognises'] },
+              { tag: 'Result', title: 'People find it by searching', text: 'It is still live, and people come in from search every month, according to Google Search Console.', stat: ['~30', 'people a month from Google'] },
             ],
           },
         },
