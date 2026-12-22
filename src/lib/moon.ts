@@ -253,17 +253,39 @@ export type MoonRenderer = {
   destroy: () => void;
 };
 
-/** Dibuja una luna quieta en un canvas 2D y suelta la placa de video. */
-export function engraveOnce(cv: HTMLCanvasElement, texUrl: string, dpr: number, frame: (w: number, h: number) => MoonFrame): () => void {
-  const tmp = document.createElement('canvas'), w = cv.clientWidth, h = cv.clientHeight;
-  const moon = w && h ? createMoon(tmp, texUrl, () => {
-    moon!.resize(w, h, dpr); moon!.draw(frame(w, h));
-    cv.width = tmp.width; cv.height = tmp.height;
-    cv.getContext('2d')?.drawImage(tmp, 0, 0);
-    moon!.destroy();
-    tmp.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
-  }, false) : null;
-  return () => moon?.destroy();
+/**
+ * Una luna que gira sola en su propio canvas. Se arma recién al acercarse y solo dibuja mientras está a la vista.
+ * `frame` recibe el tamaño y los segundos que lleva girando; con "reducir movimiento" queda en 0.
+ */
+export function engraveLive(cv: HTMLCanvasElement, texUrl: string, dpr: number, frame: (w: number, h: number, t: number) => MoonFrame, near = '600px'): () => void {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement.classList, inCase = !!cv.closest('.cs');
+  let moon: MoonRenderer | null = null, raf = 0, last = 0, t = 0, seen = false, drawnW = 0;
+  const tick = (now: number) => {
+    raf = still ? 0 : requestAnimationFrame(tick);
+    if (now - last < 33 || (!inCase && root.contains('case-lock'))) return;   // ~30 por segundo alcanza para algo tan lento
+    t += still || !last ? 0 : Math.min(100, now - last) / 1000; last = now;
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    moon?.resize(w, h, dpr); moon?.draw(frame(w, h, t)); drawnW = w;
+  };
+  const kick = () => { if (!raf && moon?.ready()) { last = 0; raf = requestAnimationFrame(tick); } };
+  const build = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    build.disconnect();
+    moon = createMoon(cv, texUrl, kick, false);
+  }, { rootMargin: near });
+  const view = new IntersectionObserver(([e]) => {
+    seen = e.isIntersecting;
+    if (seen) kick(); else { cancelAnimationFrame(raf); raf = 0; }
+  });
+  const onResize = () => { if (seen && still && cv.clientWidth !== drawnW) kick(); };
+  build.observe(cv); view.observe(cv);
+  window.addEventListener('resize', onResize);
+  return () => {
+    build.disconnect(); view.disconnect(); cancelAnimationFrame(raf); moon?.destroy();
+    window.removeEventListener('resize', onResize);
+  };
 }
 
 /** Devuelve null si el navegador no tiene WebGL2 (ahí queda la imagen fija de respaldo). */
