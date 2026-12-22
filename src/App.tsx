@@ -32,11 +32,25 @@ function Background() {
       if (!alive) return;
       el.classList.add('done');
       setTimeout(() => el.remove(), 700);
-      setTimeout(warmMiniMoon, 2500);   // con el inicio ya quieto, para que abrir el caso sea instantáneo
     });
     return () => { alive = false; };
   }, []);
   return <canvas ref={ref} className="scene" aria-hidden="true" />;
+}
+
+/** Al acercarse a los proyectos deja lista la luna chica, para que abrir un caso sea instantáneo. */
+function useWarmMoon() {
+  useEffect(() => {
+    const work = document.getElementById('work');
+    if (!work) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      warmMiniMoon();
+    }, { rootMargin: '300px' });
+    io.observe(work);
+    return () => io.disconnect();
+  }, []);
 }
 
 function Hero({ t }: { t: Copy }) {
@@ -67,6 +81,7 @@ function Hero({ t }: { t: Copy }) {
 
 export default function App() {
   const [lang, setLang] = useLang();
+  useWarmMoon();
   const t = content[lang];
 
   // Página del proyecto: ruta propia (/proyectos/…) que se abre encima del sitio

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Copy, Project } from '../content';
+import { useNear } from '../lib/hooks';
 import { Clip } from './Clip';
 import { Tira } from './Tira';
 
@@ -9,11 +10,13 @@ const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)')
  * Las imágenes de un proyecto, de a una y siempre a la misma altura. El video, si hay, va primero.
  * Se pasa con los botones o deslizando. Cada imagen se baja recién cuando está por verse.
  */
-export function Carousel({ p, on = true, labels }: { p: Project; on?: boolean; labels: Copy['work']['viewer'] }) {
+export function Carousel({ p, on: chosen = true, labels }: { p: Project; on?: boolean; labels: Copy['work']['viewer'] }) {
   const [at, setAt] = useState(0);
   const [far, setFar] = useState(0);
   const track = useRef<HTMLDivElement>(null);
   const moving = useRef(0);
+  // Nada del carrusel se baja hasta que la sección está por verse
+  const on = useNear(track) && chosen;
   const clip = p.clip, lead = clip ? 1 : 0, n = p.shots.length + lead;
   const reach = on ? at + 1 : 0;
   if (reach > far) setFar(reach);
