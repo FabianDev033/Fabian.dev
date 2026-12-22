@@ -6,12 +6,22 @@ const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const INTERACTIVE = 'a,button,input,textarea,select,label,summary,[role="button"]';
 const SPIN = 0.045;                 // rad/s: una vuelta cada ~2 min 20 s
+const PUSH = 1.5;                    // rad/s: entra girando, como recién empujada, y frena sola
+const HINT_IN = 2400, HINT_OUT = 8000;   // en pantallas táctiles, cuánto se ve la pista de que se puede tocar
 const BH_IN = 1700, BH_HOLD = 6500, BH_OUT = 1400;
 
 export function startScene(cv: HTMLCanvasElement): () => void {
   const small = window.matchMedia('(max-width: 720px)').matches;
-  let started = 0;
-  const moon = createMoon(cv, small ? '/moon/moon-2k.webp' : '/moon/moon-3k.webp', () => { started = performance.now(); kick(); });
+  const touch = window.matchMedia('(hover: none)').matches;
+  let started = 0, timers: number[] = [];
+  const moon = createMoon(cv, small ? '/moon/moon-2k.avif' : '/moon/moon-3k.avif', () => {
+    if (!started) {
+      started = performance.now();
+      if (!still && window.scrollY < window.innerHeight) { vel = PUSH; rot -= PUSH * 0.7; }
+      if (touch) timers = [HINT_IN, HINT_OUT].map((ms) => window.setTimeout(mark, ms));
+    }
+    kick();
+  });
   if (!moon) { cv.classList.add('no-webgl'); return () => {}; }
 
   const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,6 +33,10 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   const geo = { x: 0, y: 0, r: 0 };          // luna en pantalla, para saber si la tocan
   const mouse = { x: 0, y: 0, a: 0, on: false };
   const glow = { x: 0, y: 0, set: false };
+  // La pista: con mouse acompaña al cursor sobre la luna; en el celu aparece un rato. Se va apenas la usan.
+  const hint = document.getElementById('moon-hint');
+  let onMoon = false, used = false;
+  const setOver = (v: boolean) => { if (v !== onMoon) { onMoon = v; document.documentElement.classList.toggle('moon-over', v); } };
   let bh0 = -1, keep = 0, taps: number[] = [];
   // Misiles: bajan siguiendo la curva de la luna, algunos asomando desde atrás, y alumbran donde caen.
   // Todo se mide en radios de la luna, así acompaña el scroll y el giro. Un toque tira uno ahí.
@@ -49,9 +63,10 @@ export function startScene(cv: HTMLCanvasElement): () => void {
 
   const onMove = (e: PointerEvent) => {
     mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true;
+    setOver(e.pointerType === 'mouse' && over(e));
     if (drag && e.pointerId === drag.id) {
       const dx = e.clientX - drag.x, dt = Math.max(1, e.timeStamp - drag.t);
-      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) drag.moved = true;
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) drag.moved = used = true;
       if (drag.moved) { const da = dx / geo.r; rot -= da; vel = clamp((-da / dt) * 1000, -4, 4); }
       drag.x = e.clientX; drag.t = e.timeStamp;
     }
@@ -70,6 +85,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     drag = null;
     document.documentElement.classList.remove('moon-drag');
     if (!tap || bh0 >= 0) return;
+    used = true;
     const now = performance.now();
     taps = taps.filter((t) => now - t < 2600); taps.push(now);
     const fifth = taps.length >= 5 && window.scrollY < window.innerHeight;   // solo en la luna del inicio
@@ -77,7 +93,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     if (still) { if (fifth) bh0 = now; } else fire((e.clientX - geo.x) / geo.r, (e.clientY - geo.y) / geo.r, now, 520, fifth ? 0.5 : 0.3, fifth);
     kick();
   };
-  const onOut = (e: PointerEvent) => { if (!e.relatedTarget) mouse.on = false; };
+  const onOut = (e: PointerEvent) => { if (!e.relatedTarget) { mouse.on = false; setOver(false); kick(); } };
   const mark = () => { dirty = true; kick(); };
 
   window.addEventListener('pointermove', onMove, { passive: true });
@@ -174,6 +190,12 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     });
 
     geo.x = cx; geo.y = cy; geo.r = r;
+    if (hint) {
+      const age = now - started;
+      const show = !used && inHero && bh0 < 0 && started > 0 && (touch ? age > HINT_IN && age < HINT_OUT : onMoon);
+      hint.classList.toggle('show', show);
+      if (show) hint.style.transform = touch ? `translate(${W * 0.5}px, ${cy - r * 0.16}px)` : `translate(${Math.min(mouse.x + 18, W - 170)}px, ${mouse.y + 22}px)`;
+    }
     moon.resize(W, H, Math.min(bh > 0.3 ? (mobile ? 1.6 : 1.25) : mobile ? 2 : 1.75, window.devicePixelRatio || 1) * scale);
     moon.draw({
       cx, cy, r, rot, tilt, light, pitch: mobile ? 3.9 : 4.3,
@@ -191,7 +213,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   kick();
 
   return () => {
-    cancelAnimationFrame(raf); mo.disconnect(); moon.destroy();
+    cancelAnimationFrame(raf); mo.disconnect(); moon.destroy(); setOver(false); timers.forEach(clearTimeout);
     mq.removeEventListener('change', onMq);
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerdown', onDown);

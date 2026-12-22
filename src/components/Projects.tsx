@@ -98,7 +98,7 @@ export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: strin
             <div><dt className="mono">{c.roleTitle}</dt><dd>{c.role}</dd></div>
             <div><dt className="mono">{c.stateTitle}</dt><dd>{c.state}{result && `, ${result.join(' ')}`}</dd></div>
             <div><dt className="mono">{c.stackTitle}</dt><dd>{m.stack}</dd></div>
-            <div><dt className="mono">{c.learnedTitle}</dt><dd>{c.learnedList[0]}</dd></div>
+            <div><dt className="mono">{c.learnedTitle}</dt><dd>{c.learnedList[1]}</dd></div>
           </dl>
         </div>
       </article>

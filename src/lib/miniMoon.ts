@@ -4,7 +4,7 @@ import { createMoon } from './moon';
 
 /** `phase()` devuelve 0 (nueva) a 1 (llena). Devuelve la función para pararla. */
 export function startMiniMoon(cv: HTMLCanvasElement, phase: () => number): () => void {
-  const moon = createMoon(cv, '/moon/moon-1k.webp');
+  const moon = createMoon(cv, '/moon/moon-1k.avif');
   if (!moon) return () => {};
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let raf = 0, last = 0, rot = 0.35;

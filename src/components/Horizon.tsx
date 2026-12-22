@@ -12,7 +12,7 @@ export function Horizon() {
     const draw = () => {
       if (cv.clientWidth === width) return;
       width = cv.clientWidth; stop();
-      stop = engraveOnce(cv, '/moon/moon-2k.webp', dpr, (w) => {
+      stop = engraveOnce(cv, '/moon/moon-2k.avif', dpr, (w) => {
         const r = Math.max(w * 0.8, 620);
         return { cx: w / 2, cy: r + 2, r, rot: 1.3, tilt: 0.5, light: [0.35, 0.93, 0.05], pitch: small ? 3.9 : 4.3, ink: 1 };
       });

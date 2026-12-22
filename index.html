@@ -18,6 +18,8 @@
       @keyframes loader-moon { 0%, 100% { opacity: .35; transform: rotate(-8deg) scale(.96); } 50% { opacity: .95; transform: rotate(4deg) scale(1); } }
       @media (prefers-reduced-motion: reduce) { #loader img { animation: none; } #loader { transition: none; } }
     </style>
+    <link rel="preload" as="image" type="image/avif" href="/moon/moon-2k.avif" media="(max-width: 720px)" />
+    <link rel="preload" as="image" type="image/avif" href="/moon/moon-3k.avif" media="(min-width: 720.02px)" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet" />

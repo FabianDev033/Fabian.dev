@@ -74,6 +74,7 @@ export const content = {
     moonCredit: 'Luna: mapa de NASA/GSFC/Arizona State University',
     hero: {
       see: 'Ver proyectos',
+      hint: 'Girala o tocala',
       place: 'Argentina',
       role: 'Desarrollador Full Stack',
       tagline: 'Desarrollo y mantengo la tienda y el sistema de pedidos de un vivero.',
@@ -85,7 +86,7 @@ export const content = {
       areasTitle: 'Áreas',
       areas: [
         ['Frontend', 'Tienda y panel PWA de Entre Hojas', 'accent'],
-        ['Backend', 'API hexagonal con +25 suites de tests', 'accent'],
+        ['Backend', 'API en Node y Express, con +25 suites de tests', 'accent'],
         ['DevOps', 'CI en GitHub Actions, Docker, Vercel y Railway', 'soft'],
         ['Seguridad', 'Contraseñas con scrypt, rate limit y chequeo de origen', 'soft'],
         ['Arquitectura', 'Migración de MVC a hexagonal, con la tienda andando', 'soft'],
@@ -194,7 +195,7 @@ export const content = {
       stateTitle: 'Estado',
       state: 'En producción',
       stackTitle: 'Stack',
-      stack: ['React', 'TypeScript', 'PWA', 'Node', 'Express', 'MySQL', 'Web push', 'Hexagonal'],
+      stack: ['React', 'TypeScript', 'PWA', 'Node', 'Express', 'MySQL', 'Web push'],
       logTitle: 'Registro',
       steps: [
         { tag: 'Problema', title: 'Una tienda propia', text: 'El vivero necesitaba vender online y seguir cada pedido, desde que entra hasta que se entrega.', shots: [0] },
@@ -215,7 +216,6 @@ export const content = {
       learnedTitle: 'Lo aprendido',
       learned: 'Entre Hojas fue mi primer proyecto con un cliente real en producción: el código tenía que seguir andando mientras lo mejoraba.',
       learnedList: [
-        'Migrar de MVC a hexagonal de a partes, con la tienda funcionando.',
         'Escribir primero los tests de los casos de uso para refactorizar sin miedo.',
         'Pensar el panel para el celular del dueño, no para una pantalla de escritorio.',
         'Hablar con el cliente en su idioma: pedidos y ventas, no endpoints.',
@@ -234,6 +234,7 @@ export const content = {
     moonCredit: 'Moon: map by NASA/GSFC/Arizona State University',
     hero: {
       see: 'See my work',
+      hint: 'Spin it or tap it',
       place: 'Argentina',
       role: 'Full Stack Developer',
       tagline: 'I build and maintain the online store and order system for a plant nursery.',
@@ -245,7 +246,7 @@ export const content = {
       areasTitle: 'Areas',
       areas: [
         ['Frontend', 'Entre Hojas store and PWA admin panel', 'accent'],
-        ['Backend', 'Hexagonal API with 25+ test suites', 'accent'],
+        ['Backend', 'Node and Express API, with 25+ test suites', 'accent'],
         ['DevOps', 'CI on GitHub Actions, Docker, Vercel and Railway', 'soft'],
         ['Security', 'scrypt passwords, rate limiting and origin checks', 'soft'],
         ['Architecture', 'MVC to hexagonal migration, with the store live', 'soft'],
@@ -354,7 +355,7 @@ export const content = {
       stateTitle: 'Status',
       state: 'In production',
       stackTitle: 'Stack',
-      stack: ['React', 'TypeScript', 'PWA', 'Node', 'Express', 'MySQL', 'Web push', 'Hexagonal'],
+      stack: ['React', 'TypeScript', 'PWA', 'Node', 'Express', 'MySQL', 'Web push'],
       logTitle: 'Log',
       steps: [
         { tag: 'Problem', title: 'A store of its own', text: 'The nursery needed to sell online and track every order, from the moment it comes in until it is delivered.', shots: [0] },
@@ -375,7 +376,6 @@ export const content = {
       learnedTitle: 'What I learned',
       learned: 'Entre Hojas was my first project with a real client in production: the code had to keep working while I improved it.',
       learnedList: [
-        'Migrating from MVC to hexagonal piece by piece, with the store live.',
         'Writing use case tests first so I could refactor without fear.',
         "Designing the panel for the owner's phone, not for a desktop screen.",
         'Talking to the client in their terms: orders and sales, not endpoints.',

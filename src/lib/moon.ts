@@ -298,6 +298,8 @@ export function createMoon(cv: HTMLCanvasElement, texUrl: string, onReady?: () =
   const im = new Image();
   im.decoding = 'async';
   im.onload = () => { img = im; upload(); };
+  // El mapa va en AVIF (pesa la mitad); si el navegador no lo lee, usa el mismo en WebP
+  im.onerror = () => { im.onerror = null; im.src = texUrl.replace('.avif', '.webp'); };
   im.src = texUrl;
 
   // Si el sistema descarta el contexto (pasa en celulares), se rearma solo

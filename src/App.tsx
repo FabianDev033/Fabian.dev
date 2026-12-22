@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { content, type Copy } from './content';
+import { content, LINKS, type Copy } from './content';
 import { startScene } from './lib/scene';
 import { useLang, useNow } from './lib/hooks';
 import { Header } from './components/Header';
@@ -50,11 +50,14 @@ function Hero({ t }: { t: Copy }) {
       <p className="hero-role">{t.hero.role}</p>
       <p className="hero-tagline">{t.hero.tagline}</p>
       <div className="hero-foot">
-        <a className="btn-solid" href="#work">{t.hero.see}</a>
         <p className="hero-status">
-          <span>{t.about.status.replace(' · ', ', ')}</span>
+          <span className="available">{t.about.status.replace(' · ', ', ')}</span>
           <span className="muted">{t.hero.place}, {clock}</span>
         </p>
+        <div className="hero-cta">
+          <a className="btn-solid" href="#work">{t.hero.see}</a>
+          <a className="hero-cv" href={LINKS.cv} download="Fabian-Barzola-CV.pdf">{t.contact.cv}</a>
+        </div>
       </div>
     </section>
   );
@@ -88,6 +91,7 @@ export default function App() {
   return (
     <>
       <Background />
+      <span id="moon-hint" className="moon-hint" aria-hidden="true">{t.hero.hint}</span>
       <div className="page" inert={caseOpen}>
         <a className="skip" href="#about">{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
         <Header t={t} onToggleLang={() => setLang(lang === 'es' ? 'en' : 'es')} />
