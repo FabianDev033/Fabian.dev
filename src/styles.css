@@ -454,6 +454,10 @@ form .btn-solid { margin-top: 16px; }
 .plate.main, .plate.wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 48px; }
 .plate.wide { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
 .plate.main { padding: 0 0 128px; gap: 32px; }
+/* Dos celulares a la par: el video trae el mismo fondo que el panel */
+.duo { align-items: center; }
+.duo .clip { width: 100%; max-width: 600px; justify-self: center; }
+.duo .clip video { border: 0; background: none; }
 .plate.main .plate-text { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0 48px; }
 .plate.main .plate-text > .mono { grid-column: 1 / -1; }
 .plate.main h3 { font-size: clamp(24px, 2.1vw, 30px); letter-spacing: -.035em; line-height: 1.1; margin: 12px 0 0; }

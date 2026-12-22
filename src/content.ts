@@ -17,7 +17,7 @@ export const LINKS = {
 
 type Tone = 'accent' | 'soft' | 'muted';
 
-export type CaseStep = { tag: string; title: string; text: string; shots?: number[]; stat?: [string, string]; code?: string };
+export type CaseStep = { tag: string; title: string; text: string; shots?: number[]; stat?: [string, string]; code?: string; clip?: ClipData };
 /** ratio: ancho sobre alto. */
 export type Take = { src: string; ratio: number };
 export type Shot = { label: string; takes: Take[] };
@@ -49,11 +49,14 @@ export type MiniCase = {
 // Capturas de cada proyecto, tal cual, sin recuadro. Para cambiar una, se reemplaza el archivo en /public/projects/full.
 // La proporción arma la tira: todas quedan a la misma altura.
 const take = (ratio: number) => (name: string): Take => ({ src: `/projects/full/${name}.webp`, ratio });
-const desk = take(1.94), phone = take(0.495), half = take(0.68), wide = take(16 / 9);
+const desk = take(1.94), phone = take(0.495), desk16 = take(1.6), phone19 = take(0.462), half = take(0.68), wide = take(16 / 9);
 const TAKES = {
-  'entre-hojas-tienda': [desk('entre-hojas-tienda-1'), phone('entre-hojas-tienda-2')],
-  'entre-hojas-dashboard': [desk('entre-hojas-dashboard-1'), phone('entre-hojas-dashboard-2')],
-  'entre-hojas-ordenes': [desk('entre-hojas-ordenes-1'), phone('entre-hojas-ordenes-2')],
+  'entre-hojas-tienda': [desk16('entre-hojas-tienda-1'), phone19('entre-hojas-tienda-2')],
+  'entre-hojas-dashboard': [desk16('entre-hojas-dashboard-1'), phone19('entre-hojas-dashboard-2')],
+  'entre-hojas-ordenes': [desk16('entre-hojas-ordenes-1'), phone19('entre-hojas-ordenes-2')],
+  'entre-hojas-compra': [1, 2, 3, 4].map((n) => phone19(`entre-hojas-compra-${n}`)),
+  'entre-hojas-stock': [desk16('entre-hojas-stock-1'), phone19('entre-hojas-stock-2')],
+  'entre-hojas-oscuro': [desk16('entre-hojas-oscuro-1'), phone19('entre-hojas-oscuro-2')],
   'minimars-ruta': [wide('minimars-ruta')],
   'minimars-gale': [wide('minimars-gale')],
   'minimars-sector': [wide('minimars-sector')],
@@ -139,6 +142,9 @@ export const content = {
           { label: 'Tienda, escritorio y celular', takes: TAKES['entre-hojas-tienda'] },
           { label: 'Panel de administración', takes: TAKES['entre-hojas-dashboard'] },
           { label: 'Gestión de órdenes', takes: TAKES['entre-hojas-ordenes'] },
+          { label: 'Una compra, de la ficha al pedido', takes: TAKES['entre-hojas-compra'] },
+          { label: 'Control de stock', takes: TAKES['entre-hojas-stock'] },
+          { label: 'Panel con tema oscuro', takes: TAKES['entre-hojas-oscuro'] },
         ] as Shot[],
         ...projectLinks.entreHojas,
       },
@@ -254,6 +260,7 @@ export const content = {
       steps: [
         { tag: 'Problema', title: 'Una tienda propia', text: 'El vivero necesitaba vender online y seguir cada pedido, desde que entra hasta que se entrega.', shots: [0] },
         { tag: 'Decisión', title: 'Panel admin como PWA', text: 'Se instala en el celular y avisa con una notificación push cada vez que entra un pedido.', shots: [1, 2] },
+        { tag: 'Recorrido', title: 'De la compra al panel', text: 'A la izquierda, quien compra; a la derecha, el panel del dueño. El pedido se confirma y aparece del otro lado con un aviso, sin recargar. Los datos son de ejemplo.', clip: { src: '/projects/entre-hojas-pedido.mp4', poster: '/projects/entre-hojas-pedido.webp', size: [790, 844], label: 'Un pedido se confirma en la tienda y aparece en el panel del dueño', play: 'Reproducir', pause: 'Pausar' } },
         { tag: 'Refactor', title: 'De MVC a hexagonal', text: 'Me llevó dos semanas, con la tienda funcionando. El checkout quedó en una sola transacción: si una planta se queda sin stock a mitad de la compra, no se crea ni el cliente ni la orden, y el aviso push sale recién después del commit.', code: CHECKOUT_CODE },
         { tag: 'Decisión', title: 'TypeScript en todo el proyecto', text: 'React en el front y Express en la API: un solo lenguaje para los dos lados.' },
         { tag: 'Calidad', title: 'Casos de uso con tests', text: 'Los casos de uso se prueban sin tocar la base de datos, y los tests de integración corren contra MySQL en GitHub Actions.', stat: ['+25', 'suites de tests'] },
@@ -327,6 +334,9 @@ export const content = {
           { label: 'Store, desktop and mobile', takes: TAKES['entre-hojas-tienda'] },
           { label: 'Admin dashboard', takes: TAKES['entre-hojas-dashboard'] },
           { label: 'Order management', takes: TAKES['entre-hojas-ordenes'] },
+          { label: 'A purchase, from product page to order', takes: TAKES['entre-hojas-compra'] },
+          { label: 'Stock control', takes: TAKES['entre-hojas-stock'] },
+          { label: 'Panel in dark theme', takes: TAKES['entre-hojas-oscuro'] },
         ] as Shot[],
         ...projectLinks.entreHojas,
       },
@@ -442,6 +452,7 @@ export const content = {
       steps: [
         { tag: 'Problem', title: 'A store of its own', text: 'The nursery needed to sell online and track every order, from the moment it comes in until it is delivered.', shots: [0] },
         { tag: 'Decision', title: 'Admin panel as a PWA', text: 'Installs on the phone and sends a push notification every time an order comes in.', shots: [1, 2] },
+        { tag: 'Walkthrough', title: 'From purchase to panel', text: "On the left, the buyer; on the right, the owner's panel. The order is confirmed and shows up on the other side with an alert, no reload needed. All data shown is sample data.", clip: { src: '/projects/entre-hojas-pedido.mp4', poster: '/projects/entre-hojas-pedido.webp', size: [790, 844], label: 'An order is confirmed in the store and shows up in the owner’s panel', play: 'Play', pause: 'Pause' } },
         { tag: 'Refactor', title: 'From MVC to hexagonal', text: 'It took two weeks, with the store live. Checkout became a single transaction: if a plant runs out of stock mid-purchase, neither the customer nor the order is created, and the push notification only goes out after the commit.', code: CHECKOUT_CODE.replace('(recortado)', '(trimmed)').replace('recién después del commit', 'only after the commit') },
         { tag: 'Decision', title: 'TypeScript across the project', text: 'React on the front and Express on the API: one language for both sides.' },
         { tag: 'Quality', title: 'Use cases under test', text: 'Use cases are tested without touching the database, and integration tests run against MySQL on GitHub Actions.', stat: ['25+', 'test suites'] },

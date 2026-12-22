@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
-export type ClipData = { src: string; poster: string; label: string; play: string; pause: string };
+export type ClipData = { src: string; poster: string; label: string; play: string; pause: string; size?: [number, number] };
 
 /** Video corto sin sonido: carga y arranca recién cuando se ve. Con "reducir movimiento" queda en pausa. */
-export function Clip({ src, poster, label, play, pause }: ClipData) {
+export function Clip({ src, poster, label, play, pause, size = [1280, 720] }: ClipData) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const stopped = useRef(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -30,7 +30,7 @@ export function Clip({ src, poster, label, play, pause }: ClipData) {
   return (
     <div className="clip">
       <video
-        ref={ref} src={src} poster={poster} width={1280} height={720} aria-label={label}
+        ref={ref} src={src} poster={poster} width={size[0]} height={size[1]} style={{ aspectRatio: size[0] / size[1] }} aria-label={label}
         muted loop playsInline preload="none"
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
       />

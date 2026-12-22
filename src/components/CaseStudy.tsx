@@ -3,6 +3,7 @@ import { EMAIL, LINKS, type Copy, type MiniCase, type Project } from '../content
 import { startMiniMoon } from '../lib/miniMoon';
 import { Horizon } from './Horizon';
 import { Carousel } from './Carousel';
+import { Clip } from './Clip';
 import { Tira } from './Tira';
 
 // Página de un proyecto ("bitácora en grilla"). Se abre encima del sitio con la transición
@@ -265,7 +266,7 @@ function MainBody({ t, settled }: { t: Copy; settled: boolean }) {
       <h2 className="sr">{c.logTitle}</h2>
       <ol className="plates">
         {(settled ? c.steps : c.steps.slice(0, 1)).map((s, i) => (
-          <li key={i} className={`plate ${s.shots ? 'main' : s.code ? 'panel wide' : 'panel'}`}>
+          <li key={i} className={`plate ${s.shots ? 'main' : s.code ? 'panel wide' : s.clip ? 'panel wide duo' : 'panel'}`}>
             {/* Del primer grupo va todo; de los demás, solo el celular. El resto está en el visor. */}
             {s.shots && <Tira shots={m.shots} pick={(f) => f.shot === s.shots![0] || (s.shots!.includes(f.shot) && f.ratio < 1)} eager={!i} labels={t.work.viewer} />}
             <div className="plate-text">
@@ -274,6 +275,7 @@ function MainBody({ t, settled }: { t: Copy; settled: boolean }) {
               <p>{s.text}</p>
             </div>
             {s.stat && <p className="stat"><b>{s.stat[0]}</b> {s.stat[1]}</p>}
+            {s.clip && <Clip {...s.clip} />}
             {s.code && <pre className="cs-code"><code>{s.code}</code></pre>}
           </li>
         ))}
