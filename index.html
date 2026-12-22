@@ -4,26 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#060607" />
-    <title>Fabian Barzola · Full Stack Developer</title>
-    <meta name="description" content="Fabian Barzola, Full Stack Developer. Argentina." />
+    <!-- vista-previa -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <style>
-      /* Loader: va inline para que aparezca antes que cargue el JS */
+      /* Loader: va inline para que aparezca antes que cargue el JS. Una luna que pasa por sus fases: la sombra
+         es un disco del color del fondo que la cruza. Al terminar viaja hasta la luna del inicio (src/lib/loader.ts). */
       html { background: #060607; }
-      #loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #060607; transition: opacity .6s ease, visibility .6s; }
-      #loader img { width: 56px; height: 56px; opacity: .9; animation: loader-moon 1.6s ease-in-out infinite; }
-      #loader.done { opacity: 0; visibility: hidden; }
-      @keyframes loader-moon { 0%, 100% { opacity: .35; transform: rotate(-8deg) scale(.96); } 50% { opacity: .95; transform: rotate(4deg) scale(1); } }
-      @media (prefers-reduced-motion: reduce) { #loader img { animation: none; } #loader { transition: none; } }
+      #loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; background: #060607; }
+      #loader div { position: relative; width: min(58vmin, 420px); aspect-ratio: 1; }
+      #loader img, #loader i { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+      #loader i { inset: -3%; width: 106%; height: 106%; background: radial-gradient(closest-side, #060607 90%, transparent); animation: fases 4.4s linear infinite; }
+      @keyframes fases { from { transform: translateX(-12%); } 45% { transform: translateX(-104%); } 45.01% { transform: translateX(104%); } to { transform: translateX(-12%); } }
+      @media (prefers-reduced-motion: reduce) { #loader i { animation: none; transform: translateX(-22%); } }
     </style>
+    <link rel="preload" as="image" type="image/avif" href="/moon/moon-2k.avif" media="(max-width: 720px)" />
+    <link rel="preload" as="image" type="image/avif" href="/moon/moon-3k.avif" media="(min-width: 720.02px)" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="loader" aria-hidden="true"><img src="/logo.svg" alt="" /></div>
+    <div id="loader" aria-hidden="true"><div><img src="%LUNA%" alt="" /><i></i></div></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

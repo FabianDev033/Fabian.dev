@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { GITHUB_USER, type Lang } from '../content';
 
 export function useLang(): [Lang, (l: Lang) => void] {
@@ -7,13 +7,31 @@ export function useLang(): [Lang, (l: Lang) => void] {
       const saved = localStorage.getItem('lang');
       if (saved === 'es' || saved === 'en') return saved;
     } catch { /* sin storage */ }
-    return 'es';
+    // Primera visita: español, salvo que el navegador no lo tenga entre sus idiomas
+    return navigator.languages.some((l) => l.toLowerCase().startsWith('es')) ? 'es' : 'en';
   });
   useEffect(() => {
     document.documentElement.lang = lang;
     try { localStorage.setItem('lang', lang); } catch { /* sin storage */ }
   }, [lang]);
   return [lang, setLang];
+}
+
+/** Pasa a true cuando el elemento está por entrar en pantalla, y ahí queda. */
+export function useNear(ref: RefObject<Element | null>, margin = '800px') {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      setNear(true);
+    }, { rootMargin: margin });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, margin]);
+  return near;
 }
 
 /** Re-renderiza cada `ms` (para el reloj y el "hace X min"). */

@@ -1,6 +1,7 @@
 import { GITHUB_USER, type Copy } from '../content';
 import { useLastCommit, useNow } from '../lib/hooks';
 import { Section } from './Section';
+import { Tonight } from './Tonight';
 
 export function Now({ t }: { t: Copy }) {
   const n = t.now;
@@ -11,7 +12,7 @@ export function Now({ t }: { t: Copy }) {
   const msg = commit?.msg ?? (status === 'loading' ? n.loading : n.offline);
 
   return (
-    <Section id="now" label={n.label}>
+    <Section id="now" label={n.label} aside={<Tonight label={n.tonight} />}>
       <div className="now-lines">
         {n.lines.map((l, i) => (
           <p key={i} className={i ? 'soft' : ''}>
@@ -19,12 +20,12 @@ export function Now({ t }: { t: Copy }) {
           </p>
         ))}
       </div>
-      <a className="commit mono" href={commit?.url ?? `https://github.com/${GITHUB_USER}`} target="_blank" rel="noopener" aria-live="polite">
+      <a className="commit" href={commit?.url ?? `https://github.com/${GITHUB_USER}`} target="_blank" rel="noopener" aria-live="polite">
         <span className="commit-head muted">
-          <span><span className="accent dot" aria-hidden="true">●</span>&nbsp; {n.commitTitle}</span>
+          <span>{n.commitTitle}</span>
           <span>{ago}</span>
         </span>
-        <span className="commit-msg"><span className="muted">{repo} /</span> {msg}</span>
+        <span className="commit-msg code"><span className="muted">{repo} /</span> {msg}</span>
       </a>
     </Section>
   );

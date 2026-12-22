@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- Fuente del CV en inglés. Si cambia cv.html, cambia este también. Para actualizarlo: editar, abrir en Chrome e imprimir como PDF (A4, sin márgenes ni encabezados) en public/cv-en.pdf -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fabian Barzola, Full Stack Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600&family=Spline+Sans+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 210mm; min-height: 297mm; padding: 15mm 16mm 12mm; font: 9.6pt/1.45 'Libre Franklin', sans-serif; color: #17161a; background: #fff; }
+  a { color: inherit; text-decoration: none; }
+  h1 { font-size: 31pt; font-weight: 500; letter-spacing: -.05em; line-height: 1; margin-left: -.04em; }
+  .role { margin-top: 5pt; font-size: 12pt; }
+  .contact { margin-top: 8pt; display: flex; flex-wrap: wrap; gap: 1pt 14pt; font: 8pt/1.6 'Spline Sans Mono', monospace; color: #55525c; }
+  section { display: grid; grid-template-columns: 31mm 1fr; margin-top: 13pt; }
+  h2 { font: 8pt/1.6 'Spline Sans Mono', monospace; text-transform: uppercase; color: #6b6872; padding-top: .8pt; }
+  h3 { font-size: 10.4pt; font-weight: 600; letter-spacing: -.01em; display: flex; justify-content: space-between; gap: 10pt; }
+  h3 span { font: 8pt/1.8 'Spline Sans Mono', monospace; color: #6b6872; white-space: nowrap; letter-spacing: 0; }
+  h4 { margin-top: 3pt; font-size: 9.6pt; font-weight: 500; }
+  .links { color: #6b6872; font-weight: 400; }
+  .item + .item { margin-top: 7pt; }
+  ul { list-style: none; margin-top: 2pt; }
+  li { padding-left: 10pt; text-indent: -10pt; }
+  li::before { content: ""; display: inline-block; width: 3pt; height: 3pt; margin-right: 7pt; vertical-align: 2pt; background: #7c5cf0; }
+  .skills { display: grid; grid-template-columns: 27mm 1fr; gap: 2pt 0; }
+  .skills dt { font-weight: 500; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fabian Barzola</h1>
+  <p class="role">Full Stack Developer</p>
+  <p class="contact">
+    <span>Villa Mercedes, San Luis, Argentina</span><a href="tel:+542657211004">+54 2657 211004</a><a href="mailto:f.barzola2003@gmail.com">f.barzola2003@gmail.com</a>
+    <a href="https://www.linkedin.com/in/fabian-barzola/">linkedin.com/in/fabian-barzola</a><a href="https://github.com/FabianDev033">github.com/FabianDev033</a>
+  </p>
+</header>
+
+<section>
+  <h2>Profile</h2>
+  <p>Full stack developer with a real client in production: I built and maintain the online store and order system for a plant nursery, from the interface to the database. I prefer simple solutions that are easy to understand and maintain. I work mostly with React, TypeScript and Node. Technical background in electronics and university studies in systems. Looking to join a development team where I can contribute and keep growing technically.</p>
+</section>
+
+<section>
+  <h2>Experience</h2>
+  <div>
+    <div class="item">
+      <h3>Freelance Developer <span>2026 – present</span></h3>
+      <h4>Entre Hojas, online store and admin panel for a plant nursery <span class="links">· <a href="https://entre-hojas-ashen.vercel.app/">view live</a> · <a href="https://github.com/FabianDev033/Entre-Hojas">github.com/FabianDev033/Entre-Hojas</a></span></h4>
+      <ul>
+        <li>In use every day: the owner handles around 30 orders a week from the panel.</li>
+        <li>Catalogue, cart, checkout, stock and statistics. The panel installs as a PWA and sends a push notification for every order.</li>
+        <li>Migrated the API from MVC to hexagonal architecture in two weeks, with the store live.</li>
+        <li>38 test suites: use cases without a database and integration tests against MySQL, on GitHub Actions.</li>
+        <li>React, TypeScript, Tailwind CSS, Node.js, Express and MySQL. Deployed on Vercel and Railway, images on Cloudflare R2.</li>
+      </ul>
+      <h4>Appointment management system for a physiotherapy clinic (in development)</h4>
+    </div>
+    <div class="item"><h3>English Teacher <span>March 2026 – present</span></h3></div>
+    <div class="item"><h3>Technical and Administrative Assistant <span>March – December 2025</span></h3></div>
+  </div>
+</section>
+
+<section>
+  <h2>Projects</h2>
+  <div>
+    <div class="item"><h3>MiniMars <span><a href="https://minimars-one.vercel.app">minimars-one.vercel.app</a></span></h3>
+      <p>A 3D Mars with Curiosity's real route and a playable expedition. Team project for the NASA Space Apps Challenge. Next.js, TypeScript and Three.js.</p></div>
+    <div class="item"><h3>La Boludez del Día <span><a href="https://laboludezdeldia.com">laboludezdeldia.com</a></span></h3>
+      <p>A daily game of Argentine words, live. Three difficulty levels, streaks and statistics. React, TypeScript, Vite and Tailwind CSS.</p></div>
+    <div class="item"><h3>ExpenseTracker <span><a href="https://github.com/FabianDev033/ExpenseTracker">github.com/FabianDev033/ExpenseTracker</a></span></h3>
+      <p>Expense tracking app with receipts and cloud sync. Academic team prototype. React Native, Expo and Firebase.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Skills</h2>
+  <dl class="skills">
+    <dt>Frontend</dt><dd>React, TypeScript, JavaScript, Next.js, Tailwind CSS, Vite, React Native (Expo), PWA, responsive design</dd>
+    <dt>Backend</dt><dd>Node.js, Express, Java, JWT authentication, hexagonal architecture</dd>
+    <dt>Databases</dt><dd>MySQL, Drizzle ORM, Firebase</dd>
+    <dt>Tools</dt><dd>Git, GitHub Actions, Docker, Electron, Vercel, Railway, Cloudflare R2, AI-assisted development</dd>
+    <dt>Learning</dt><dd>Spring Boot, JPA, Flyway, PostgreSQL</dd>
+  </dl>
+</section>
+
+<section>
+  <h2>Education</h2>
+  <div>
+    <div class="item"><h3>University Systems Programmer, UNViMe <span>2021 – 2027 (in progress)</span></h3></div>
+    <div class="item"><h3>Electronics Technician, Escuela Técnica N° 17 “V Brigada Aérea” <span>2015 – 2021</span></h3></div>
+  </div>
+</section>
+
+<section>
+  <h2>Languages</h2>
+  <p>Spanish and English, both native.</p>
+</section>
+</body>
+</html>

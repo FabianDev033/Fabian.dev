@@ -1,112 +1,109 @@
-import { useState, type ReactNode } from 'react';
-import type { Copy, Shot } from '../content';
+import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
+import type { Copy } from '../content';
+import { Carousel } from './Carousel';
 import { Section } from './Section';
-import { Lightbox, type Slide } from './Lightbox';
-
-function Collapse({ id, open, children }: { id: string; open: boolean; children: ReactNode }) {
-  return (
-    <div id={id} className={`collapse ${open ? 'is-open' : ''}`} inert={!open}>
-      <div className="collapse-inner">{children}</div>
-    </div>
-  );
-}
-
-type ViewerLabels = Copy['work']['viewer'];
-
-function Shots({ shots, featured = false, labels }: { shots: Shot[]; featured?: boolean; labels: ViewerLabels }) {
-  const [at, setAt] = useState<number | null>(null);
-  if (!shots.length) return null;
-  // Todas las capturas originales del proyecto, en orden, para navegar en el visor.
-  const slides: Slide[] = [];
-  const start: number[] = [];
-  for (const s of shots) {
-    start.push(slides.length);
-    for (const src of s.full ?? (s.src ? [s.src] : [])) slides.push({ src, label: s.label });
-  }
-  return (
-    <>
-      <div className={`shots ${featured ? 'featured' : ''}`}>
-        {shots.map((s, i) =>
-          s.src ? (
-            <a
-              key={s.label}
-              className="shot-link"
-              href={s.full?.[0] ?? s.src}
-              aria-label={`${s.label} · ${labels.open}`}
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                e.preventDefault();
-                setAt(start[i]);
-              }}
-            >
-              <img className="shot" src={s.src} alt="" loading="lazy" decoding="async" width={1600} height={1000} />
-              <span className="shot-caption mono">{s.label}</span>
-            </a>
-          ) : (
-            <div key={s.label} className="shot placeholder mono" aria-hidden="true">{s.label}</div>
-          ),
-        )}
-      </div>
-      {at !== null && <Lightbox slides={slides} index={at} onIndex={setAt} onClose={() => setAt(null)} labels={labels} />}
-    </>
-  );
-}
+import { Reveal } from './Reveal';
 
 function Links({ live, liveLabel, code, codeLabel }: { live?: string; liveLabel: string; code?: string; codeLabel: string }) {
   if (!live && !code) return null;
   return (
     <div className="links mono">
-      {live && <a href={live} target="_blank" rel="noopener">{liveLabel} ↗</a>}
-      {code && <a href={code} target="_blank" rel="noopener">{codeLabel} ↗</a>}
+      {live && <a href={live} target="_blank" rel="noopener">{liveLabel}</a>}
+      {code && <a href={code} target="_blank" rel="noopener">{codeLabel}</a>}
     </div>
   );
 }
 
-export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: string | null; toggle: (id: string) => void; onOpenCase: () => void }) {
-  const w = t.work, m = w.main;
+const wide = () => window.matchMedia('(min-width: 961px)').matches;
+
+export function Projects({ t, onOpenCase }: { t: Copy; onOpenCase: (slug: string) => void }) {
+  // Otros proyectos: siempre hay uno en pantalla. En compu alcanza con pasar el mouse, con una pausa mínima para no saltar de más.
+  const [open, setOpen] = useState<string | null>(t.work.others[0].id);
+  const wait = useRef(0);
+  const pick = (el: HTMLElement, next: string | null, id: string) => {
+    if (wide()) { setOpen(id); return; }
+    setOpen(next);
+    // En el celu, al cerrarse el de arriba este nombre puede quedar fuera de la pantalla
+    requestAnimationFrame(() => { if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' }); });
+  };
+  const hover = (e: PointerEvent, id: string) => {
+    if (e.pointerType !== 'mouse' || !wide()) return;
+    window.clearTimeout(wait.current);
+    wait.current = window.setTimeout(() => setOpen(id), 130);
+  };
+  // Los casos son links de verdad: con Ctrl o el botón del medio se abren en otra pestaña
+  const toCase = (e: MouseEvent, slug: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    onOpenCase(slug);
+  };
+  const w = t.work, m = w.main, c = t.caseStudy, result = c.steps.find((s) => s.stat?.[0].startsWith('~'))?.stat;
+  // La tienda en los dos tamaños y el panel como lo usa el dueño, en el celular
+  const cover = [...m.shots[0].takes, m.shots[1].takes[1]];
   return (
     <Section id="work" label={w.label}>
       <article className="case">
-        <p className="mono accent">{w.mainTag}</p>
-        <h3 className="case-title">{m.name}</h3>
-        <p className="case-desc">{m.desc}</p>
-        <div className="case-meta mono">
-          <span className="muted">{m.stack}</span>
-          <a
-            className="btn-outline case-open-btn"
-            href="/proyectos/entre-hojas"
-            onClick={(e) => {
-              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-              e.preventDefault();
-              onOpenCase();
-            }}
-          >
-            {w.seeCase} →
-          </a>
+        <a
+          className="stage tira" href="/proyectos/entre-hojas" tabIndex={-1} aria-hidden="true"
+          onClick={(e) => toCase(e, 'entre-hojas')}
+        >
+          {cover.map((f, i) => (
+            <span key={f.src} className={`take ${f.ratio < 1 ? 'tall' : ''}`} style={{ '--r': f.ratio } as CSSProperties}>
+              <Reveal src={f.src} alt="" loading="lazy" decoding="async" />
+              <span className="mono muted">{w.panels[i]}</span>
+            </span>
+          ))}
+        </a>
+        <div className="case-text">
+          <div>
+            <h3 className="case-title" data-case="entre-hojas">{m.name}</h3>
+            <p className="case-desc">{m.desc}</p>
+            <div className="case-meta">
+              <a
+                className="btn-solid case-open-btn" href="/proyectos/entre-hojas"
+                onClick={(e) => toCase(e, 'entre-hojas')}
+              >
+                {w.seeCase}
+              </a>
+              <Links live={m.live} liveLabel={w.liveLabel} code={m.code} codeLabel={w.codeLabel} />
+            </div>
+          </div>
+          <dl className="case-facts">
+            <div><dt className="mono">{c.roleTitle}</dt><dd>{c.role}</dd></div>
+            <div><dt className="mono">{c.stateTitle}</dt><dd>{c.state}{result && `, ${result.join(' ')}`}</dd></div>
+            <div><dt className="mono">{c.stackTitle}</dt><dd>{m.stack}</dd></div>
+            <div><dt className="mono">{c.learnedTitle}</dt><dd>{c.learnedList[1]}</dd></div>
+          </dl>
         </div>
-        <div className="case-links">
-          <Links live={m.live} liveLabel={w.liveLabel} code={m.code} codeLabel={w.codeLabel} />
-        </div>
+        <figure className="quote home-quote">
+          <blockquote><p>“{c.quote[0]}”</p></blockquote>
+          <figcaption><b>{c.quoteBy}</b><br />{c.quoteRole}{c.quoteNote && `. ${c.quoteNote}`}</figcaption>
+        </figure>
       </article>
 
-      <h3 className="mono muted others-title">{w.othersTitle}</h3>
-      <ul className="others">
+      <h3 className="others-title">{w.othersTitle}</h3>
+      <ul className="display">
         {w.others.map((p) => {
-          const isOpen = open === p.id;
+          const on = open === p.id;
           return (
-            <li key={p.id}>
-              <button type="button" className="row" aria-expanded={isOpen} aria-controls={`p-${p.id}`} onClick={() => toggle(p.id)}>
-                <span className="row-name">{p.name}</span>
-                <span className="row-meta mono">{p.tag}<span className="row-sign" aria-hidden="true">{isOpen ? '−' : '+'}</span></span>
+            <li key={p.id} style={{ '--tone': p.tone } as CSSProperties}>
+              <button
+                type="button" className="pick" aria-expanded={on} aria-controls={`p-${p.id}`}
+                onClick={(e) => pick(e.currentTarget, on ? null : p.id, p.id)} onPointerEnter={(e) => hover(e, p.id)} onPointerLeave={() => window.clearTimeout(wait.current)}
+              >
+                <b data-case={p.mini?.slug}>{p.name}</b>
+                <span className="mono">{p.tag}</span>
               </button>
-              <Collapse id={`p-${p.id}`} open={isOpen}>
-                <div className="row-detail">
+              <div id={`p-${p.id}`} className={`screen ${on ? 'on' : ''}`} inert={!on}>
+                <Carousel p={p} on={on} labels={w.viewer} />
+                <div className="screen-text">
                   <p>{p.desc}</p>
-                  {p.note && <p className="mono muted project-note"><span className="accent" aria-hidden="true">○</span>&nbsp; {p.note}</p>}
-                  <Shots shots={p.shots} labels={w.viewer} />
-                  <Links live={p.live} liveLabel={p.liveLabel ?? w.liveLabel} code={p.code} codeLabel={w.codeLabel} />
+                  <div className="screen-links">
+                    {p.mini && <a className="btn-outline case-open-btn" href={`/proyectos/${p.mini.slug}`} onClick={(e) => toCase(e, p.mini!.slug)}>{w.seeCase}</a>}
+                    <Links live={p.live} liveLabel={p.liveLabel ?? w.liveLabel} code={p.code} codeLabel={w.codeLabel} />
+                  </div>
                 </div>
-              </Collapse>
+              </div>
             </li>
           );
         })}
