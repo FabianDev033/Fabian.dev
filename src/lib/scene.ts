@@ -200,8 +200,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     }
     moon.resize(W, H, Math.min(bh > 0.3 ? (mobile ? 1.6 : 1.25) : mobile ? 2 : 1.75, window.devicePixelRatio || 1) * scale);
     moon.draw({
-      cx, cy, r, rot, tilt, light, pitch: mobile ? 3.9 : 4.3,
-      ink: still ? 1 : ease(clamp((now - started) / 1500)),
+      cx, cy, r, rot, tilt, light,       ink: still ? 1 : ease(clamp((now - started) / 1500)),
       glow: { x: glow.x, y: glow.y, r: r * (mobile ? 0.62 : 0.56), a: inHero ? 0.95 : 0.6 },
       missiles, impacts: hits.map((h) => ({ at: h.at, age: (now - h.t0) / 1000, size: h.size })),
       bh, time: still || bh0 < 0 ? 0 : (now - bh0) / 1000, scroll: so,

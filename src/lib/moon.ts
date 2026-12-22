@@ -1,6 +1,4 @@
-// Luna de grabado: una esfera con el mapa real de la Luna (NASA / USGS), dibujada a trazos rectos
-// en un shader. Los trazos quedan quietos en la pantalla y lo que gira es la superficie:
-// cada línea se engrosa o se afina según la luz que le toca, como en una lámina grabada.
+// La luna: una esfera con el mapa real (NASA / USGS), iluminada en un shader.
 //
 // El mismo shader dibuja las estrellas del fondo y el agujero negro escondido.
 
@@ -17,21 +15,10 @@ uniform vec2 uRes, uC, uGlow;
 uniform vec3 uLight;
 uniform vec4 uImp[4], uMis[4], uMisP[4];
 uniform float uImpS[4];
-uniform float uDpr, uR, uRot, uTilt, uPitch, uInk, uGlowR, uGlowA, uBH, uTime, uScroll, uLod, uAlpha;
+uniform float uDpr, uR, uRot, uTilt, uInk, uGlowR, uGlowA, uBH, uTime, uScroll, uLod, uAlpha;
 out vec4 o;
 const vec3 BG = vec3(.0235, .0235, .0275), INK = vec3(.929, .922, .902), VIO = vec3(.655, .545, .98);
 
-float hatch(vec2 p, float ang, float pitch, float t){
-  float c = cos(ang), s = sin(ang);
-  float d = abs(fract((p.x*c + p.y*s)/pitch) - .5) * pitch;
-  float hw = clamp(t, 0., 1.) * pitch * .5;
-  return clamp(hw - d + .5, 0., 1.) * step(.32, hw);
-}
-float engrave(vec2 p, float t, float pitch){
-  float k = hatch(p, .7854, pitch, min(t*1.15, .86));
-  k = max(k, hatch(p, -.349, pitch*1.12, clamp((t-.42)*1.3, 0., .7)));
-  return max(k, hatch(p, 1.5708, pitch*.9, clamp((t-.72)*1.6, 0., .8)));
-}
 float h2(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
 float vn(vec2 p){
   vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.-15.)+10.);
@@ -101,13 +88,13 @@ void main(){
     vec3 B = vec3(rho*sin(lon), S.y, rho*cos(lon));      // el mismo punto, pegado al suelo lunar
     float lat = asin(clamp(S.y, -1., 1.));
     vec2 uv = vec2(lon/6.2831853 + .5, .5 - lat/3.1415927);
-    // derivadas analíticas: evita la costura donde el mapa se une consigo mismo
-    float fine = textureLod(uTex, uv, uLod).r, wide = textureLod(uTex, uv, uLod + 4.6).r;
+    // nivel de detalle calculado a mano: evita la costura donde el mapa se une consigo mismo
+    float fine = textureLod(uTex, uv, uLod).r, wide = textureLod(uTex, uv, uLod + 5.).r;
     float lam = dot(N, normalize(uLight));
     float sh = pow(clamp((lam + .04)/.75, 0., 1.), .8);
     float alb = clamp((wide - .1)/.42, 0., 1.), det = (fine - wide)*1.75;
-    float tone = clamp(sh*(.15 + .62*alb) + det*clamp(sh*1.6, 0., 1.), 0., 1.) * uInk * (1. - smoothstep(.2, .7, bh));
-    float ink = engrave(px, tone, uPitch);
+    float tone = clamp(pow(sh, 1.15)*(.06 + 1.2*(1. - exp(-1.25*pow(fine*1.6, 1.45)))), 0., 1.) * uInk * (1. - smoothstep(.2, .7, bh));
+    float ink = tone;
     // borde iluminado
     float edge = (1. - r)*R;
     ink = max(ink, (1. - smoothstep(0., 2.2*sh*uDpr, edge)) * step(.02, sh) * uInk * (1. - bh));
@@ -122,7 +109,7 @@ void main(){
     if (gl > .004) {
       float zl = pow(clamp(z, 0., 1.), .5);
       float t2 = clamp(zl*(.15 + .6*alb) + det, 0., 1.) * (1. - smoothstep(.0, .5, sh));
-      m = mix(m, VIO, engrave(px, t2, uPitch) * gl * (1. - ink));
+      m = mix(m, VIO, t2 * gl * (1. - ink));
     }
 #ifdef FULL
     // Impactos y misiles alumbran la superficie en 3D. El impacto queda clavado al suelo y gira con la luna.
@@ -133,18 +120,18 @@ void main(){
         float fade = exp(-age*2.4)*smoothstep(0., .05, age);
         float f = lamp(B, I*(1. + sz*(.3 + .5*min(age*2., 1.))), sz*.62)*fade;
         float t3 = clamp((.35 + .9*alb + det*2.)*f*1.9, 0., 1.);
-        m = mix(m, mix(VIO, INK, smoothstep(.2, .6, f)), engrave(px, t3, uPitch)*(1. - ink));
+        m = mix(m, mix(VIO, INK, smoothstep(.2, .6, f)), t3*(1. - ink));
         // La onda corre por el suelo: vista de costado se aplasta contra el borde
         float th = 2.*asin(clamp(length(B - I)*.5, 0., 1.)), front = sz*1.25*(1. - exp(-age*2.8));
         float w = th - front, crest = w > 0. ? 1. - smoothstep(0., .008, w) : exp(w*38.);
         float t4 = clamp(crest*(.35 + det*1.5 + .4*alb)*fade*1.5, 0., 1.);
-        m = mix(m, INK, engrave(px, t4, uPitch)*(1. - ink)*.9);
+        m = mix(m, INK, t4*(1. - ink)*.9);
         m = mix(m, vec3(1.), (1. - smoothstep(.003, .011, th))*exp(-age*9.));
       }
       if (uMisP[i].w > 0.) {
         float f = lamp(N, uMisP[i].xyz, .16)*uMisP[i].w;
         float t5 = clamp((.35 + .9*alb + det*2.)*f*1.5, 0., 1.);
-        m = mix(m, mix(VIO, INK, smoothstep(.25, .75, f)), engrave(px, t5, uPitch)*(1. - ink));
+        m = mix(m, mix(VIO, INK, smoothstep(.25, .75, f)), t5*(1. - ink));
       }
     }
 #endif
@@ -165,7 +152,7 @@ void main(){
 
   // Agujero negro, tan grande como la luna y visto de cerca: el disco se sale de la pantalla.
   // Cada rayo se dobla de verdad por la gravedad (geodésicas de Schwarzschild), por eso la parte
-  // de atrás del disco se ve arqueada por arriba y por abajo. Va grabado con los mismos trazos que la luna.
+  // de atrás del disco se ve arqueada por arriba y por abajo.
   if (bh > .3) {
     float k = smoothstep(.4, 1., bh), S = uR*.2;               // px por radio de Schwarzschild
     vec2 b = vec2(d.x, -d.y)/S;
@@ -204,16 +191,16 @@ void main(){
         prev = cur; P = Q;
       }
     }
-    // Los trazos se afinan donde están el menú y el nombre: a la izquierda, o abajo en el celular
+    // El disco se apaga donde están el menú y el nombre: a la izquierda, o abajo en el celular
     float side = uRes.x/uDpr > 720. ? smoothstep(.27, .52, px.x/uRes.x) : 1. - .85*smoothstep(.46, .57, px.y/uRes.y); t1 *= side; t2 *= side;
     vec2 g1 = grains(p1, uTime, outer)*side*k, g2 = grains(p2, uTime, outer)*side*k;
     if (fell) col = mix(col, vec3(0.), k);
     vec3 c1 = mix(INK, VIO, smoothstep(3.3, 6., r1)), c2 = mix(INK, VIO, smoothstep(3.3, 6., r2));
-    col = mix(col, c2, engrave(px, clamp(t2, 0., 1.), uPitch)*k);
-    col = mix(mix(col, BG, g2.y*.85), vec3(1.), g2.x);
+    col = mix(col, c2, clamp(t2, 0., 1.)*k);
+    col = mix(mix(col, BG, g2.y*.5), vec3(1.), g2.x);
     col = mix(col, BG, clamp(t1*3., 0., .92)*k);               // lo de adelante tapa lo de atrás
-    col = mix(col, c1, engrave(px, clamp(t1, 0., 1.), uPitch)*k);
-    col = mix(mix(col, BG, g1.y*.85), vec3(1.), g1.x);
+    col = mix(col, c1, clamp(t1, 0., 1.)*k);
+    col = mix(mix(col, BG, g1.y*.5), vec3(1.), g1.x);
     // El anillo de luz que da vueltas pegado al borde
     float ring = abs(lb - 2.62)*S/uDpr;
     if (t1 < .06) col = mix(col, INK, (1. - smoothstep(.5, 1.7, ring))*(.5 + .35*b.x/lb + .3*pow(.5 + .5*cos(atan(b.y, b.x) + uTime*2.1), 6.))*k);
@@ -238,7 +225,7 @@ export function toGround([x, y, z]: Vec3, rot: number, tilt: number): Vec3 {
 export type MoonFrame = {
   cx: number; cy: number; r: number;            // en px de CSS; r = 0 no dibuja la luna
   rot: number; tilt: number; light: [number, number, number];
-  pitch: number; ink: number; alpha?: number;
+  ink: number; alpha?: number;
   glow?: { x: number; y: number; r: number; a: number };
   bh?: number;
   impacts?: { at: Vec3; age: number; size: number }[];             // punto del suelo (ver toGround) y alcance en radianes
@@ -257,7 +244,7 @@ export type MoonRenderer = {
  * Una luna que gira sola en su propio canvas. Se arma recién al acercarse y solo dibuja mientras está a la vista.
  * `frame` recibe el tamaño y los segundos que lleva girando; con "reducir movimiento" queda en 0.
  */
-export function engraveLive(cv: HTMLCanvasElement, texUrl: string, dpr: number, frame: (w: number, h: number, t: number) => MoonFrame, near = '600px'): () => void {
+export function liveMoon(cv: HTMLCanvasElement, texUrl: string, dpr: number, frame: (w: number, h: number, t: number) => MoonFrame, near = '600px'): () => void {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.documentElement.classList, inCase = !!cv.closest('.cs');
   let moon: MoonRenderer | null = null, raf = 0, last = 0, t = 0, seen = false, drawnW = 0;
@@ -293,7 +280,7 @@ export function createMoon(cv: HTMLCanvasElement, texUrl: string, onReady?: () =
   const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
   if (!gl) return null;
 
-  const U = ['uTex', 'uRes', 'uC', 'uGlow', 'uLight', 'uDpr', 'uR', 'uRot', 'uTilt', 'uPitch', 'uInk', 'uGlowR', 'uGlowA', 'uBH', 'uTime', 'uScroll', 'uLod', 'uAlpha', 'uImp', 'uImpS', 'uMis', 'uMisP'] as const;
+  const U = ['uTex', 'uRes', 'uC', 'uGlow', 'uLight', 'uDpr', 'uR', 'uRot', 'uTilt', 'uInk', 'uGlowR', 'uGlowA', 'uBH', 'uTime', 'uScroll', 'uLod', 'uAlpha', 'uImp', 'uImpS', 'uMis', 'uMisP'] as const;
   let loc = {} as Record<(typeof U)[number], WebGLUniformLocation | null>;
   let tex: WebGLTexture | null = null, img: HTMLImageElement | null = null, texW = 0, ok = false, alive = true;
 
@@ -356,7 +343,7 @@ export function createMoon(cv: HTMLCanvasElement, texUrl: string, onReady?: () =
       gl.uniform1f(loc.uR, ok ? f.r * dpr : 0);
       gl.uniform1f(loc.uRot, f.rot); gl.uniform1f(loc.uTilt, f.tilt);
       gl.uniform3f(loc.uLight, ...f.light);
-      gl.uniform1f(loc.uPitch, f.pitch * dpr); gl.uniform1f(loc.uInk, f.ink); gl.uniform1f(loc.uAlpha, f.alpha ?? 1);
+      gl.uniform1f(loc.uInk, f.ink); gl.uniform1f(loc.uAlpha, f.alpha ?? 1);
       gl.uniform2f(loc.uGlow, (f.glow?.x ?? 0) * dpr, (f.glow?.y ?? 0) * dpr);
       gl.uniform1f(loc.uGlowR, (f.glow?.r ?? 1) * dpr); gl.uniform1f(loc.uGlowA, f.glow?.a ?? 0);
       gl.uniform1f(loc.uBH, f.bh ?? 0); gl.uniform1f(loc.uTime, f.time ?? 0);
@@ -368,8 +355,8 @@ export function createMoon(cv: HTMLCanvasElement, texUrl: string, onReady?: () =
         buf2.set(b ? [b.x * dpr, b.y * dpr, b.tx * dpr, b.ty * dpr] : [0, 0, 0, 0], i * 4);
       }
       gl.uniform4fv(loc.uImp, buf); gl.uniform4fv(loc.uMis, buf2); gl.uniform4fv(loc.uMisP, buf3); gl.uniform1fv(loc.uImpS, size);
-      // Nivel de detalle: que un texel mida más o menos un tercio del ancho entre trazos
-      gl.uniform1f(loc.uLod, Math.max(0, Math.log2((texW / (Math.PI * 2 * Math.max(1, f.r * dpr))) * f.pitch * dpr * 0.3)));
+      // Nivel de detalle: un texel por píxel
+      gl.uniform1f(loc.uLod, Math.max(0, Math.log2(texW / (Math.PI * 2 * Math.max(1, f.r * dpr)))));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     destroy() {

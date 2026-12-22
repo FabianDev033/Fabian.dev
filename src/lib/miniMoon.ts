@@ -1,4 +1,4 @@
-// Mini luna de la página de cada proyecto: la misma luna de grabado del hero, en chiquito.
+// Mini luna de la página de cada proyecto: la misma del hero, en chiquito.
 // La luz recorre la esfera según el progreso de lectura (nueva al entrar, llena al terminar).
 import { createMoon, type MoonRenderer } from './moon';
 
@@ -7,7 +7,7 @@ let cv: HTMLCanvasElement | null = null, moon: MoonRenderer | null = null, rot =
 
 const draw = (phase: number) => {
   const ph = Math.PI * (0.22 + 0.78 * Math.min(1, Math.max(0, phase)));
-  moon?.draw({ cx: SIZE / 2, cy: SIZE / 2, r: SIZE / 2 - 1, rot, tilt: 0.05, light: [Math.sin(ph), 0.15, -Math.cos(ph)], pitch: 2, ink: 1 });
+  moon?.draw({ cx: SIZE / 2, cy: SIZE / 2, r: SIZE / 2 - 1, rot, tilt: 0.05, light: [Math.sin(ph), 0.15, -Math.cos(ph)], ink: 1 });
 };
 
 /** Deja la luna lista de antemano. Armarla al abrir el caso frenaba la animación justo en el medio. */

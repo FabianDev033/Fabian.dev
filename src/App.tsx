@@ -67,8 +67,6 @@ function Hero({ t }: { t: Copy }) {
 export default function App() {
   const [lang, setLang] = useLang();
   const t = content[lang];
-  const [open, setOpen] = useState<string | null>(null);
-  const toggle = (id: string) => setOpen((o) => (o === id ? null : id));
 
   // Página del proyecto: ruta propia (/proyectos/entre-hojas) que se abre encima del sitio
   const [caseOpen, setCaseOpen] = useState(isCasePath);
@@ -100,7 +98,7 @@ export default function App() {
           <Hero t={t} />
           <div className="wrap">
             <Profile t={t} />
-            <Projects t={t} open={open} toggle={toggle} onOpenCase={openCase} />
+            <Projects t={t} onOpenCase={openCase} />
             <Now t={t} />
             <Contact t={t} />
             <footer className="footer">

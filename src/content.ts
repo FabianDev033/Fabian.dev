@@ -24,7 +24,8 @@ export type Shot = { label: string; takes: Take[] };
 export type Project = {
   clip?: ClipData;
   id: string;
-  note?: string;
+  /** Cuál de los grupos de capturas se ve en la pantalla. Si falta, el primero. */
+  cover?: number;
   name: string;
   tag: string;
   desc: string;
@@ -128,6 +129,13 @@ export const content = {
       othersTitle: 'Otros proyectos',
       others: [
         {
+          id: 'minimars', name: 'MiniMars', tag: 'NASA Space Apps',
+          desc: 'Un Marte en 3D para recorrer la ruta real de Curiosity o salir a jugar una expedición. Proyecto en equipo del NASA Space Apps Challenge. Next.js, TypeScript y Three.js.',
+          shots: [],
+          clip: { src: '/projects/minimars-clip.mp4', poster: '/projects/minimars-poster.webp', label: 'Recorrido por MiniMars: del planeta al cráter Gale y la ruta de Curiosity', play: 'Reproducir', pause: 'Pausar' },
+          liveLabel: 'En vivo', ...projectLinks.miniMars,
+        },
+        {
           id: 'boludez', name: 'La Boludez del Día', tag: 'En línea',
           desc: 'Juego diario de palabras argentino. Lo diseñé, lo desarrollé y lo publiqué, y sigue en línea en laboludezdeldia.com. React, TypeScript y Tailwind, en Vercel.',
           shots: [
@@ -137,13 +145,6 @@ export const content = {
           liveLabel: 'Jugar', ...projectLinks.boludez,
         },
         {
-          id: 'minimars', name: 'MiniMars', tag: 'NASA Space Apps',
-          desc: 'Un Marte en 3D para recorrer la ruta real de Curiosity o salir a jugar una expedición. Proyecto en equipo del NASA Space Apps Challenge. Next.js, TypeScript y Three.js.',
-          shots: [],
-          clip: { src: '/projects/minimars-clip.mp4', poster: '/projects/minimars-poster.webp', label: 'Recorrido por MiniMars: del planeta al cráter Gale y la ruta de Curiosity', play: 'Reproducir', pause: 'Pausar' },
-          liveLabel: 'En vivo', ...projectLinks.miniMars,
-        },
-        {
           id: 'expense', name: 'ExpenseTracker', tag: 'Facultad, mobile',
           desc: 'App para registrar gastos, con comprobantes y sincronización en la nube. React Native, Expo y Firebase, con los comprobantes en Cloudinary. Desarrollada por sprints.',
           shots: [{ label: 'Inicio y listado de gastos', takes: TAKES['expense-inicio-gastos'] }],
@@ -151,6 +152,7 @@ export const content = {
         },
         {
           id: 'hotel', name: 'HotelManager', tag: 'Facultad, escritorio',
+          cover: 1,
           desc: 'Aplicación de escritorio para la gestión de un hotel. Java y Swing, con una arquitectura en capas: entidades, DAO, servicios, controladores y vistas.',
           shots: [
             { label: 'Ingreso', takes: TAKES['hotel-login'] },
@@ -287,6 +289,13 @@ export const content = {
       othersTitle: 'Other projects',
       others: [
         {
+          id: 'minimars', name: 'MiniMars', tag: 'NASA Space Apps',
+          desc: "A 3D Mars where you can follow Curiosity's real route or play your own expedition. A team project from the NASA Space Apps Challenge. Next.js, TypeScript and Three.js.",
+          shots: [],
+          clip: { src: '/projects/minimars-clip.mp4', poster: '/projects/minimars-poster.webp', label: 'A tour of MiniMars: from the planet to Gale crater and the route of Curiosity', play: 'Play', pause: 'Pause' },
+          liveLabel: 'Live', ...projectLinks.miniMars,
+        },
+        {
           id: 'boludez', name: 'La Boludez del Día', tag: 'Live',
           desc: "An Argentine daily word game. I designed, built and launched it, and it's still live at laboludezdeldia.com. React, TypeScript and Tailwind, on Vercel.",
           shots: [
@@ -296,13 +305,6 @@ export const content = {
           liveLabel: 'Play', ...projectLinks.boludez,
         },
         {
-          id: 'minimars', name: 'MiniMars', tag: 'NASA Space Apps',
-          desc: "A 3D Mars where you can follow Curiosity's real route or play your own expedition. A team project from the NASA Space Apps Challenge. Next.js, TypeScript and Three.js.",
-          shots: [],
-          clip: { src: '/projects/minimars-clip.mp4', poster: '/projects/minimars-poster.webp', label: 'A tour of MiniMars: from the planet to Gale crater and the route of Curiosity', play: 'Play', pause: 'Pause' },
-          liveLabel: 'Live', ...projectLinks.miniMars,
-        },
-        {
           id: 'expense', name: 'ExpenseTracker', tag: 'University, mobile',
           desc: 'An app to log expenses, with receipts and cloud sync. React Native, Expo and Firebase, with receipts stored on Cloudinary. Built in sprints.',
           shots: [{ label: 'Home and expense list', takes: TAKES['expense-inicio-gastos'] }],
@@ -310,6 +312,7 @@ export const content = {
         },
         {
           id: 'hotel', name: 'HotelManager', tag: 'University, desktop',
+          cover: 1,
           desc: 'Desktop application for managing a hotel. Java and Swing, with a layered architecture: entities, DAO, services, controllers and views.',
           shots: [
             { label: 'Sign in', takes: TAKES['hotel-login'] },

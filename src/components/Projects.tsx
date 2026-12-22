@@ -1,17 +1,9 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { Copy } from '../content';
 import { Clip } from './Clip';
 import { Section } from './Section';
-import { Engraved } from './Engraved';
+import { Reveal } from './Reveal';
 import { Tira } from './Tira';
-
-function Collapse({ id, open, children }: { id: string; open: boolean; children: ReactNode }) {
-  return (
-    <div id={id} className={`collapse ${open ? 'is-open' : ''}`} inert={!open}>
-      <div className="collapse-inner">{children}</div>
-    </div>
-  );
-}
 
 function Links({ live, liveLabel, code, codeLabel }: { live?: string; liveLabel: string; code?: string; codeLabel: string }) {
   if (!live && !code) return null;
@@ -23,7 +15,23 @@ function Links({ live, liveLabel, code, codeLabel }: { live?: string; liveLabel:
   );
 }
 
-export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: string | null; toggle: (id: string) => void; onOpenCase: () => void }) {
+const wide = () => window.matchMedia('(min-width: 961px)').matches;
+
+export function Projects({ t, onOpenCase }: { t: Copy; onOpenCase: () => void }) {
+  // Otros proyectos: siempre hay uno en pantalla. En compu alcanza con pasar el mouse, con una pausa mínima para no saltar de más.
+  const [open, setOpen] = useState<string | null>(t.work.others[0].id);
+  const wait = useRef(0);
+  const pick = (el: HTMLElement, next: string | null, id: string) => {
+    if (wide()) { setOpen(id); return; }
+    setOpen(next);
+    // En el celu, al cerrarse el de arriba este nombre puede quedar fuera de la pantalla
+    requestAnimationFrame(() => { if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' }); });
+  };
+  const hover = (e: PointerEvent, id: string) => {
+    if (e.pointerType !== 'mouse' || !wide()) return;
+    window.clearTimeout(wait.current);
+    wait.current = window.setTimeout(() => setOpen(id), 130);
+  };
   const w = t.work, m = w.main, c = t.caseStudy, result = c.steps.find((s) => s.stat?.[0].startsWith('~'))?.stat;
   // La tienda en los dos tamaños y el panel como lo usa el dueño, en el celular
   const cover = [...m.shots[0].takes, m.shots[1].takes[1]];
@@ -36,7 +44,7 @@ export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: strin
         >
           {cover.map((f, i) => (
             <span key={f.src} className={`take ${f.ratio < 1 ? 'tall' : ''}`} style={{ '--r': f.ratio } as CSSProperties}>
-              <Engraved src={f.src} alt="" loading="lazy" decoding="async" />
+              <Reveal src={f.src} alt="" loading="lazy" decoding="async" />
               <span className="mono muted">{w.panels[i]}</span>
             </span>
           ))}
@@ -65,24 +73,25 @@ export function Projects({ t, open, toggle, onOpenCase }: { t: Copy; open: strin
       </article>
 
       <h3 className="others-title">{w.othersTitle}</h3>
-      <ul className="others">
+      <ul className="display">
         {w.others.map((p) => {
-          const isOpen = open === p.id;
+          const on = open === p.id;
           return (
             <li key={p.id}>
-              <button type="button" className="row" aria-expanded={isOpen} aria-controls={`p-${p.id}`} onClick={() => toggle(p.id)}>
-                <span className="row-name">{p.name}</span>
-                <span className="row-meta mono">{p.tag}<span className="row-sign" aria-hidden="true">{isOpen ? '−' : '+'}</span></span>
+              <button
+                type="button" className="pick" aria-expanded={on} aria-controls={`p-${p.id}`}
+                onClick={(e) => pick(e.currentTarget, on ? null : p.id, p.id)} onPointerEnter={(e) => hover(e, p.id)} onPointerLeave={() => window.clearTimeout(wait.current)}
+              >
+                <b>{p.name}</b>
+                <span className="mono">{p.tag}</span>
               </button>
-              <Collapse id={`p-${p.id}`} open={isOpen}>
-                <div className="row-detail">
+              <div id={`p-${p.id}`} className={`screen ${on ? 'on' : ''}`} inert={!on}>
+                {p.clip ? on && <Clip {...p.clip} /> : <Tira shots={p.shots} pick={(f) => f.shot === (p.cover ?? 0) && (f.ratio > 1 || p.shots[0].takes[0].ratio < 1)} labels={w.viewer} />}
+                <div className="screen-text">
                   <p>{p.desc}</p>
-                  {p.note && <p className="mono muted project-note">{p.note}</p>}
-                  {p.clip && <Clip {...p.clip} />}
-                  <Tira shots={p.shots} scroll labels={w.viewer} />
                   <Links live={p.live} liveLabel={p.liveLabel ?? w.liveLabel} code={p.code} codeLabel={w.codeLabel} />
                 </div>
-              </Collapse>
+              </div>
             </li>
           );
         })}

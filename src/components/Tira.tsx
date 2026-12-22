@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import type { Copy, Shot } from '../content';
-import { Engraved } from './Engraved';
+import { Reveal } from './Reveal';
 import { Lightbox, type Slide } from './Lightbox';
 
 type Frame = Slide & { ratio: number; shot: number };
@@ -8,19 +8,19 @@ const framesOf = (shots: Shot[]): Frame[] => shots.flatMap((s, shot) => s.takes.
 
 /**
  * Capturas en tira: una al lado de la otra, todas a la misma altura, sin marco ni superposiciones.
- * `pick` elige cuáles se ven; en el visor se recorren todas. `scroll` les da altura fija y la tira se desliza.
+ * `pick` elige cuáles se ven; en el visor se recorren todas.
  */
-export function Tira({ shots, pick, scroll = false, eager = false, labels }: {
-  shots: Shot[]; pick?: (f: Frame) => boolean; scroll?: boolean; eager?: boolean; labels: Copy['work']['viewer'];
+export function Tira({ shots, pick, eager = false, labels }: {
+  shots: Shot[]; pick?: (f: Frame) => boolean; eager?: boolean; labels: Copy['work']['viewer'];
 }) {
   const [at, setAt] = useState<number | null>(null);
   const frames = framesOf(shots);
   if (!frames.length) return null;
   // La primera de la página del caso se muestra directo: ya viene animada con la página
-  const Img = eager ? 'img' : Engraved;
+  const Img = eager ? 'img' : Reveal;
   return (
     <>
-      <div className={`tira ${scroll ? 'scroll' : ''}`}>
+      <div className="tira">
         {frames.map((f, i) => (!pick || pick(f)) && (
           <button
             key={f.src} type="button" className={`take ${f.ratio < 1 ? 'tall' : ''}`} style={{ '--r': f.ratio } as CSSProperties}
