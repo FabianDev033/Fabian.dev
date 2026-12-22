@@ -23,7 +23,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
   const geo = { x: 0, y: 0, r: 0 };          // luna en pantalla, para saber si la tocan
   const mouse = { x: 0, y: 0, a: 0, on: false };
   const glow = { x: 0, y: 0, set: false };
-  let bh0 = -1, taps: number[] = [];
+  let bh0 = -1, keep = 0, taps: number[] = [];
   // Misiles: bajan siguiendo la curva de la luna, algunos asomando desde atrás, y alumbran donde caen.
   // Todo se mide en radios de la luna, así acompaña el scroll y el giro. Un toque tira uno ahí.
   type Missile = { n: Vec3; t: Vec3; arc: number; alt: number; t0: number; dur: number; size: number; last: boolean };
@@ -72,7 +72,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     if (!tap || bh0 >= 0) return;
     const now = performance.now();
     taps = taps.filter((t) => now - t < 2600); taps.push(now);
-    const fifth = taps.length >= 5;
+    const fifth = taps.length >= 5 && window.scrollY < window.innerHeight;   // solo en la luna del inicio
     if (fifth) taps = [];
     if (still) { if (fifth) bh0 = now; } else fire((e.clientX - geo.x) / geo.r, (e.clientY - geo.y) / geo.r, now, 520, fifth ? 0.5 : 0.3, fifth);
     kick();
@@ -119,15 +119,16 @@ export function startScene(cv: HTMLCanvasElement): () => void {
 
     let bh = 0;
     if (bh0 >= 0) {
+      if (!keep) keep = scale;
       const t = Math.max(0, now - bh0);
-      if (t > BH_IN + BH_HOLD + BH_OUT) bh0 = -1;
+      if (t > BH_IN + BH_HOLD + BH_OUT) { bh0 = -1; scale = keep; keep = slow = 0; }   // la luna vuelve con su nitidez
       else bh = still ? (t < BH_IN + BH_HOLD ? 1 : 0) : t < BH_IN ? ease(t / BH_IN) : t < BH_IN + BH_HOLD ? 1 : 1 - ease((t - BH_IN - BH_HOLD) / BH_OUT);
       if (still) raf = requestAnimationFrame(frame);
     }
     if (!still) {
       if (!drag) { rot += (vel + SPIN + bh * 5) * dt / 1000; vel *= Math.exp(-dt / 700); }
     }
-    cx += (W * (mobile ? 0.5 : 0.72) - cx) * bh;
+    if (mobile) { cx += (W * 0.6 - cx) * bh; cy -= 40 * bh; }
 
     // La luz violeta sigue al mouse; si no hay mouse, pasea sola por el lado oscuro
     const T = now / 1000;
@@ -173,7 +174,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     });
 
     geo.x = cx; geo.y = cy; geo.r = r;
-    moon.resize(W, H, Math.min(mobile ? 2 : 1.75, window.devicePixelRatio || 1) * scale);
+    moon.resize(W, H, Math.min(bh > 0.3 ? (mobile ? 1.6 : 1.25) : mobile ? 2 : 1.75, window.devicePixelRatio || 1) * scale);
     moon.draw({
       cx, cy, r, rot, tilt, light, pitch: mobile ? 3.9 : 4.3,
       ink: still ? 1 : ease(clamp((now - started) / 1500)),

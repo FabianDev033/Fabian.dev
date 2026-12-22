@@ -8,7 +8,7 @@ export function Profile({ t }: { t: Copy }) {
       <p className="lead">{a.lead}</p>
       <div className="facts">
         <div className="fact wide">
-          <h3 className="sr">{a.areasTitle}</h3>
+          <h3 className="areas-title">{a.areasTitle}</h3>
           <dl className="areas">
             {a.areas.map(([k, v, tone]) => (
               <div key={k} className={tone}><dt>{k}</dt><dd>{v}</dd></div>

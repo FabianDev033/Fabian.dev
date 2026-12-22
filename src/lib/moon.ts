@@ -57,7 +57,7 @@ void main(){
   }
 
   float bh = uBH;
-  float R = uR * mix(1., .195, smoothstep(0., .8, bh));
+  float R = uR * mix(1., .52, smoothstep(0., .8, bh));
   vec2 d = px - uC; float r = length(d)/R;
 
   // Luna
@@ -130,54 +130,56 @@ void main(){
     col = mix(col, vec3(1.), 1. - smoothstep(1.2*uDpr, 2.2*uDpr, length(px - hd)));
   }
 
-  // Agujero negro. Cada rayo se dobla de verdad por la gravedad (geodésicas de Schwarzschild),
-  // por eso el disco de atrás se ve arqueado por arriba y por abajo. El disco va grabado en surcos.
+  // Agujero negro, tan grande como la luna y visto de cerca: el disco se sale de la pantalla.
+  // Cada rayo se dobla de verdad por la gravedad (geodésicas de Schwarzschild), por eso la parte
+  // de atrás del disco se ve arqueada por arriba y por abajo. Va grabado con los mismos trazos que la luna.
   if (bh > .3) {
-    float k = smoothstep(.45, 1., bh), S = uR*.075;            // px por radio de Schwarzschild
+    float k = smoothstep(.4, 1., bh), S = uR*.2;               // px por radio de Schwarzschild
     vec2 b = vec2(d.x, -d.y)/S;
-    float r1 = 0., r2h = 0., t1 = 0., t2h = 0., halo = 0.; bool fell = false;
-    float lb = length(b);
-    if (lb < 13.) {
-      const float roll = -.3, inc = .17;
+    float lb = length(b), outer = mix(3., 10., k), t1 = 0., t2 = 0., r1 = 0., r2 = 0.; bool fell = false;
+    if (lb < 12.5) {
+      const float roll = -.46, inc = .13;
       vec3 n = vec3(-sin(roll)*cos(inc), cos(roll)*cos(inc), -sin(inc));
-      vec3 P = vec3(b, -14.), V = vec3(0., 0., 1.);
+      vec3 ux = normalize(cross(n, vec3(0., 0., 1.))), uy = cross(n, ux);
+      vec3 V = normalize(vec3(b*.045, 1.)), P = vec3(b, 0.) - V*11.5;   // cámara cercana: lo de adelante se agranda
       vec3 cr = cross(P, V); float hh = dot(cr, cr), prev = dot(P, n);
-      float outer = mix(3.2, 9.2, k);
-      for (int i = 0; i < 110; i++) {
+      for (int i = 0; i < 80; i++) {
         float rr = length(P);
         if (rr < 1.02) { fell = true; break; }
-        if (rr > 15. && P.z > 0.) break;
-        float dt = clamp(rr*.11, .05, .9);
+        if (rr > 10.5 && dot(P, V) > 0.) break;
+        float dt = clamp(rr*.13, .045, 1.1);
         V += -1.5*hh*P/pow(rr, 5.)*dt;
         vec3 Q = P + V*dt; float cur = dot(Q, n);
         if (cur*prev < 0.) {
           vec3 H = mix(P, Q, prev/(prev - cur)); float rh = length(H);
-          if (rh > 2.6 && rh < outer) {
+          if (rh > 2.5 && rh < outer) {
             vec3 vel = normalize(cross(n, H));
-            float beam = pow(1. + .5*dot(vel, vec3(0., 0., -1.))/sqrt(rh*.5), 3.);
-            vec3 ux = normalize(cross(n, vec3(0., 0., 1.))), uy = cross(n, ux);
-            float an = atan(dot(H, uy), dot(H, ux)) - uTime*3.4/pow(rh/3., 1.5);
-            float st = .5 + .85*vn(vec2(rh*2.6, 0.) + 2.2*vec2(cos(an), sin(an)) + 20.)*vn(vec2(rh*6.3, 3.*sin(an + rh*.6)) + 40.)*1.6;
-            float t = smoothstep(2.6, 3.1, rh)*(1. - smoothstep(outer*.5, outer, rh))*st*beam*1.05*k;
-            if (r1 == 0.) { r1 = rh; t1 = t; } else if (r2h == 0.) { r2h = rh; t2h = t; } else halo += t*.6;
+            float beam = pow(1. + .55*dot(vel, vec3(0., 0., -1.))/sqrt(rh*.5), 3.);
+            float an = atan(dot(H, uy), dot(H, ux)) - uTime*2.2/pow(rh/3., 1.5);
+            vec2 c = vec2(cos(an), sin(an));
+            // vetas largas: muy finas a lo ancho, estiradas en el sentido del giro
+            float v1 = vn(vec2(rh*3.1 + 1.1*c.x, 1.7*c.y) + 20.), v2 = vn(vec2(rh*11. + 2.*c.y, 2.6*c.x) + 47.);
+            float st = .22 + 1.25*v1*v1 + .55*(v2 - .35);
+            float t = smoothstep(2.5, 2.9, rh)*pow(1. - smoothstep(outer*.35, outer, rh), 1.3)*st*beam*1.25*k;
+            if (r1 == 0.) { r1 = rh; t1 = t; } else if (r2 == 0.) { r2 = rh; t2 = t; } else t2 = max(t2, t);
           }
         }
         prev = cur; P = Q;
       }
     }
-    // Surcos concéntricos; donde se juntan demasiado para dibujarlos queda el tono liso
-    float g = 3.4, f1 = fwidth(r1*g), f2 = fwidth(r2h*g);
-    float l1 = clamp((min(t1, .92)*.5 - abs(fract(r1*g) - .5))/max(f1, .02) + .5, 0., 1.);
-    float l2 = clamp((min(t2h, .92)*.5 - abs(fract(r2h*g) - .5))/max(f2, .02) + .5, 0., 1.);
-    float i1 = mix(l1, clamp(t1, 0., 1.), smoothstep(.25, .55, f1))*step(.03, t1);
-    float i2 = mix(l2, clamp(t2h, 0., 1.), smoothstep(.25, .55, f2))*step(.03, t2h);
+    // Los trazos se afinan donde están el menú y el nombre: a la izquierda, o abajo en el celular
+    float side = uRes.x/uDpr > 720. ? smoothstep(.27, .52, px.x/uRes.x) : 1. - .85*smoothstep(.46, .57, px.y/uRes.y); t1 *= side; t2 *= side;
     if (fell) col = mix(col, vec3(0.), k);
-    vec3 c1 = mix(INK, VIO, smoothstep(3.6, 7.2, r1)), c2 = mix(INK, VIO, smoothstep(3.6, 7.2, r2h));
-    col = mix(col, INK, clamp(halo, 0., 1.)*k);
-    col = mix(col, c2, i2*k); col = mix(col, BG, clamp(t1*1.5, 0., .85)*k); col = mix(col, c1, i1*k);
+    vec3 c1 = mix(INK, VIO, smoothstep(3.3, 6., r1)), c2 = mix(INK, VIO, smoothstep(3.3, 6., r2));
+    col = mix(col, c2, engrave(px, clamp(t2, 0., 1.), uPitch)*k);
+    col = mix(col, BG, clamp(t1*3., 0., .92)*k);               // lo de adelante tapa lo de atrás
+    col = mix(col, c1, engrave(px, clamp(t1, 0., 1.), uPitch)*k);
+    // El anillo de luz que da vueltas pegado al borde
+    float ring = abs(lb - 2.62)*S/uDpr;
+    if (t1 < .06) col = mix(col, INK, (1. - smoothstep(.5, 1.7, ring))*(.55 + .45*b.x/lb)*k);
     // La onda que deja el colapso
     float sw = (bh - .35)/.6;
-    if (sw > 0. && sw < 1.) col = mix(col, INK, (1. - smoothstep(.4, 1.8, abs(length(d) - uR*(.2 + 1.5*sw))/uDpr))*(1. - sw)*.7);
+    if (sw > 0. && sw < 1.) col = mix(col, INK, (1. - smoothstep(.4, 1.8, abs(length(d) - uR*(.52 + 1.5*sw))/uDpr))*(1. - sw)*.7);
   }
   o = vec4(col, 1.);
 }`;
