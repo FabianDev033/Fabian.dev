@@ -15,7 +15,8 @@ pnpm build      # chequeo de tipos + build de producción en dist/
 | Qué | Archivo |
 | --- | --- |
 | Todo el texto (ES / EN), links de proyectos, fotos | `src/content.ts` |
-| Luna dotwork, glow, estela y curvas de nivel | `src/lib/scene.ts` |
+| Luna (shader), misiles y agujero negro | `src/lib/moon.ts` y `src/lib/scene.ts` |
+| Loader y su paso a la luna del inicio | `index.html` y `src/lib/loader.ts` |
 | Secciones | `src/components/` |
 | Estilos | `src/styles.css` |
 | Título y vista previa al compartir cada página | `vite.config.ts` |
