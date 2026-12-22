@@ -40,6 +40,31 @@ float lamp(vec3 P, vec3 L, float reach){
   vec3 v = L - P; float d2 = dot(v, v);
   return max(0., dot(P, v)/sqrt(max(d2, 1e-6))) / (1. + d2/(reach*reach));
 }
+const float PI = 3.14159265;
+// Puntitos en órbita: cada anillo del disco lleva los suyos y gira a su velocidad, con una cola corta detrás.
+// Se miden en píxeles, así quedan redondos aunque el disco se vea de canto. Devuelve el punto y el hueco oscuro que lo recorta.
+vec2 grains(vec2 h, float time, float outer){
+  const float D = 2.4;                                   // anillos por unidad de radio
+  float rh = length(h), a = atan(h.y, h.x);
+  vec2 er = h/max(rh, 1e-3), ea = vec2(-er.y, er.x), hx = dFdx(h), hy = dFdy(h);
+  float gr = length(vec2(dot(hx, er), dot(hy, er))), ga = length(vec2(dot(hx, ea), dot(hy, ea)));   // unidades por píxel
+  if (rh < 2.7 || gr*uDpr > .12 || ga*uDpr > .3) return vec2(0.);
+  float id = floor(rh*D), rc = (id + .5)/D, N = floor(rc*3.);
+  float u = fract((a - time*1.5/pow(rc/3., 1.5))/(2.*PI) + h2(vec2(id, 7.1)))*N, cell = floor(u);
+  float seed = h2(vec2(id + 1.7, cell + 3.3));
+  if (seed < .35) return vec2(0.);
+  vec2 q = vec2((fract(u) - .75)*2.*PI*rc/N, rh - rc - (h2(vec2(cell, id)) - .5)*.12);
+  vec2 e = q/vec2(ga, gr)/uDpr;
+  float rad = mix(1.1, 2.6, pow(h2(vec2(seed, id)), 2.)), l = length(e);
+  float dot_ = 1. - smoothstep(rad - .5, rad + .5, l), tail = 0.;
+  float hole = 1. - smoothstep(rad + 1., rad + 3.5, l);
+  if (q.x < 0.) {
+    float f = exp(q.x*6.);
+    tail = f*(1. - smoothstep(.2, 1.1, abs(e.y)))*.65;
+    hole = max(hole, .4*f*(1. - smoothstep(1.2, 3., abs(e.y))));
+  }
+  return vec2(max(dot_, tail), hole)*smoothstep(2.7, 3., rh)*(1. - smoothstep(outer*.75, outer, rh));
+}
 void main(){
   vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);   // origen arriba a la izquierda
   vec3 col = BG;
@@ -136,7 +161,7 @@ void main(){
   if (bh > .3) {
     float k = smoothstep(.4, 1., bh), S = uR*.2;               // px por radio de Schwarzschild
     vec2 b = vec2(d.x, -d.y)/S;
-    float lb = length(b), outer = mix(3., 10., k), t1 = 0., t2 = 0., r1 = 0., r2 = 0.; bool fell = false;
+    float lb = length(b), outer = mix(3., 10., k), t1 = 0., t2 = 0., r1 = 0., r2 = 0.; vec2 p1 = vec2(0.), p2 = vec2(0.); bool fell = false;
     if (lb < 12.5) {
       const float roll = -.46, inc = .13;
       vec3 n = vec3(-sin(roll)*cos(inc), cos(roll)*cos(inc), -sin(inc));
@@ -155,13 +180,17 @@ void main(){
           if (rh > 2.5 && rh < outer) {
             vec3 vel = normalize(cross(n, H));
             float beam = pow(1. + .55*dot(vel, vec3(0., 0., -1.))/sqrt(rh*.5), 3.);
-            float an = atan(dot(H, uy), dot(H, ux)) - uTime*2.2/pow(rh/3., 1.5);
+            // Todo gira, más rápido cuanto más cerca del borde (Kepler)
+            float a0 = atan(dot(H, uy), dot(H, ux)), w = 1.5/pow(rh/3., 1.5), an = a0 - uTime*w;
             vec2 c = vec2(cos(an), sin(an));
-            // vetas largas: muy finas a lo ancho, estiradas en el sentido del giro
             float v1 = vn(vec2(rh*3.1 + 1.1*c.x, 1.7*c.y) + 20.), v2 = vn(vec2(rh*11. + 2.*c.y, 2.6*c.x) + 47.);
-            float st = .22 + 1.25*v1*v1 + .55*(v2 - .35);
+            float puff = vn(c*rh*.95 + 63.);                       // nubes que se van enroscando
+            float st = (.22 + 1.25*v1*v1 + .55*(v2 - .35))*(.5 + 1.*puff);
+            // Un grumo más caliente da la vuelta entera
+            float da = abs(mod(a0 - uTime*.95 - 2.2 + PI, 2.*PI) - PI);
+            st += .6*exp(-da*da*7. - (rh - 3.9)*(rh - 3.9)*5.);
             float t = smoothstep(2.5, 2.9, rh)*pow(1. - smoothstep(outer*.35, outer, rh), 1.3)*st*beam*1.25*k;
-            if (r1 == 0.) { r1 = rh; t1 = t; } else if (r2 == 0.) { r2 = rh; t2 = t; } else t2 = max(t2, t);
+            if (r1 == 0.) { r1 = rh; t1 = t; p1 = vec2(dot(H, ux), dot(H, uy)); } else if (r2 == 0.) { r2 = rh; t2 = t; p2 = vec2(dot(H, ux), dot(H, uy)); } else t2 = max(t2, t);
           }
         }
         prev = cur; P = Q;
@@ -169,14 +198,17 @@ void main(){
     }
     // Los trazos se afinan donde están el menú y el nombre: a la izquierda, o abajo en el celular
     float side = uRes.x/uDpr > 720. ? smoothstep(.27, .52, px.x/uRes.x) : 1. - .85*smoothstep(.46, .57, px.y/uRes.y); t1 *= side; t2 *= side;
+    vec2 g1 = grains(p1, uTime, outer)*side*k, g2 = grains(p2, uTime, outer)*side*k;
     if (fell) col = mix(col, vec3(0.), k);
     vec3 c1 = mix(INK, VIO, smoothstep(3.3, 6., r1)), c2 = mix(INK, VIO, smoothstep(3.3, 6., r2));
     col = mix(col, c2, engrave(px, clamp(t2, 0., 1.), uPitch)*k);
+    col = mix(mix(col, BG, g2.y*.85), vec3(1.), g2.x);
     col = mix(col, BG, clamp(t1*3., 0., .92)*k);               // lo de adelante tapa lo de atrás
     col = mix(col, c1, engrave(px, clamp(t1, 0., 1.), uPitch)*k);
+    col = mix(mix(col, BG, g1.y*.85), vec3(1.), g1.x);
     // El anillo de luz que da vueltas pegado al borde
     float ring = abs(lb - 2.62)*S/uDpr;
-    if (t1 < .06) col = mix(col, INK, (1. - smoothstep(.5, 1.7, ring))*(.55 + .45*b.x/lb)*k);
+    if (t1 < .06) col = mix(col, INK, (1. - smoothstep(.5, 1.7, ring))*(.5 + .35*b.x/lb + .3*pow(.5 + .5*cos(atan(b.y, b.x) + uTime*2.1), 6.))*k);
     // La onda que deja el colapso
     float sw = (bh - .35)/.6;
     if (sw > 0. && sw < 1.) col = mix(col, INK, (1. - smoothstep(.4, 1.8, abs(length(d) - uR*(.52 + 1.5*sw))/uDpr))*(1. - sw)*.7);

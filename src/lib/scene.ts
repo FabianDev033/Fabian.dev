@@ -6,7 +6,7 @@ const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const INTERACTIVE = 'a,button,input,textarea,select,label,summary,[role="button"]';
 const SPIN = 0.045;                 // rad/s: una vuelta cada ~2 min 20 s
-const BH_IN = 1700, BH_HOLD = 4200, BH_OUT = 1400;
+const BH_IN = 1700, BH_HOLD = 6500, BH_OUT = 1400;
 
 export function startScene(cv: HTMLCanvasElement): () => void {
   const small = window.matchMedia('(max-width: 720px)').matches;
@@ -180,7 +180,7 @@ export function startScene(cv: HTMLCanvasElement): () => void {
       ink: still ? 1 : ease(clamp((now - started) / 1500)),
       glow: { x: glow.x, y: glow.y, r: r * (mobile ? 0.62 : 0.56), a: inHero ? 0.95 : 0.6 },
       missiles, impacts: hits.map((h) => ({ at: h.at, age: (now - h.t0) / 1000, size: h.size })),
-      bh, time: still ? 0 : T, scroll: so,
+      bh, time: still || bh0 < 0 ? 0 : (now - bh0) / 1000, scroll: so,
     });
   };
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
