@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -43,6 +44,12 @@ const sharePreview = (): Plugin => ({
   },
 });
 
+/** La luna del loader viaja dentro del HTML: así está desde el primer instante. */
+const loaderMoon = (): Plugin => ({
+  name: 'luna-del-loader',
+  transformIndexHtml: (html) => html.replace('%LUNA%', `data:image/webp;base64,${readFileSync('src/assets/luna-loader.webp', 'base64')}`),
+});
+
 export default defineConfig({
-  plugins: [react(), sharePreview()],
+  plugins: [react(), sharePreview(), loaderMoon()],
 });

@@ -10,19 +10,27 @@ const PUSH = 1.5;                    // rad/s: entra girando, como recién empuj
 const HINT_IN = 2400, HINT_OUT = 8000;   // en pantallas táctiles, cuánto se ve la pista de que se puede tocar
 const BH_IN = 1700, BH_HOLD = 6500, BH_OUT = 1400;
 
-export function startScene(cv: HTMLCanvasElement): () => void {
+/** Dónde va la luna del inicio, sin scroll. También lo usa el loader para llegar justo ahí. */
+export function heroMoon(W: number, H: number) {
+  const hero = document.getElementById('top'), heroH = hero ? hero.offsetTop + hero.offsetHeight : H, mobile = W <= 720;
+  const r = mobile ? Math.min(W * 0.8, H * 0.37) : Math.max(W * 0.403, 400);
+  return { cx: mobile ? W * 0.84 : W * 0.75, cy: mobile ? 70 + r : Math.min(H, heroH) * 0.52, r };
+}
+
+export function startScene(cv: HTMLCanvasElement, onReady?: () => void): () => void {
   const small = window.matchMedia('(max-width: 720px)').matches;
   const touch = window.matchMedia('(hover: none)').matches;
   let started = 0, timers: number[] = [];
   const moon = createMoon(cv, small ? '/moon/moon-2k.avif' : '/moon/moon-3k.avif', () => {
     if (!started) {
       started = performance.now();
+      onReady?.();
       if (!still && window.scrollY < window.innerHeight) { vel = PUSH; rot -= PUSH * 0.7; }
       if (touch) timers = [HINT_IN, HINT_OUT].map((ms) => window.setTimeout(mark, ms));
     }
     kick();
   });
-  if (!moon) { cv.classList.add('no-webgl'); return () => {}; }
+  if (!moon) { cv.classList.add('no-webgl'); onReady?.(); return () => {}; }
 
   const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
   let still = mq.matches;
@@ -109,12 +117,11 @@ export function startScene(cv: HTMLCanvasElement): () => void {
     raf = 0;
     const page = document.documentElement.classList;
     const W = cv.clientWidth, H = cv.clientHeight, so = window.scrollY, mobile = W <= 720;
-    const hero = document.getElementById('top'), end = document.getElementById('horizon');
-    const heroH = hero ? hero.offsetTop + hero.offsetHeight : H;
+    const end = document.getElementById('horizon');
 
     // Geometría: arriba la luna del hero, abajo el horizonte
-    let cx = mobile ? W * 0.84 : W * 0.75, r = mobile ? Math.min(W * 0.8, H * 0.37) : Math.max(W * 0.403, 400);
-    let cy = (mobile ? 70 + r : Math.min(H, heroH) * 0.52) - so;
+    let { cx, cy, r } = heroMoon(W, H);
+    cy -= so;
     let light: [number, number, number] = [0.8, 0.35, 0.35], tilt = 0.05, inHero = true;
     if (cy + r < -20) {
       inHero = false;

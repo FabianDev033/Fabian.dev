@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { content, type Copy } from './content';
 import { startScene } from './lib/scene';
+import { closeLoader } from './lib/loader';
 import { warmMiniMoon } from './lib/miniMoon';
 import { useLang, useNow } from './lib/hooks';
 import { Header } from './components/Header';
@@ -16,24 +17,12 @@ const caseInPath = () => CASES.find((slug) => location.pathname.replace(/\/$/, '
 
 function Background() {
   const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => (ref.current ? startScene(ref.current) : undefined), []);
   useEffect(() => {
-    // Saca el loader cuando están las fuentes y la escena ya dibujó (mínimo ~0.5 s para que no parpadee)
-    const el = document.getElementById('loader');
-    if (!el) return;
-    let alive = true;
-    const minDelay = new Promise((r) => setTimeout(r, Math.max(0, 500 - performance.now())));
-    const twoFrames = Promise.race([
-      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-      new Promise((r) => setTimeout(r, 1500)), // por si la pestaña está en segundo plano
-    ]);
-    const fonts = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]);
-    Promise.all([minDelay, twoFrames, fonts]).then(() => {
-      if (!alive) return;
-      el.classList.add('done');
-      setTimeout(() => el.remove(), 700);
-    });
-    return () => { alive = false; };
+    if (!ref.current) return;
+    let ready = () => {};
+    const moonReady = new Promise<void>((r) => { ready = r; });
+    const stopScene = startScene(ref.current, ready), stopLoader = closeLoader(moonReady);
+    return () => { stopLoader(); stopScene(); };
   }, []);
   return <canvas ref={ref} className="scene" aria-hidden="true" />;
 }
