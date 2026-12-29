@@ -76,7 +76,7 @@ const GH = 'https://github.com/FabianDev033/';
 // Un color por proyecto, apagado para que convivan: el suelo de Marte, las casillas acertadas, y el de cada interfaz.
 const TONES = { miniMars: '#E08A5B', boludez: '#6FC26B', expense: '#8C8CF5', hotel: '#6BA6D6' };
 const projectLinks = {
-  entreHojas: { live: 'https://entre-hojas-ashen.vercel.app/', code: GH + 'Entre-Hojas' }, // temporal hasta tener dominio propio
+  entreHojas: { live: 'https://entre-hojas.com/', code: GH + 'Entre-Hojas' },
   miniMars: { live: 'https://minimars-one.vercel.app', code: GH + 'miniMars-SpaceApp/tree/v2' },
   boludez: { live: 'https://laboludezdeldia.com', code: GH + 'La-pala-del-dia' },
   expense: { code: GH + 'ExpenseTracker' },
